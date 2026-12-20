@@ -89,27 +89,32 @@ function sampleTrips() {
 
     // Vietnam (sample): parents fly in on Friday, their friend Sam a day later from LA and home early from Đà Nẵng.
     // Hanoi with a Hạ Long cruise booked, Hội An, then Saigon. Hotels use local city names.
-    m({ id: 's_vn_out', confidence: 'structured', travelers: ['Mei Lin', 'David Lin'], kind: 'flight', title: 'VN99 SFO → HAN', flightNumber: 'VN99', provider: 'Vietnam Airlines', departure: A.SFO, arrival: A.HAN,
+    m({ id: 's_vn_out', group: 'vn', confidence: 'structured', travelers: ['Mei Lin', 'David Lin'], kind: 'flight', title: 'VN99 SFO → HAN', flightNumber: 'VN99', provider: 'Vietnam Airlines', departure: A.SFO, arrival: A.HAN,
       start: { local: at(100, '23:50') }, end: { local: at(102, '05:30') }, confirmation: 'VNQ8TZ' }),
-    m({ id: 's_vn_sam_out', confidence: 'structured', travelers: ['Sam Park'], kind: 'flight', title: 'VN105 LAX → HAN', flightNumber: 'VN105', provider: 'Vietnam Airlines',
+    m({ id: 's_vn_sam_out', group: 'vn', owner: 'Sam Park', confidence: 'structured', travelers: ['Sam Park'], kind: 'flight', title: 'VN105 LAX → HAN', flightNumber: 'VN105', provider: 'Vietnam Airlines',
       departure: pl('Los Angeles International', 33.9416, -118.4085, { code: 'LAX' }), arrival: A.HAN,
       start: { local: at(101, '22:30') }, end: { local: at(103, '06:10') }, confirmation: 'VNR2KD' }),
-    m({ id: 's_vn_han', kind: 'lodging', title: 'Old Quarter boutique hotel', place: pl('Old Quarter boutique hotel', 21.0335, 105.851, { address: 'Hàng Bè, Hoàn Kiếm', city: 'Hà Nội' }),
+    m({ id: 's_vn_han', group: 'vn', kind: 'lodging', title: 'Old Quarter boutique hotel', place: pl('Old Quarter boutique hotel', 21.0335, 105.851, { address: 'Hàng Bè, Hoàn Kiếm', city: 'Hà Nội' }),
       start: { local: at(102, '14:00') }, end: { local: at(105, '12:00') }, confirmation: 'AG-55120', provider: 'Agoda' }),
-    m({ id: 's_vn_halong', kind: 'activity', title: 'Halong Bay day cruise', place: pl('Hotel pickup, Old Quarter', 21.0335, 105.851), provider: 'Klook',
+    m({ id: 's_vn_halong', group: 'vn', kind: 'activity', title: 'Halong Bay day cruise', place: pl('Hotel pickup, Old Quarter', 21.0335, 105.851), provider: 'Klook',
       start: { local: at(104, '08:00') }, end: { local: at(104, '19:30') }, confirmation: 'KL-9012' }),
-    m({ id: 's_vn_dad', confidence: 'structured', travelers: ['Mei Lin', 'David Lin', 'Sam Park'], kind: 'flight', title: 'VN163 HAN → DAD', flightNumber: 'VN163', departure: A.HAN, arrival: A.DAD,
+    m({ id: 's_vn_dad', group: 'vn', confidence: 'structured', travelers: ['Mei Lin', 'David Lin', 'Sam Park'], kind: 'flight', title: 'VN163 HAN → DAD', flightNumber: 'VN163', departure: A.HAN, arrival: A.DAD,
       start: { local: at(105, '10:00') }, end: { local: at(105, '11:20') }, confirmation: 'VNQ8TZ' }),
-    m({ id: 's_vn_hoi', kind: 'lodging', title: 'Riverside villa', place: pl('Riverside villa', 15.879, 108.324, { address: 'Cẩm Nam, Hội An', city: 'Hội An' }),
+    m({ id: 's_vn_hoi', group: 'vn', kind: 'lodging', title: 'Riverside villa', place: pl('Riverside villa', 15.879, 108.324, { address: 'Cẩm Nam, Hội An', city: 'Hội An' }),
       start: { local: at(105, '14:00') }, end: { local: at(108, '11:00') }, confirmation: 'BK-77310', provider: 'Booking.com' }),
-    m({ id: 's_vn_sam_home', confidence: 'structured', travelers: ['Sam Park'], kind: 'flight', title: 'KE464 DAD → ICN → LAX', flightNumber: 'KE464', provider: 'Korean Air',
+    m({ id: 's_vn_sam_home', group: 'vn', owner: 'Sam Park', confidence: 'structured', travelers: ['Sam Park'], kind: 'flight', title: 'KE464 DAD → ICN → LAX', flightNumber: 'KE464', provider: 'Korean Air',
       departure: A.DAD, arrival: pl('Los Angeles International', 33.9416, -118.4085, { code: 'LAX' }),
       start: { local: at(108, '09:40') }, end: { local: at(108, '20:15') }, confirmation: 'KE8HQ2' }),
-    m({ id: 's_vn_sgn', confidence: 'structured', travelers: ['Mei Lin', 'David Lin'], kind: 'flight', title: 'VN135 DAD → SGN', flightNumber: 'VN135', departure: A.DAD, arrival: A.SGN,
+    m({ id: 's_vn_sgn', group: 'vn', confidence: 'structured', travelers: ['Mei Lin', 'David Lin'], kind: 'flight', title: 'VN135 DAD → SGN', flightNumber: 'VN135', departure: A.DAD, arrival: A.SGN,
       start: { local: at(108, '13:00') }, end: { local: at(108, '14:25') }, confirmation: 'VNQ8TZ' }),
-    m({ id: 's_vn_hcm', kind: 'lodging', title: 'District 1 hotel', place: pl('District 1 hotel', 10.776, 106.701, { address: 'Đồng Khởi, Quận 1', city: 'Thành phố Hồ Chí Minh' }),
+    m({ id: 's_vn_hcm', group: 'vn', kind: 'lodging', title: 'District 1 hotel', place: pl('District 1 hotel', 10.776, 106.701, { address: 'Đồng Khởi, Quận 1', city: 'Thành phố Hồ Chí Minh' }),
       start: { local: at(108, '14:00') }, end: { local: at(110, '12:00') }, confirmation: 'AG-55388', provider: 'Agoda' }),
-    m({ id: 's_vn_home', confidence: 'structured', travelers: ['Mei Lin', 'David Lin'], kind: 'flight', title: 'VN98 SGN → SFO', flightNumber: 'VN98', departure: A.SGN, arrival: A.SFO,
+    // Still in Gmail, not on a trip yet: a class in Hội An, and an unrelated work trip.
+    m({ id: 's_vn_cooking', kind: 'activity', title: 'Hội An cooking class & market tour', place: pl('Thanh Dong cooking school', 15.884, 108.351, { city: 'Hội An' }), provider: 'Klook',
+      start: { local: at(106, '08:30') }, end: { local: at(106, '13:00') }, confirmation: 'KL-9455', confidence: 'structured', source: { messageId: 'c', subject: 'Your Klook booking is confirmed' } }),
+    m({ id: 's_work_hotel', kind: 'lodging', title: 'Hilton Chicago', place: pl('Hilton Chicago', 41.8724, -87.6244, { address: '720 S Michigan Ave, Chicago', city: 'Chicago' }), provider: 'Hilton',
+      start: { local: at(150, '15:00') }, end: { local: at(152, '11:00') }, confirmation: '3318820412', confidence: 'structured', source: { messageId: 'w', subject: 'Your Hilton reservation' } }),
+    m({ id: 's_vn_home', group: 'vn', confidence: 'structured', travelers: ['Mei Lin', 'David Lin'], kind: 'flight', title: 'VN98 SGN → SFO', flightNumber: 'VN98', departure: A.SGN, arrival: A.SFO,
       start: { local: at(110, '23:30') }, end: { local: at(110, '21:00') }, confirmation: 'VNQ8TZ' }),
 
     m({ id: 's_tyo_out', kind: 'flight', title: 'UA837 SFO → HND', flightNumber: 'UA837', provider: 'United', seat: '31K', departure: A.SFO, arrival: A.HND,
@@ -138,17 +143,31 @@ function sampleTrips() {
 let S = { tab: 'timeline', tripId: null, mode: 'before', removed: [], names: {}, cleared: false, autoSync: true, editing: false,
   open: [], menu: false, done: {}, added: [], mapDay: null, mapSel: null, sheet: null,
   tour: null, story: [], guides: {}, speaking: null, writing: null, guideErr: null,
-  dismissed: [], skipSlots: [], hideIdeas: false, cityIdeas: {}, ideasLoading: null, ideasErr: null, who: {}, trav: {} };
+  dismissed: [], skipSlots: [], hideIdeas: false, cityIdeas: {}, ideasLoading: null, ideasErr: null, who: {}, trav: {}, me: 'Mei Lin', accepted: {}, dismissedMail: [] };
 // Optional platform features: asking Claude (guides, area suggestions) and reading aloud.
 let sample = null, tts = null;
 let lastScrolled = null;
 
 const displayToday = () => (S.mode === 'during' ? L.addDays(realToday, 16) : realToday);
 const rawAll = () => [...L.demoReservations(realToday), ...sampleTrips(), ...S.added];
+/* Accounts: everyone signs in with their own Google account. What Phantom finds in their Gmail is
+   private to them until they add it to a trip; group trips are shared by the people who joined. */
+const GROUPS = { vn: { members: ['Mei Lin', 'David Lin', 'Sam Park'] } };
+const IN_GMAIL = new Set(['s_vn_sam_home', 's_vn_cooking', 's_work_hotel']);
+const ownerOf = (r) => r.owner ?? 'Mei Lin';
+const groupOf = (r) => S.accepted[r.id]?.group ?? r.group;
+const onTrip = (r) => !IN_GMAIL.has(r.id) || !!S.accepted[r.id];
+const canSee = (r) => (groupOf(r) ? GROUPS[groupOf(r)].members.includes(S.me) : ownerOf(r) === S.me);
+function inbox(trips) {
+  const mine = rawAll().filter((r) => IN_GMAIL.has(r.id) && !S.accepted[r.id] && ownerOf(r) === S.me);
+  return L.inboxItems(mine, trips, new Set(S.dismissedMail));
+}
+const tripGroup = (t, byId) => t.reservationIds.map((id) => byId[id]?.group).find(Boolean) ?? null;
 function data() {
   if (S.cleared) return { all: [], trips: [] };
   const all = rawAll()
-    .filter((r) => !S.removed.includes(r.id))
+    .filter((r) => onTrip(r) && canSee(r) && !S.removed.includes(r.id))
+    .map((r) => (S.accepted[r.id] ? { ...L.acceptReservation(r, S.me), group: S.accepted[r.id].group ?? undefined } : r))
     .map((r) => (S.trav[r.id] ? { ...r, travelers: S.trav[r.id] } : r))
     .map((r) => (r.kind === 'sights' ? { ...r, sights: r.sights.map((s) => ({ ...s, done: S.done[`${r.id}:${s.id}`] ?? !!s.done, guide: s.guide ?? S.guides[gk(s.name)] })) } : r));
   return { all, trips: L.groupIntoTrips(all, S.names) };
@@ -479,6 +498,32 @@ function jumpTo(i) {
   if (chip) { chip.parentElement.scrollLeft = chip.offsetLeft - 16; screen.querySelectorAll('.jd').forEach((b) => b.classList.toggle('on', b === chip)); }
 }
 
+/* ---------- from your Gmail (suggested until someone adds them) ---------- */
+function mailRow(it, withTrip) {
+  const r = it.reservation, d = L.datePart(r.start.local);
+  const where = it.trip ? `Looks like part of ${esc(it.trip.name)}` : 'Not part of any trip yet';
+  return `<div class="mailrow"><span class="ico">${icon(r.kind)}</span>
+    <span class="txt"><b>${esc(r.title)}</b><span class="sec">${esc(L.formatDay(d))}${r.provider ? ` · ${esc(r.provider)}` : ''}</span>
+      ${withTrip ? `<span class="hint">${where}</span>` : ''}
+      <span class="acts"><button class="btn sm primary" data-accept-mail="${esc(r.id)}">${icon('plus')}${it.trip ? (withTrip ? 'Add to trip' : 'Add to this trip') : 'Start a trip'}</button>
+      <button class="btn sm" data-dismiss-mail="${esc(r.id)}">${it.trip && !withTrip ? 'Not this trip' : 'Dismiss'}</button></span></span></div>`;
+}
+
+function gmailCard(c) {
+  const items = inbox(data().trips).filter((it) => it.trip?.id === c.trip.id);
+  if (!items.length) return '';
+  return `<section class="mail" aria-label="From your Gmail"><div class="mailhead"><b>From your Gmail</b><span class="sec">Only you can see these until you add them${c.group ? ' for everyone' : ''}.</span></div>
+    ${items.map((it) => mailRow(it, false)).join('')}</section>`;
+}
+
+function acceptMail(id) {
+  const { trips, all } = data(), it = inbox(trips).find((x) => x.reservation.id === id);
+  if (!it) return;
+  const byId = Object.fromEntries(all.map((r) => [r.id, r]));
+  const group = it.trip ? tripGroup(it.trip, byId) : null;
+  set({ accepted: { ...S.accepted, [id]: { group } } });
+}
+
 function whenBadge(t) {
   const today = displayToday(), until = L.daysBetween(today, t.startDate);
   if (until > 1) return `<span class="badge">In ${until} days</span>`;
@@ -507,7 +552,7 @@ function tripContext() {
     if (ids.length) view = { ...trip, reservationIds: ids, startDate: from, endDate: to };
   }
   const items = view.reservationIds.map((id) => byId[id]);
-  return { all, trips, trip, view, byId, items, people, who, days: L.buildTimeline(view, all) };
+  return { all, trips, trip, view, byId, items, people, who, group: tripGroup(trip, byId), days: L.buildTimeline(view, all) };
 }
 
 function whoBar(c) {
@@ -543,6 +588,7 @@ function timelineView() {
     </div></div>
     ${whoBar(c)}
     ${jumpBar(days, checks)}
+    ${gmailCard(c)}
     ${checksCard(days, checks)}
     ${ideasCard(c, ideas)}
     ${days.map((d, i) => dayBlock(d, i, days, byId, ideas.filter((sg) => sg.dayIndex === i), c)).join('')}
@@ -880,11 +926,15 @@ function tripsView() {
       <span class="thumb">${scene(regionFor(t, byId))}</span><span class="info">
       <span class="top"><b>${esc(t.name)}</b>${ongoing ? '<span class="badge live">Now</span>' : until > 0 ? `<span class="mono sec">in ${until}d</span>` : ''}</span>
       <span class="sec">${L.formatRange(t.startDate, t.endDate)} · ${plural(nights, 'night')}</span>
+      ${tripGroup(t, byId) ? `<span class="shared">${icon('people')}Shared with ${esc(L.peopleLabel(GROUPS[tripGroup(t, byId)].members.filter((p) => p !== S.me)))}</span>` : ''}
       <span class="top"><span class="kinds">${kinds.map((k) => icon(k)).join('')}</span>${items.some((r) => r.confidence === 'heuristic') ? '<span class="review">Needs review</span>' : ''}</span></span>
     </button>`;
   };
   const up = trips.filter((t) => t.endDate >= today), past = trips.filter((t) => t.endDate < today).reverse();
+  const mail = inbox(trips);
   return `<h1>Trips</h1>
+    ${mail.length ? `<section class="mail" aria-label="From your Gmail"><div class="mailhead"><b>From your Gmail · ${mail.length}</b><span class="sec">Found in your inbox. Nothing goes on a trip until you add it, and only you see these.</span></div>
+      ${mail.map((it) => mailRow(it, true)).join('')}</section>` : ''}
     ${!trips.length ? `<p class="sec" style="margin:0">Trips appear here automatically once confirmations are imported from Gmail.</p>` : ''}
     ${up.length ? `<div class="label">Upcoming</div><div class="list">${up.map(row).join('')}</div>` : ''}
     ${past.length ? `<div class="label">Past</div><div class="list">${past.map(row).join('')}</div>` : ''}`;
@@ -895,7 +945,7 @@ function prefsView() {
   const kvs = (rows) => `<div class="kvs">${rows.map(([k, v]) => `<div><span class="sec">${k}</span><span class="mono">${v}</span></div>`).join('')}</div>`;
   return `<h1>Settings</h1>
     <div class="card"><div class="main"><h2>Google account</h2>
-      <span class="sec">Phantom reads confirmation emails (read-only) and writes only to its own “Trips (Phantom)” calendar. Your data stays on this device.</span></div>
+      <span class="sec">Signed in as ${esc(S.me)}. Phantom reads confirmation emails (read-only) and writes only to its own “Trips (Phantom)” calendar. Bookings it finds stay private to you until you add them to a trip.</span></div>
       <div class="foot"><span>Not connected</span><button class="btn sm primary" data-google>Connect</button></div></div>
     <div class="card"><div class="main"><h2>Gmail import</h2>
       ${kvs([['Last scan', 'never'], ['Emails checked', '0'], ['Reservations', all.length]])}</div>
@@ -1004,9 +1054,12 @@ function chrome() {
   const tabs = { timeline: ['list', 'Timeline'], map: ['map', 'Map'], trips: ['bag', 'Trips'], prefs: ['sliders', 'Settings'] };
   document.querySelectorAll('nav button').forEach((b) => {
     const [ic, name] = tabs[b.dataset.tab];
-    b.innerHTML = `${icon(ic)}${name}`;
+    const n = b.dataset.tab === 'trips' ? inbox(trips).length : 0;
+    b.innerHTML = `<span class="navi">${icon(ic)}${n ? `<span class="dot" aria-label="${n} new from Gmail">${n}</span>` : ''}</span>${name}`;
     b.dataset.tab === S.tab ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current');
   });
+  $('me-mei').setAttribute('aria-pressed', String(S.me === 'Mei Lin'));
+  $('me-sam').setAttribute('aria-pressed', String(S.me === 'Sam Park'));
   $('m-before').setAttribute('aria-pressed', String(S.mode === 'before'));
   $('m-during').setAttribute('aria-pressed', String(S.mode === 'during'));
   const sheetOpen = !!S.sheet;
@@ -1117,6 +1170,10 @@ document.addEventListener('click', (e) => {
   const sb = t.closest('[data-story]'); if (sb) { const k = sb.dataset.story; return set({ story: S.story.includes(k) ? S.story.filter((x) => x !== k) : [...S.story, k] }); }
   const lb = t.closest('[data-listen]'); if (lb) return listen(lb.dataset.listen);
   const wb = t.closest('[data-write]'); if (wb) return writeGuide(wb.dataset.write);
+  if (t.closest('#me-mei')) return set({ me: 'Mei Lin', tripId: null, tour: null, mapDay: null });
+  if (t.closest('#me-sam')) return set({ me: 'Sam Park', tripId: null, tour: null, mapDay: null });
+  const acc = t.closest("[data-accept-mail]"); if (acc) return acceptMail(acc.dataset.acceptMail);
+  const dm = t.closest('[data-dismiss-mail]'); if (dm) return set({ dismissedMail: [...S.dismissedMail, dm.dataset.dismissMail] });
   if (t.closest('#m-before')) return set({ mode: 'before', tripId: null, mapDay: null, tour: null });
   if (t.closest('#m-during')) return set({ mode: 'during', tripId: null, mapDay: null, tour: null });
   const mi = t.closest('[data-trip]'); if (mi) return set({ tripId: mi.dataset.trip, open: [], menu: false, mapDay: null, mapSel: null, tour: null });
@@ -1134,7 +1191,8 @@ document.addEventListener('click', (e) => {
   const rm = t.closest('[data-remove]');
   if (rm) {
     const r = data().all.find((x) => x.id === rm.dataset.remove);
-    return dialog('Remove from trip?', `“${r?.title}” comes off this trip and your calendar, and stays off when Gmail is scanned again. You can restore it from the bottom of the trip.`, [{ text: 'Cancel' }, { text: 'Remove', cls: 'danger', run: () => set({ removed: [...S.removed, rm.dataset.remove] }) }]);
+    const shared = r && groupOf(r);
+    return dialog('Remove from trip?', `“${r?.title}” comes off this trip${shared ? ' for everyone on it' : ''} and off calendars, and won’t be suggested again from Gmail. You can restore it from the bottom of the trip.`, [{ text: 'Cancel' }, { text: 'Remove', cls: 'danger', run: () => set({ removed: [...S.removed, rm.dataset.remove] }) }]);
   }
   if (t.closest('a, .details')) return;
   const row = t.closest('[data-entry]');

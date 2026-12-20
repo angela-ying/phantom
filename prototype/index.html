@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Phantom app prototype</title>
-<meta name="claude:search" content="An interactive prototype of Phantom, a travel itinerary app in the style of TripIt, with a colourful minimal interface where each trip takes its palette and an illustrated scene from its destination. Tap through a day-by-day timeline with a day jump bar and a list of gaps to sort out such as nights with no hotel or moves between cities with nothing booked, a filter for each traveller when friends fly in on different days, the option to remove and restore bookings that are not relevant, that shows where you sleep each night, suggested sightseeing for free mornings, afternoons and evenings worked out from flights and bookings, sights grouped by area with or without a set time, walking tours with a suggested route and the history of each sight to read or listen to, a day-by-day route map, a trips list and settings, inside a phone frame. Sample trips to Lisbon and Porto, New Zealand, Vietnam, Tokyo and Chicago are included.">
+<meta name="claude:search" content="An interactive prototype of Phantom, a travel itinerary app in the style of TripIt, with a colourful minimal interface where each trip takes its palette and an illustrated scene from its destination. Tap through a day-by-day timeline with a day jump bar and a list of gaps to sort out such as nights with no hotel or moves between cities with nothing booked, a filter for each traveller when friends fly in on different days, the option to remove and restore bookings that are not relevant, separate sign-ins where bookings found in each person’s Gmail stay private suggestions until they add them to a shared group trip, that shows where you sleep each night, suggested sightseeing for free mornings, afternoons and evenings worked out from flights and bookings, sights grouped by area with or without a set time, walking tours with a suggested route and the history of each sight to read or listen to, a day-by-day route map, a trips list and settings, inside a phone frame. Sample trips to Lisbon and Porto, New Zealand, Vietnam, Tokyo and Chicago are included.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap">
 <style>
@@ -349,11 +349,32 @@ h1{font-size:28px;line-height:1.15;font-weight:600;letter-spacing:-.03em;margin:
 .removed .txt{display:flex;flex-direction:column}
 .removed b{font-weight:500;color:var(--ink)}
 .removed p{margin:0;padding:8px 0 12px;font-size:12px}
+
+/* from your Gmail */
+.mail{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--bg)}
+.mailhead{display:flex;flex-direction:column;gap:2px;padding:10px 14px;background:var(--subtle);border-bottom:1px solid var(--line)}
+.mailhead b{font-weight:600;font-size:14px}
+.mailhead .sec{font-size:12px}
+.mailrow{display:grid;grid-template-columns:32px minmax(0,1fr);gap:12px;padding:12px 14px;border-top:1px solid var(--line)}
+.mailhead + .mailrow{border-top:0}
+.mailrow .ico{border-style:dashed}
+.mailrow .txt{display:flex;flex-direction:column;gap:1px}
+.mailrow b{font-weight:500}
+.mailrow .sec{font-size:13px}
+.mailrow .hint{font-size:12px;color:var(--accent);font-weight:500;margin-top:2px}
+.mailrow .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.shared{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--accent);font-weight:500}
+.shared svg.i{width:14px;height:14px}
+.navi{position:relative;display:grid;place-items:center}
+.navi .dot{position:absolute;top:-6px;right:-10px;min-width:16px;height:16px;border-radius:8px;padding:0 4px;background:var(--s);color:#fff;font-size:10px;font-weight:600;line-height:16px;text-align:center}
 </style>
 </head>
 <body>
 <div class="proto">
-  <span>Prototype · sample trips</span>
+  <span class="seg" role="group" aria-label="Signed in as">
+    <button id="me-mei" aria-pressed="true">Mei</button>
+    <button id="me-sam" aria-pressed="false">Sam</button>
+  </span>
   <span class="seg" role="group" aria-label="Preview date">
     <button id="m-before" aria-pressed="true">Before trip</button>
     <button id="m-during" aria-pressed="false">During trip</button>

@@ -13,3 +13,4 @@ export { planFromSuggestion, suggestPlans } from '@/lib/suggest';
 export { cityKey } from '@/lib/areas';
 export { tripChecks } from '@/lib/checks';
 export { firstName, isFor, peopleLabel, tripPeople } from '@/lib/people';
+export { acceptReservation, inboxItems, suggestTrip } from '@/lib/inbox';

@@ -23,6 +23,7 @@ var PhantomLib = (() => {
   __export(lib_entry_exports, {
     AREAS: () => AREAS,
     DAY_PARTS: () => DAY_PARTS,
+    acceptReservation: () => acceptReservation,
     addDays: () => addDays,
     bestOrder: () => bestOrder,
     buildTimeline: () => buildTimeline,
@@ -40,6 +41,7 @@ var PhantomLib = (() => {
     formatTime: () => formatTime,
     groupIntoTrips: () => groupIntoTrips,
     guideFor: () => guideFor,
+    inboxItems: () => inboxItems,
     isFor: () => isFor,
     leg: () => leg,
     peopleLabel: () => peopleLabel,
@@ -47,6 +49,7 @@ var PhantomLib = (() => {
     routeKm: () => routeKm,
     sightsLabel: () => sightsLabel,
     suggestPlans: () => suggestPlans,
+    suggestTrip: () => suggestTrip,
     timePart: () => timePart,
     today: () => today,
     tourFor: () => tourFor,
@@ -3119,6 +3122,35 @@ var PhantomLib = (() => {
       out.push({ kind: "review", dayIndex: dayOf(days, datePart(r.start.local)), reservationId: r.id, title: r.title });
     }
     return out.sort((a, b) => a.dayIndex - b.dayIndex);
+  }
+
+  // src/lib/inbox.ts
+  var NEAR_DAYS = 1;
+  function overlap(r, t) {
+    const s4 = spanOf(r);
+    const from = s4.start > addDays(t.startDate, -NEAR_DAYS) ? s4.start : addDays(t.startDate, -NEAR_DAYS);
+    const to = s4.end < addDays(t.endDate, NEAR_DAYS) ? s4.end : addDays(t.endDate, NEAR_DAYS);
+    return from <= to ? Math.round((Date.parse(to) - Date.parse(from)) / 864e5) + 1 : 0;
+  }
+  function suggestTrip(r, trips) {
+    let best;
+    let score = 0;
+    for (const t of trips) {
+      const o = overlap(r, t);
+      if (o > score) {
+        best = t;
+        score = o;
+      }
+    }
+    return best;
+  }
+  function inboxItems(imported, trips, dismissed = /* @__PURE__ */ new Set()) {
+    const inTrips = new Set(trips.flatMap((t) => t.reservationIds));
+    return imported.filter((r) => !inTrips.has(r.id) && !dismissed.has(r.id)).sort((a, b) => a.start.local.localeCompare(b.start.local)).map((reservation) => ({ reservation, trip: suggestTrip(reservation, trips) }));
+  }
+  function acceptReservation(r, me) {
+    if ((r.kind === "flight" || r.kind === "train") && !r.travelers?.length) return { ...r, travelers: [me] };
+    return r;
   }
   return __toCommonJS(lib_entry_exports);
 })();

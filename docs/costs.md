@@ -38,6 +38,21 @@ content. Those calls run on the viewer’s own Claude plan.
 - **iPhone.** An iOS build needs an Apple Developer account at $99 a year. A free
   alternative for iPhone users is to share the “Trips (Phantom)” Google Calendar, which
   shows every booking and plan on any phone.
-- **Google “Testing” mode.** It allows up to 100 test users, which is plenty for family.
-  Google may expire sign-ins for apps in testing mode after about a week, so you may need
+- **Google “Testing” mode.** It allows up to 100 test users, which is plenty for family and
+  friends. Google may expire sign-ins for apps in testing mode after about a week, so you may need
   to sign in again occasionally.
+
+## Accounts and group trips
+
+Everyone signs in with their own Google account and connects their own Gmail. Scanning
+happens on each person’s phone, so no server ever reads anyone’s email. What it finds is a
+private suggestion (“From your Gmail”) until that person adds it to a trip; nothing joins a
+trip automatically (`src/lib/inbox.ts`).
+
+Group trips are the only data that has to be shared between phones. They need a small
+hosted database, such as Firebase (Firestore) or Supabase. At family-and-friends scale
+(a few trips, a few hundred bookings), both stay well inside their free tiers. Each
+person’s private suggestions stay on their own phone.
+
+Each friend must be added as a test user on the Google sign-in screen while the app is in
+“Testing” mode (up to 100 people).
