@@ -52,6 +52,12 @@ npm run android     # = expo run:android (builds and installs the dev client)
 npx eas-cli@latest build --profile development --platform android
 ```
 
+### Install on an Android phone without a computer
+
+Every push to `main` or a `claude/**` branch runs **Actions → Android APK**. It builds the app and attaches `phantom.apk` to the GitHub Release named **android-latest**. Open that release on your phone, tap `phantom.apk`, and allow installs from your browser when Android asks. The build takes about 15–20 minutes.
+
+This APK is signed with the React Native template's public debug key. Its SHA-1 is `5E:8F:16:06:2E:A3:CD:2C:4A:0D:54:78:76:BA:A6:F3:8C:AB:F6:25`, which is the value for the Android OAuth client below. Because the key is public, these builds are for personal testing only.
+
 You can try the app without Google: tap **Try a demo trip** on the empty Timeline screen.
 
 ## Google Cloud setup (one-time)
