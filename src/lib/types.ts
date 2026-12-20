@@ -88,7 +88,21 @@ export interface TrainReservation extends BaseReservation {
 }
 
 /** Part of the day a flexible plan is scheduled for. */
-export type DayPart = 'morning' | 'afternoon' | 'evening' | 'full-day';
+/** Rough timing for a sights plan; 'anytime' is an area to explore with no set slot. */
+export type DayPart = 'anytime' | 'morning' | 'afternoon' | 'evening' | 'full-day';
+
+/** Reading material for a sight, like a walking-tour guide. */
+export interface SightGuide {
+  /** One line on why it matters. */
+  blurb: string;
+  /** A few short paragraphs of history to read on the spot. */
+  story: string[];
+  /** Details worth looking for while you're there. */
+  lookFor?: string[];
+  tip?: string;
+  /** Typical time spent there. */
+  visitMinutes?: number;
+}
 
 export interface Sight {
   id: string;
@@ -96,6 +110,7 @@ export interface Sight {
   place?: Place;
   done?: boolean;
   notes?: string;
+  guide?: SightGuide;
 }
 
 /**

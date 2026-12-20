@@ -24,12 +24,28 @@ const P = {
   check: 'M20 6 9 17l-5-5',
   plus: 'M5 12h14M12 5v14',
   x: 'M18 6 6 18M6 6l12 12',
+  walk: 'M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0ZM20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0ZM16 17h4M4 13h4',
+  book: 'M12 7v14M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z',
+  speaker: 'M11 4.7a.7.7 0 0 0-1.2-.5L6.4 7.6A1.4 1.4 0 0 1 5.4 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.4a1.4 1.4 0 0 1 1 .4l3.4 3.4a.7.7 0 0 0 1.2-.5zM16 9a5 5 0 0 1 0 6M19.4 18.4a9 9 0 0 0 0-12.8',
+  stop: 'M6 6h12v12H6z',
+  spark: 'M12 3l1.9 5.8L20 10.7l-5.9 1.9L12 18.5l-1.9-5.9L4 10.7l6.1-1.9z',
+  back: 'm15 18-6-6 6-6',
+  down: 'm6 9 6 6 6-6',
+  transit: 'M8 6v6M15 6v6M2 12h19.6M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2 0-.4-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3M7 18a2 2 0 1 0 4 0 2 2 0 1 0-4 0M9 18h5M14 18a2 2 0 1 0 4 0 2 2 0 1 0-4 0',
 };
 const icon = (k) => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${P[k] ?? P.other}"/></svg>`;
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const $ = (id) => document.getElementById(id);
 const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
-const PART_SHORT = { morning: 'Morning', afternoon: 'Afternoon', evening: 'Evening', 'full-day': 'All day' };
+const gk = (name) => String(name).toLowerCase().trim();
+const kmText = (km) => (km < 1 ? `${Math.round(km * 10) * 100} m` : `${km < 10 ? km.toFixed(1) : Math.round(km)} km`);
+function dur(min) {
+  if (min < 55) return `${Math.max(5, Math.round(min / 5) * 5)} min`;
+  const h = Math.round(min / 30) / 2;
+  return `${Math.floor(h) || ''}${h % 1 ? '½' : ''} h`;
+}
+const legText = (l) => (l.walk ? `${l.minutes} min walk · ${kmText(l.km)}` : `${kmText(l.km)} · about ${l.minutes} min by transit or taxi`);
+const PART_SHORT = { anytime: 'Anytime', morning: 'Morning', afternoon: 'Afternoon', evening: 'Evening', 'full-day': 'All day' };
 
 /* ---------- sample data ---------- */
 const realToday = L.today();
@@ -73,8 +89,10 @@ function sampleTrips() {
     m({ id: 's_tyo_teamlab', kind: 'activity', title: 'teamLab Planets', place: pl('teamLab Planets, Toyosu', 35.6491, 139.7898), start: { local: at(62, '10:00') } }),
     m({ id: 's_tyo_shibuya', kind: 'sights', title: 'Shibuya & Harajuku', part: 'afternoon', durationHours: 3, start: { local: at(62) },
       sights: [sg('meiji', 'Meiji Jingu', 35.6764, 139.6993), sg('takeshita', 'Takeshita Street', 35.6716, 139.7031), sg('shibuya', 'Shibuya Crossing', 35.6595, 139.7005)] }),
-    m({ id: 's_tyo_asakusa', kind: 'sights', title: 'Asakusa', part: 'morning', durationHours: 3, start: { local: at(63) },
-      sights: [sg('sensoji', 'Senso-ji', 35.7148, 139.7967), sg('skytree', 'Tokyo Skytree', 35.7101, 139.8107)] }),
+    m({ id: 's_tyo_asakusa', kind: 'sights', title: 'Asakusa', part: 'anytime', start: { local: at(63) },
+      sights: [sg('sensoji', 'Senso-ji', 35.7148, 139.7967), sg('nakamise', 'Nakamise-dori', 35.7118, 139.7964), sg('skytree', 'Tokyo Skytree', 35.7101, 139.8107)] }),
+    m({ id: 's_tyo_ueno', kind: 'sights', title: 'Ueno & Yanaka', part: 'anytime', start: { local: at(63) },
+      sights: [sg('ueno', 'Ueno Park', 35.7148, 139.7731), sg('tnm', 'Tokyo National Museum', 35.7188, 139.7765), sg('yanaka', 'Yanaka Ginza', 35.7277, 139.766)] }),
     m({ id: 's_tyo_sushi', kind: 'restaurant', title: 'Sushi Masuda', place: pl('Sushi Masuda', 35.665, 139.715, { address: 'Minami-Aoyama, Tokyo' }), start: { local: at(63, '19:30') },
       notes: 'Party of 2', confidence: 'heuristic', source: { messageId: 'x', subject: 'Your reservation at Sushi Masuda' } }),
     m({ id: 's_tyo_ryokan', kind: 'lodging', title: 'Hoshinoya Fuji', place: pl('Hoshinoya Fuji', 35.516, 138.748, { address: 'Oishi 1408, Fujikawaguchiko', city: 'Fujikawaguchiko' }),
@@ -88,7 +106,10 @@ function sampleTrips() {
 
 /* ---------- state ---------- */
 let S = { tab: 'timeline', tripId: null, mode: 'before', removed: [], names: {}, cleared: false, autoSync: true, editing: false,
-  open: [], menu: false, done: {}, added: [], mapDay: null, mapSel: null, sheet: null };
+  open: [], menu: false, done: {}, added: [], mapDay: null, mapSel: null, sheet: null,
+  tour: null, story: [], guides: {}, speaking: null, writing: null, guideErr: null };
+// Optional platform features: asking Claude (guides, area suggestions) and reading aloud.
+let sample = null, tts = null;
 let lastScrolled = null;
 
 const displayToday = () => (S.mode === 'during' ? L.addDays(realToday, 16) : realToday);
@@ -96,7 +117,7 @@ function data() {
   if (S.cleared) return { all: [], trips: [] };
   const all = [...L.demoReservations(realToday), ...sampleTrips(), ...S.added]
     .filter((r) => !S.removed.includes(r.id))
-    .map((r) => (r.kind === 'sights' ? { ...r, sights: r.sights.map((s) => ({ ...s, done: S.done[`${r.id}:${s.id}`] ?? !!s.done })) } : r));
+    .map((r) => (r.kind === 'sights' ? { ...r, sights: r.sights.map((s) => ({ ...s, done: S.done[`${r.id}:${s.id}`] ?? !!s.done, guide: s.guide ?? S.guides[gk(s.name)] })) } : r));
   return { all, trips: L.groupIntoTrips(all, S.names) };
 }
 const selected = (trips) => trips.find((t) => t.id === S.tripId) ?? L.currentOrNextTrip(trips, displayToday());
@@ -153,15 +174,19 @@ function details(r) {
     <div class="actions">${mapLink}<button class="btn sm danger" data-remove="${esc(r.id)}">Remove</button></div></div>`;
 }
 
-function entryRow(e, r) {
+function entryRow(e, r, ctx) {
   const open = S.open.includes(e.key);
   const isSights = r?.kind === 'sights';
   const when = e.time ? L.formatTime(e.time) : e.part ? PART_SHORT[e.part] : '';
   let extra = '';
   if (isSights) {
     const done = r.sights.filter((s) => s.done).length;
-    extra = `<span class="checks">${r.sights.map((s) => `<button class="check" role="checkbox" aria-checked="${!!s.done}" data-check="${esc(r.id)}:${esc(s.id)}">
-        <span class="box-tick">${icon('check')}</span><span class="nm">${esc(s.name)}</span></button>`).join('')}</span>`;
+    // Listed in the suggested walking order.
+    const tour = L.tourFor(ctx.days, ctx.i, ctx.all, r.id);
+    const ordered = tour ? [...tour.stops.map((t) => t.sight), ...tour.unplaced] : r.sights;
+    extra = `<span class="checks">${ordered.map((s) => `<button class="check" role="checkbox" aria-checked="${!!s.done}" data-check="${esc(r.id)}:${esc(s.id)}">
+        <span class="box-tick">${icon('check')}</span><span class="nm">${esc(s.name)}</span></button>`).join('')}</span>
+      <button class="btn sm tourbtn" data-tour="${esc(r.id)}" data-day="${ctx.i}">${icon('walk')}Walking tour${tour?.stops.length > 1 ? `<span class="faint">· ${kmText(tour.walkKm)}</span>` : ''}</button>`;
     // The time column already says "Morning"/"All day", so the label just says what it is and how long.
     const label = e.part ? e.label.replace(/^(Morning|Afternoon|Evening) · /, 'Sights · ').replace(/^(Morning|Afternoon|Evening|Full day)$/, 'Sights') : e.label;
     e = { ...e, label, progress: r.sights.length > 1 ? `${done}/${r.sights.length}` : '' };
@@ -180,7 +205,8 @@ function entryRow(e, r) {
 
 function dayBlock(day, i, days, byId) {
   const isToday = day.date === displayToday();
-  const rows = day.entries.map((e) => entryRow(e, byId[e.reservationId])).join('');
+  const ctx = { days, i, all: Object.values(byId) };
+  const rows = day.entries.map((e) => entryRow(e, byId[e.reservationId], ctx)).join('');
   return `<section class="day${isToday ? ' today' : ''}">
     <div class="dayhead"><b>${L.formatDay(day.date)}${isToday ? '<span class="pill">Today</span>' : ''}</b><span class="mono sec">Day ${i + 1}</span></div>
     <div class="box">${stayRow(day, i === days.length - 1)}${rows || '<div class="free">Nothing scheduled</div>'}
@@ -294,8 +320,11 @@ function drawMap() {
   if (!svg) return;
   const c = tripContext();
   const days = c.days, i = mapDayIndex(days);
-  const stops = L.dayStops(days, i, c.all);
-  const W = svg.clientWidth || 360, H = 300, pad = 40;
+  drawRoute(svg, L.dayStops(days, i, c.all), S.mapSel);
+}
+
+function drawRoute(svg, stops, selKey, H = 300) {
+  const W = svg.clientWidth || 360, pad = 40;
   const grid = `<defs><pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse"><circle class="grid" cx="1" cy="1" r="0.9"/></pattern></defs><rect width="${W}" height="${H}" fill="url(#dots)"/>`;
   if (!stops.length) { svg.innerHTML = grid; return; }
   const midLat = stops.reduce((a, s) => a + s.lat, 0) / stops.length;
@@ -327,11 +356,13 @@ function drawMap() {
     legs += `<line class="route${far ? ' leg-far' : ''}" x1="${pt[j - 1][0]}" y1="${pt[j - 1][1]}" x2="${pt[j][0]}" y2="${pt[j][1]}"/>`;
   }
   let n = 0, pins = '';
-  const nums = stops.map((st) => (st.isStay ? 0 : ++n));
+  const nums = stops.map((st) => (st.isStay || st.end ? 0 : ++n));
   stops.forEach((st, j) => {
     const [x, y] = pt[j];
-    const sel = S.mapSel === st.key ? ' sel' : '';
-    pins += st.isStay
+    const sel = selKey === st.key ? ' sel' : '';
+    pins += st.end && !st.isStay
+      ? `<g class="pin end" transform="translate(${x},${y})"><circle r="5"/></g>`
+      : st.isStay
       ? `<g class="pin stay${sel}" transform="translate(${x},${y})"><rect x="-11" y="-11" width="22" height="22" rx="6"/><path transform="translate(-7,-7) scale(.58)" d="${P.lodging}"/></g>`
       : `<g class="pin${sel}" transform="translate(${x},${y})"><circle r="11"/><text>${nums[j]}</text></g>`;
   });
@@ -341,7 +372,7 @@ function drawMap() {
   const boxes = pt.map(([x, y]) => [x - 12, y - 12, x + 12, y + 12]);
   const hits = (b) => b[0] < 4 || b[2] > W - 4 || boxes.some((o) => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]);
   const order = stops.map((_, j) => j).sort((a, b) => rank(a) - rank(b));
-  function rank(j) { return S.mapSel === stops[j].key ? 0 : stops[j].isStay ? 1 : 2; }
+  function rank(j) { return selKey === stops[j].key ? 0 : stops[j].isStay ? 1 : 2; }
   const done = new Set();
   let labels = '';
   for (const j of order) {
@@ -367,6 +398,173 @@ function drawMap() {
 
   svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
   svg.innerHTML = grid + legs + labels + pins + scaleBar;
+}
+
+
+/* ---------- walking tour ---------- */
+function currentTour() {
+  const c = tripContext();
+  if (!c || !S.tour) return null;
+  const tr = L.tourFor(c.days, S.tour.day, c.all, S.tour.plan);
+  return tr ? { ...tr, c } : null;
+}
+
+function fitNote(tr) {
+  const p = tr.plan, need = tr.walkMinutes + tr.visitMinutes;
+  const pace = `About ${dur(need)} at an easy pace, counting time at each stop.`;
+  if (p.part === 'anytime' && !p.durationHours) return `${pace} No set time, so go whenever suits you.`;
+  if (need <= tr.budgetMinutes) return `${pace} ${p.part === 'full-day' ? 'Plenty of time for a full day.' : `Fits in your ~${dur(tr.budgetMinutes)}.`}`;
+  return `${pace} That’s more than your ~${dur(tr.budgetMinutes)}, so do what you can. Anything you skip stays on your list.`;
+}
+
+function storyBlock(g) {
+  return `<div class="story">${g.story.map((t) => `<p>${esc(t)}</p>`).join('')}
+    ${g.lookFor?.length ? `<div><div class="label">Look for</div><ul>${g.lookFor.map((t) => `<li>${esc(t)}</li>`).join('')}</ul></div>` : ''}
+    ${g.tip ? `<div class="tip"><b>Tip</b> ${esc(g.tip)}</div>` : ''}</div>`;
+}
+
+function tourStop(t, n, plan) {
+  const s = t.sight, g = t.guide, key = `${plan.id}:${s.id}`;
+  const open = S.story.includes(key), speaking = S.speaking === key;
+  let actions;
+  if (g) {
+    actions = `<button class="btn sm" data-story="${esc(key)}" aria-expanded="${open}">${icon('book')}${open ? 'Hide story' : 'Read the story'}</button>
+      ${tts ? `<button class="btn sm" data-listen="${esc(key)}" aria-pressed="${speaking}">${icon(speaking ? 'stop' : 'speaker')}${speaking ? 'Stop' : 'Listen'}</button>` : ''}`;
+  } else if (S.writing === key) {
+    actions = `<span class="sec writing">Writing a guide…</span>`;
+  } else if (sample) {
+    actions = `<button class="btn sm" data-write="${esc(key)}">${icon('spark')}Write a guide</button>`;
+  } else {
+    actions = `<span class="faint" style="font-size:13px">No guide for this place yet.</span>`;
+  }
+  const byClaude = g && !L.guideFor({ name: s.name });
+  return `<div class="tstop${s.done ? ' visited' : ''}">
+    <span class="num">${s.done ? icon('check') : n}</span>
+    <div class="tbody">
+      <div class="thead"><b>${esc(s.name)}</b>
+        <button class="visit" role="checkbox" aria-checked="${!!s.done}" data-check="${esc(key)}">${s.done ? 'Visited' : 'Mark visited'}</button></div>
+      ${g ? `<span class="sec">${esc(g.blurb)}</span>` : ''}
+      <span class="faint" style="font-size:12px">~${dur(t.visitMinutes)} here${byClaude ? ' · guide written by Claude' : ''}</span>
+      ${S.guideErr?.key === key && S.guideErr.msg ? `<span class="err">${esc(S.guideErr.msg)}</span>` : ''}
+      <div class="tbtns">${actions}</div>
+      ${open && g ? storyBlock(g) : ''}
+    </div></div>`;
+}
+
+function tourView() {
+  const tr = currentTour();
+  if (!tr) { S.tour = null; return timelineView(); }
+  const p = tr.plan, day = tr.c.days[S.tour.day];
+  const when = L.timePart(p.start.local) ? L.formatTime(L.timePart(p.start.local)) : PART_SHORT[p.part] ?? '';
+  const visited = p.sights.filter((x) => x.done).length;
+  const first = tr.stops[0];
+  const walkPts = [...(tr.from && first?.legIn?.walk ? [tr.from] : []), ...tr.stops];
+  const url = L.walkingUrl(walkPts);
+  let body = '';
+  if (tr.from && first?.legIn) {
+    body += `<div class="leg">${icon(first.legIn.walk ? 'walk' : 'transit')}<span>From <b>${esc(tr.from.name)}</b> · ${legText(first.legIn)}</span></div>`;
+  }
+  tr.stops.forEach((t, j) => {
+    if (j > 0) body += `<div class="leg">${icon(t.legIn.walk ? 'walk' : 'transit')}<span>${legText(t.legIn)}</span></div>`;
+    body += tourStop(t, j + 1, p);
+  });
+  if (tr.to && tr.legOut) body += `<div class="leg">${icon(tr.legOut.walk ? 'walk' : 'transit')}<span>Then <b>${esc(tr.to.name)}</b> · ${legText(tr.legOut)}</span></div>`;
+  const unplaced = tr.unplaced.map((s) => tourStop({ sight: s, guide: L.guideFor(s), visitMinutes: 30 }, '·', p)).join('');
+  return `
+    <button class="backlink" id="tour-back">${icon('back')}Timeline</button>
+    <div style="display:flex;flex-direction:column;gap:6px">
+      <span class="sec" style="font-size:13px">${esc(L.formatDay(day.date))}${when ? ` · ${esc(when)}` : ''}</span>
+      <h1>${esc(p.title)}</h1>
+      <span class="sec">${esc(fitNote(tr))}</span>
+    </div>
+    <div class="stats">${[['Stops', tr.stops.length], ['On foot', tr.stops.length > 1 ? kmText(tr.walkKm) : '—'], ['Walking', tr.stops.length > 1 ? dur(tr.walkMinutes) : '—'],
+      ['Visited', `${visited}<span class="faint" style="font-weight:400">/${p.sights.length}</span>`]].map(([k, v]) => `<div><b>${v}</b><span>${k}</span></div>`).join('')}</div>
+    ${tr.stops.length ? `<div class="mapbox"><svg class="map" id="tourmap" style="height:240px" role="img" aria-label="Walking route"></svg>
+      <div class="mapfoot"><span class="sec">Shortest walking order</span>
+        ${url ? `<a class="btn sm" href="${esc(url)}" target="_blank" rel="noopener">Walking directions ${icon('arrow')}</a>` : ''}</div></div>` : ''}
+    <div class="tour">${body}</div>
+    ${unplaced ? `<div class="label">No location yet, so not on the route</div><div class="tour">${unplaced}</div>` : ''}
+    <div class="unmapped">Didn’t get to everything? That’s fine: unvisited sights stay on your list.</div>`;
+}
+
+function drawTourMap() {
+  const svg = $('tourmap'), tr = currentTour();
+  if (!svg || !tr) return;
+  const stops = tr.stops.map((t) => ({ key: `${tr.plan.id}:${t.sight.id}`, name: t.sight.name, lat: t.lat, lng: t.lng }));
+  if (tr.from && tr.stops[0]?.legIn?.walk) stops.unshift({ ...tr.from, key: 'from', end: true });
+  if (tr.to && tr.legOut?.walk) stops.push({ ...tr.to, key: 'to', end: true });
+  drawRoute(svg, stops, null, 240);
+}
+
+/* ---------- Claude: guides and area suggestions ---------- */
+const GUIDE_SHAPE = `"guide": {"blurb": one sentence on why it matters, "story": [2 or 3 short paragraphs of history and context, written to be read on the spot], "lookFor": [1 to 3 specific details to look for there], "tip": one practical tip, "visitMinutes": typical minutes spent there}`;
+const ACCURACY = 'Write like a good walking-tour guide: warm, concrete, plain English. Use only facts you are confident are true; leave out dates, names or numbers you are not sure of rather than guessing.';
+
+function cleanGuide(g) {
+  const str = (v, n) => (typeof v === 'string' ? v.trim().slice(0, n) : '');
+  const arr = (v, k, n) => (Array.isArray(v) ? v.map((x) => str(x, n)).filter(Boolean).slice(0, k) : []);
+  const story = arr(g?.story, 4, 900);
+  if (!story.length) return null;
+  return { blurb: str(g.blurb, 240) || story[0].slice(0, 160), story, lookFor: arr(g.lookFor, 3, 240), tip: str(g.tip, 300) || undefined,
+    visitMinutes: Math.min(240, Math.max(5, Math.round(+g.visitMinutes || 30))) };
+}
+
+const errText = (e, fallback) => (e?.code === 'rate_limited' ? 'Too many requests. Try again in a minute.' : e?.code === 'not_granted' ? '' : e?.message || fallback);
+
+async function writeGuide(key) {
+  const tr = currentTour();
+  const s = tr?.plan.sights.find((x) => `${tr.plan.id}:${x.id}` === key);
+  if (!s || !sample) return;
+  const city = cityFor(tr.c.days, S.tour.day) ?? '';
+  set({ writing: key, guideErr: null });
+  try {
+    const out = await sample.json(`Write a short walking-tour guide entry for "${s.name}"${city ? ` in ${city}` : ''}. ${ACCURACY}
+Reply with JSON only, shaped as {${GUIDE_SHAPE}}.`, { modelTier: 'default' });
+    const g = cleanGuide(out?.guide ?? out);
+    if (!g) throw { message: 'The guide came back empty. Try again.' };
+    set({ guides: { ...S.guides, [gk(s.name)]: g }, writing: null, story: [...S.story, key] });
+  } catch (e) {
+    if (e?.code === 'not_granted') sample = null;
+    set({ writing: null, guideErr: { key, msg: errText(e, 'Couldn’t write a guide.') } });
+  }
+}
+
+async function suggestArea() {
+  const sh = S.sheet, area = sh.title.trim();
+  if (!sample || !area) return;
+  set({ sheet: { ...sh, loading: true, err: null } });
+  const time = sh.part === 'full-day' ? 'a full day' : sh.hours ? `about ${sh.hours} hours` : 'a few hours';
+  try {
+    const out = await sample.json(`A traveler staying in ${sh.city || 'this city'} wants to explore: "${area}". They have ${time} and will go on foot.
+Suggest 3 to 6 real sights in that area that make a good walk together, each within walking distance of the next. ${ACCURACY}
+Give coordinates accurate to about 100 metres.
+Reply with JSON only, shaped as {"sights": [{"name": common English name, "lat": number, "lng": number, ${GUIDE_SHAPE}}]}.`, { modelTier: 'default' });
+    const got = (Array.isArray(out?.sights) ? out.sights : []).filter((x) => typeof x?.name === 'string' && x.name.trim()).slice(0, 8);
+    if (!got.length) throw { message: 'No sights came back. Try describing the area differently.' };
+    const now = Date.now().toString(36);
+    const have = new Set(S.sheet.picked.map((p) => gk(p.name)));
+    const picked = got.filter((x) => !have.has(gk(x.name))).map((x, i) => {
+      const ok = Number.isFinite(+x.lat) && Number.isFinite(+x.lng) && Math.abs(+x.lat) <= 90 && Math.abs(+x.lng) <= 180;
+      return { id: `ai_${now}_${i}`, name: x.name.trim().slice(0, 80), lat: ok ? +x.lat : undefined, lng: ok ? +x.lng : undefined, guide: cleanGuide(x.guide) ?? undefined, ai: true };
+    });
+    set({ sheet: { ...S.sheet, loading: false, picked: [...S.sheet.picked, ...picked] } });
+  } catch (e) {
+    if (e?.code === 'not_granted') sample = null;
+    set({ sheet: { ...S.sheet, loading: false, err: errText(e, 'Couldn’t get suggestions.') || null } });
+  }
+}
+
+function listen(key) {
+  if (!tts) return;
+  if (S.speaking === key) { tts.stop(); return set({ speaking: null }); }
+  const tr = currentTour();
+  const s = tr?.plan.sights.find((x) => `${tr.plan.id}:${x.id}` === key);
+  const g = s && L.guideFor(s);
+  if (!g) return;
+  const lines = [`${s.name}. ${g.blurb}`, ...g.story, g.lookFor?.length ? `Look for ${g.lookFor.join('; ')}.` : '', g.tip ? `A tip: ${g.tip}` : '']
+    .filter(Boolean).map((t) => ({ text: t.slice(0, 1900) }));
+  set({ speaking: key });
+  tts.speak(lines).catch(() => {}).finally(() => { if (S.speaking === key) set({ speaking: null }); });
 }
 
 /* ---------- trips + settings ---------- */
@@ -416,32 +614,35 @@ function prefsView() {
 function openSheet(dayIndex) {
   const c = tripContext();
   const day = c.days[dayIndex];
-  S.sheet = { date: day.date, city: cityFor(c.days, dayIndex), part: 'morning', time: '10:00', hours: 3, picked: [], title: '', custom: '' };
+  S.sheet = { date: day.date, city: cityFor(c.days, dayIndex), part: 'anytime', time: '10:00', hours: '', picked: [], title: '', custom: '', loading: false, err: null };
   render();
 }
 
 function sheetView() {
   const sh = S.sheet;
-  const parts = [['morning', 'Morning'], ['afternoon', 'Afternoon'], ['evening', 'Evening'], ['full-day', 'Full day'], ['time', 'Set time']];
+  const parts = [['anytime', 'Anytime'], ['morning', 'Morning'], ['afternoon', 'Afternoon'], ['evening', 'Evening'], ['full-day', 'Full day'], ['time', 'Set time']];
   const suggestions = (CATALOG[sh.city] ?? []).map(([id, name, lat, lng]) => ({ id, name, lat, lng }));
   const pickedIds = new Set(sh.picked.map((p) => p.id));
   return `<header><h2 id="sheet-t">Add sights · ${esc(L.formatDay(sh.date))}</h2><button class="x" id="sh-close" aria-label="Close">${icon('x')}</button></header>
     <div class="content">
+      <div class="field"><label for="sh-title">Area or theme</label>
+        <input class="input" id="sh-title" placeholder="e.g. Eastern ${esc(sh.city ?? 'old town')}, or two neighbourhoods" value="${esc(sh.title)}" autocomplete="off">
+        ${sample ? `<button class="btn sm suggest" id="sh-suggest" ${sh.title.trim() && !sh.loading ? '' : 'disabled'}>${icon('spark')}${sh.loading ? 'Finding sights…' : 'Suggest sights for this area'}</button>` : ''}
+        ${sh.err ? `<span class="err">${esc(sh.err)}</span>` : ''}</div>
       <div class="field"><span class="fl">When</span>
         <div class="segs" role="group" aria-label="When">${parts.map(([v, l]) => `<button data-part="${v}" aria-pressed="${sh.part === v}">${l}</button>`).join('')}</div></div>
       ${sh.part === 'full-day' ? '' : `<div class="row2">
         ${sh.part === 'time' ? `<div class="field" style="flex:1"><label for="sh-time">Start</label><input class="input" type="time" id="sh-time" value="${esc(sh.time)}"></div>` : ''}
         <div class="field" style="flex:1"><label for="sh-hours">About how long</label>
-          <select class="input" id="sh-hours">${[1, 1.5, 2, 3, 4, 5, 6].map((h) => `<option value="${h}" ${+sh.hours === h ? 'selected' : ''}>${h} ${h === 1 ? 'hour' : 'hours'}</option>`).join('')}</select></div>
+          <select class="input" id="sh-hours"><option value="" ${sh.hours === '' ? 'selected' : ''}>Not sure</option>${[1, 1.5, 2, 3, 4, 5, 6].map((h) => `<option value="${h}" ${sh.hours !== '' && +sh.hours === h ? 'selected' : ''}>${h} ${h === 1 ? 'hour' : 'hours'}</option>`).join('')}</select></div>
       </div>`}
       <div class="field"><span class="fl">Sights${sh.picked.length ? ` · ${sh.picked.length}` : ''}</span>
-        ${sh.picked.length ? `<div class="picked">${sh.picked.map((p) => `<div><span>${esc(p.name)}${p.lat == null ? ' <span class="faint" style="font-size:12px">· no location</span>' : ''}</span><button class="x" data-unpick="${esc(p.id)}" aria-label="Remove ${esc(p.name)}">${icon('x')}</button></div>`).join('')}</div>` : ''}
+        ${sh.picked.length ? `<div class="picked">${sh.picked.map((p) => `<div><span>${esc(p.name)}${p.ai ? ' <span class="faint" style="font-size:12px">· suggested</span>' : ''}${p.lat == null ? ' <span class="faint" style="font-size:12px">· no location</span>' : ''}</span><button class="x" data-unpick="${esc(p.id)}" aria-label="Remove ${esc(p.name)}">${icon('x')}</button></div>`).join('')}</div>` : ''}
         <div class="row2"><input class="input" id="sh-custom" placeholder="Add a place…" value="${esc(sh.custom)}" autocomplete="off"><button class="btn" id="sh-add-custom">Add</button></div>
         ${suggestions.length ? `<span class="faint" style="font-size:12px;margin-top:4px">Suggestions in ${esc(sh.city)}</span>
           <div class="chips">${suggestions.map((s) => `<button class="chip" data-pick="${esc(s.id)}" aria-pressed="${pickedIds.has(s.id)}">${icon(pickedIds.has(s.id) ? 'check' : 'plus')}${esc(s.name)}</button>`).join('')}</div>` : ''}
       </div>
-      <div class="field"><label for="sh-title">Name <span class="faint">(optional)</span></label>
-        <input class="input" id="sh-title" placeholder="${esc(sh.city ?? 'e.g. Old town')}" value="${esc(sh.title)}" autocomplete="off"></div>
+      ${sh.picked.some((p) => p.ai) ? '<span class="faint" style="font-size:12px">Suggested by Claude. Check opening hours before you go.</span>' : ''}
     </div>
     <footer><button class="btn" id="sh-cancel">Cancel</button><button class="btn primary" id="sh-save" ${sh.picked.length ? '' : 'disabled'}>Add to day</button></footer>`;
 }
@@ -453,9 +654,9 @@ function saveSheet() {
     id: `u_${Date.now().toString(36)}`, kind: 'sights', confidence: 'manual',
     title: sh.title.trim() || (sh.picked.length === 1 ? sh.picked[0].name : sh.city || 'Sightseeing'),
     part: fixed ? undefined : sh.part,
-    durationHours: sh.part === 'full-day' ? undefined : +sh.hours,
+    durationHours: sh.part === 'full-day' || sh.hours === '' ? undefined : +sh.hours,
     start: { local: fixed ? `${sh.date}T${sh.time || '10:00'}` : sh.date },
-    sights: sh.picked.map((p) => ({ id: p.id, name: p.name, place: p.lat != null ? { name: p.name, lat: p.lat, lng: p.lng } : undefined })),
+    sights: sh.picked.map((p) => ({ id: p.id, name: p.name, guide: p.guide, place: p.lat != null ? { name: p.name, lat: p.lat, lng: p.lng } : undefined })),
   };
   set({ added: [...S.added, plan], sheet: null });
 }
@@ -503,13 +704,14 @@ function chrome() {
 
 function render() {
   const screen = $('screen');
-  const view = S.tab + S.tripId + (S.tab === 'map' ? S.mapDay : '');
+  const view = S.tab + S.tripId + (S.tab === 'map' ? S.mapDay : '') + (S.tour ? S.tour.plan : '');
   const keep = screen.dataset.view === view ? screen.scrollTop : 0;
-  screen.innerHTML = S.tab === 'trips' ? tripsView() : S.tab === 'prefs' ? prefsView() : S.tab === 'map' ? mapView() : timelineView();
+  screen.innerHTML = S.tour ? tourView() : S.tab === 'trips' ? tripsView() : S.tab === 'prefs' ? prefsView() : S.tab === 'map' ? mapView() : timelineView();
   screen.dataset.view = view;
   screen.scrollTop = keep;
   chrome();
-  if (S.tab === 'map') {
+  if (S.tour) drawTourMap();
+  else if (S.tab === 'map') {
     drawMap();
     const sel = screen.querySelector('.dbtn[aria-pressed=true]');
     if (sel) sel.parentElement.scrollLeft = sel.offsetLeft - 16;
@@ -517,8 +719,8 @@ function render() {
   if (S.editing) { const i = $('rename'); i.focus(); i.select(); }
   const todayEl = screen.querySelector('.day.today');
   const key = S.mode + S.tripId;
-  if (S.tab === 'timeline' && todayEl && lastScrolled !== key) { lastScrolled = key; screen.scrollTop = todayEl.offsetTop - 16; }
-  window.claude?.hot?.snapshot?.(() => ({ ...S, editing: false, menu: false }));
+  if (S.tab === 'timeline' && !S.tour && todayEl && lastScrolled !== key) { lastScrolled = key; screen.scrollTop = todayEl.offsetTop - 16; }
+  window.claude?.hot?.snapshot?.(snap);
 }
 
 function dialog(title, body, actions) {
@@ -530,6 +732,7 @@ function dialog(title, body, actions) {
   $('dlg-a').querySelector('button:last-child').focus();
 }
 
+const snap = () => ({ ...S, editing: false, menu: false, speaking: null, writing: null, sheet: S.sheet && { ...S.sheet, loading: false } });
 function set(patch) { S = { ...S, ...patch }; render(); }
 
 function commitRename() {
@@ -557,17 +760,23 @@ document.addEventListener('click', (e) => {
     const un = t.closest('[data-unpick]'); if (un) return set({ sheet: { ...S.sheet, picked: S.sheet.picked.filter((p) => p.id !== un.dataset.unpick) } });
     if (t.closest('#sh-add-custom')) return addCustom();
     if (t.closest('#sh-save')) return saveSheet();
+    if (t.closest('#sh-suggest')) return suggestArea();
     return;
   }
 
   if (t.closest('#crumb')) return set({ menu: !S.menu });
-  const tab = t.closest('nav button'); if (tab) return set({ tab: tab.dataset.tab, editing: false, menu: false });
-  if (t.closest('#m-before')) return set({ mode: 'before', tripId: null, mapDay: null });
-  if (t.closest('#m-during')) return set({ mode: 'during', tripId: null, mapDay: null });
-  const mi = t.closest('[data-trip]'); if (mi) return set({ tripId: mi.dataset.trip, open: [], menu: false, mapDay: null, mapSel: null });
+  const tab = t.closest('nav button'); if (tab) { stopSpeaking(); return set({ tab: tab.dataset.tab, editing: false, menu: false, tour: null }); }
+  if (t.closest('#tour-back')) { stopSpeaking(); return set({ tour: null }); }
+  const tb = t.closest('[data-tour]'); if (tb) return set({ tour: { plan: tb.dataset.tour, day: +tb.dataset.day }, story: [] });
+  const sb = t.closest('[data-story]'); if (sb) { const k = sb.dataset.story; return set({ story: S.story.includes(k) ? S.story.filter((x) => x !== k) : [...S.story, k] }); }
+  const lb = t.closest('[data-listen]'); if (lb) return listen(lb.dataset.listen);
+  const wb = t.closest('[data-write]'); if (wb) return writeGuide(wb.dataset.write);
+  if (t.closest('#m-before')) return set({ mode: 'before', tripId: null, mapDay: null, tour: null });
+  if (t.closest('#m-during')) return set({ mode: 'during', tripId: null, mapDay: null, tour: null });
+  const mi = t.closest('[data-trip]'); if (mi) return set({ tripId: mi.dataset.trip, open: [], menu: false, mapDay: null, mapSel: null, tour: null });
   const ot = t.closest('[data-open-trip]'); if (ot) return set({ tripId: ot.dataset.openTrip, tab: 'timeline', open: [], mapDay: null });
   if (t.closest('#title')) return set({ editing: true });
-  if (t.closest('#demo')) return set({ cleared: false, removed: [], added: [], done: {}, tab: 'timeline' });
+  if (t.closest('#demo')) return set({ cleared: false, removed: [], added: [], done: {}, guides: {}, tab: 'timeline', tour: null });
   if (t.closest('#autosync')) return set({ autoSync: !S.autoSync });
   const md = t.closest('[data-mapday]'); if (md) return set({ mapDay: +md.dataset.mapday, mapSel: null });
   const st = t.closest('[data-stop]'); if (st) return set({ mapSel: S.mapSel === st.dataset.stop ? null : st.dataset.stop });
@@ -590,7 +799,10 @@ document.addEventListener('input', (e) => {
   if (!S.sheet) return;
   const map = { 'sh-time': 'time', 'sh-hours': 'hours', 'sh-title': 'title', 'sh-custom': 'custom' };
   const k = map[e.target.id];
-  if (k) { S.sheet = { ...S.sheet, [k]: e.target.value }; window.claude?.hot?.snapshot?.(() => ({ ...S, editing: false, menu: false })); }
+  if (!k) return;
+  S.sheet = { ...S.sheet, [k]: e.target.value };
+  if (k === 'title' && $('sh-suggest')) $('sh-suggest').disabled = !S.sheet.title.trim() || S.sheet.loading;
+  window.claude?.hot?.snapshot?.(snap);
 });
 
 document.addEventListener('keydown', (e) => {
@@ -605,12 +817,20 @@ document.addEventListener('keydown', (e) => {
 });
 document.addEventListener('focusout', (e) => { if (e.target.id === 'rename') commitRename(); });
 $('scrim').addEventListener('click', (e) => { if (e.target.id === 'scrim') $('scrim').classList.remove('open'); });
-const ro = new ResizeObserver(() => { if (S.tab === 'map') drawMap(); });
+const ro = new ResizeObserver(() => { if (S.tour) drawTourMap(); else if (S.tab === 'map') drawMap(); });
 ro.observe($('screen'));
 
 const now = new Date();
 $('clock').textContent = `${now.getHours() % 12 || 12}:${String(now.getMinutes()).padStart(2, '0')}`;
 
-const start = (saved) => { if (saved && saved.tab) S = { ...S, ...saved, editing: false, menu: false }; render(); };
+function stopSpeaking() { if (S.speaking && tts) { tts.stop(); S.speaking = null; } }
+const start = (saved) => { if (saved && saved.tab) S = { ...S, ...saved, editing: false, menu: false, speaking: null, writing: null }; render(); };
+// Light up Claude features once the platform answers (null where they aren't available).
+window.claude?.use?.('sample').then((x) => { sample = x; render(); }, () => {});
+window.claude?.use?.('tts').then((x) => {
+  tts = x;
+  tts?.onState?.(({ state }) => { if (state === 'idle' && S.speaking) set({ speaking: null }); });
+  render();
+}, () => {});
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
 }

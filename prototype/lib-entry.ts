@@ -5,3 +5,6 @@ export { dayStops, directionsUrl, distanceKm, routeKm } from '@/lib/geo';
 export { DAY_PARTS, sightsLabel } from '@/lib/sights';
 export { buildTimeline } from '@/lib/timeline';
 export { currentOrNextTrip, groupIntoTrips } from '@/lib/trips';
+export { bestOrder } from '@/lib/geo';
+export { guideFor } from '@/lib/guides';
+export { leg, tourFor, walkingUrl } from '@/lib/walk';

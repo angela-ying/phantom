@@ -9,7 +9,7 @@
 import { addDays, datePart, timePart } from '@/lib/dates';
 import { GoogleApiError, type GoogleRequest } from '@/lib/google/http';
 import { hash } from '@/lib/ids';
-import { DAY_PARTS, sightsHours } from '@/lib/sights';
+import { DAY_PARTS, isAllDay, sightsHours } from '@/lib/sights';
 import type { LocalTime, Reservation } from '@/lib/types';
 
 const API = 'https://www.googleapis.com/calendar/v3';
@@ -158,7 +158,7 @@ export function toEvents(r: Reservation, tz: string = deviceTimeZone()): Calenda
         extendedProperties: tag(r, 'main'),
       };
       const date = datePart(r.start.local);
-      if (r.part === 'full-day' && !timePart(r.start.local)) {
+      if (isAllDay(r)) {
         return [{ ...base, start: { date }, end: { date: addDays(date, 1) } }];
       }
       const start: LocalTime = timePart(r.start.local)

@@ -30,6 +30,54 @@ export function distanceKm(a: { lat: number; lng: number }, b: { lat: number; ln
   return 2 * 6371 * Math.asin(Math.sqrt(h));
 }
 
+type LatLng = { lat: number; lng: number };
+
+/**
+ * The shortest order to visit points, optionally starting from where you are and ending
+ * where you go next. Returns indexes into `points`. Small inputs (a day's sights), so it
+ * tries every first stop with nearest-neighbour, then untangles crossings (2-opt).
+ */
+export function bestOrder(points: LatLng[], from?: LatLng, to?: LatLng): number[] {
+  const n = points.length;
+  if (n < 2) return points.map((_, i) => i);
+  const cost = (order: number[]) => {
+    let km = from ? distanceKm(from, points[order[0]]) : 0;
+    for (let i = 1; i < n; i++) km += distanceKm(points[order[i - 1]], points[order[i]]);
+    return km + (to ? distanceKm(points[order[n - 1]], to) : 0);
+  };
+  let best: number[] = [];
+  let bestKm = Infinity;
+  for (let first = 0; first < n; first++) {
+    const order = [first];
+    const left = new Set(points.map((_, i) => i).filter((i) => i !== first));
+    while (left.size) {
+      const last = points[order[order.length - 1]];
+      let next = -1;
+      for (const i of left) if (next < 0 || distanceKm(last, points[i]) < distanceKm(last, points[next])) next = i;
+      order.push(next);
+      left.delete(next);
+    }
+    for (let improved = true; improved; ) {
+      improved = false;
+      for (let i = 0; i < n - 1; i++) {
+        for (let j = i + 1; j < n; j++) {
+          const flipped = [...order.slice(0, i), ...order.slice(i, j + 1).reverse(), ...order.slice(j + 1)];
+          if (cost(flipped) < cost(order) - 1e-9) {
+            order.splice(0, n, ...flipped);
+            improved = true;
+          }
+        }
+      }
+    }
+    const km = cost(order);
+    if (km < bestKm - 1e-9) {
+      best = order;
+      bestKm = km;
+    }
+  }
+  return best;
+}
+
 export function routeKm(stops: Stop[]): number {
   let km = 0;
   for (let i = 1; i < stops.length; i++) km += distanceKm(stops[i - 1], stops[i]);
@@ -90,6 +138,21 @@ export function dayStops(days: TimelineDay[], index: number, reservations: Reser
 
   if (day.stay) {
     push({ key: `${day.stay.id}:night`, reservationId: day.stay.id, kind: 'lodging', name: day.stay.title, isStay: true }, day.stay.place);
+  }
+
+  // Visit each plan's sights in the shortest order from the stop before to the stop after.
+  for (let i = 0; i < out.length; ) {
+    let j = i;
+    while (j + 1 < out.length && out[j + 1].kind === 'sights' && out[j + 1].reservationId === out[i].reservationId) j++;
+    if (out[i].kind === 'sights' && j > i) {
+      const group = out.slice(i, j + 1);
+      const time = group[0].time;
+      group[0].time = undefined;
+      const order = bestOrder(group, out[i - 1], out[j + 1]).map((k) => group[k]);
+      order[0].time = time;
+      out.splice(i, order.length, ...order);
+    }
+    i = j + 1;
   }
   return out;
 }
