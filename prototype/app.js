@@ -316,6 +316,119 @@ function dayBlock(day, i, days, byId, ideas = []) {
   </section>`;
 }
 
+/* ---------- destination themes ---------- */
+const REGIONS = {
+  portugal: { a: '#1f5fbf', a2: '#74abff', deep: '#0f2f5e', s: '#e0794c', label: 'Portugal',
+    cities: ['lisbon', 'porto', 'sintra', 'cascais', 'evora', 'faro', 'coimbra'] },
+  nz: { a: '#0b7f86', a2: '#4fd0cf', deep: '#073e45', s: '#e86fa8', label: 'Aotearoa New Zealand',
+    cities: ['auckland', 'rotorua', 'taupo', 'wellington', 'christchurch', 'queenstown', 'wanaka', 'lake tekapo', 'te anau', 'milford sound', 'napier', 'nelson', 'dunedin'] },
+  vietnam: { a: '#0f7a5a', a2: '#4cd0a0', deep: '#073a2c', s: '#d9452b', label: 'Việt Nam',
+    cities: ['hanoi', 'hue', 'hoi an', 'da nang', 'ho chi minh city', 'ha long', 'ninh binh', 'sapa', 'nha trang'] },
+  japan: { a: '#c93a26', a2: '#ff8a70', deep: '#47150e', s: '#3f6db5', label: 'Japan',
+    cities: ['tokyo', 'kyoto', 'osaka', 'fujikawaguchiko', 'kamakura', 'hakone', 'nara', 'hiroshima'] },
+  city: { a: '#2b62d9', a2: '#7aa7ff', deep: '#13285a', s: '#e2574c', label: '', cities: [] },
+};
+
+function regionFor(trip, byId) {
+  const counts = {};
+  for (const id of trip?.reservationIds ?? []) {
+    const r = byId[id], city = r?.place?.city ?? r?.arrival?.city;
+    if (!city) continue;
+    const k = L.cityKey(city);
+    for (const [name, reg] of Object.entries(REGIONS)) if (reg.cities.includes(k)) counts[name] = (counts[name] ?? 0) + 1;
+  }
+  return Object.entries(counts).sort((x, y) => y[1] - x[1])[0]?.[0] ?? 'city';
+}
+
+function applyTheme(region) {
+  const t = REGIONS[region], st = document.documentElement.style;
+  for (const k of ['a', 'a2', 'deep', 's']) st.setProperty(`--${k}`, t[k]);
+}
+
+const grad = (id, a, b, x2 = 0, y2 = 1) => `<linearGradient id="${id}" x1="0" y1="0" x2="${x2}" y2="${y2}"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`;
+
+const SCENES = {
+  portugal(p) {
+    const edge = (x) => 96 + Math.pow(x / 250, 1.5) * 150;
+    const pastel = ['#f6d38a', '#f3b3a6', '#a9d3ec', '#fff1dc', '#f7c59f', '#cfe3c6'];
+    const hs = [26, 34, 22, 40, 30, 24, 36, 28, 32, 22];
+    let houses = '';
+    for (let row = 0; row < 2; row++) for (let i = 0; i < 10; i++) {
+      const x = i * 25 - 6 + row * 12, top = edge(x + 12) - hs[(i + row * 3) % 10] + row * 30, c = pastel[(i * 2 + row) % 6];
+      houses += `<rect x="${x}" y="${top}" width="24" height="${260 - top}" fill="${c}"/><path d="M${x - 1} ${top}L${x + 12} ${top - 9}L${x + 25} ${top}Z" fill="#d9673e"/>`
+        + `<rect x="${x + 5}" y="${top + 7}" width="4" height="6" fill="#0f2f5e" opacity=".28"/><rect x="${x + 15}" y="${top + 7}" width="4" height="6" fill="#0f2f5e" opacity=".28"/>`;
+    }
+    return `<defs>${grad(p + 'sky', '#7fb6ef', '#ffd9bb')}${grad(p + 'riv', '#5a97e0', '#1f5fbf')}</defs>
+      <rect width="400" height="260" fill="url(#${p}sky)"/>
+      <circle cx="318" cy="118" r="24" fill="#fff4dc" opacity=".9"/>
+      <path d="M180 150 Q260 126 330 140 T400 132 V160 H180Z" fill="#9db4d8"/>
+      <g stroke="#d9483b" stroke-width="2.4" fill="none"><path d="M200 152 H400"/><path d="M262 152 V112 M352 152 V112"/><path d="M200 150 Q231 118 262 112 Q307 150 352 112 Q376 128 400 140" stroke-width="1.2"/></g>
+      <rect y="152" width="400" height="108" fill="url(#${p}riv)"/>
+      <path d="M0 158 Q120 150 400 166" stroke="#fff" stroke-opacity=".25" stroke-width="1.5" fill="none"/>
+      <path d="M38 64 h8v-6h5v6h8v-6h5v6h8v18h-34z" fill="#c9a98f"/>
+      ${houses}
+      <rect x="20" y="214" width="46" height="24" rx="5" fill="#f6c431"/><rect x="25" y="219" width="10" height="8" rx="1" fill="#fff6d8"/><rect x="39" y="219" width="10" height="8" rx="1" fill="#fff6d8"/><rect x="53" y="219" width="8" height="8" rx="1" fill="#fff6d8"/>`;
+  },
+  nz(p) {
+    let lupins = '';
+    const cols = ['#e86fa8', '#b56fd6', '#f2a0c4', '#fff2f7'];
+    for (let i = 0; i < 26; i++) { const x = 6 + i * 9 + (i % 3) * 2, h = 14 + (i * 7) % 12, y = 214 + Math.sin(i) * 6 + (i % 4) * 4;
+      lupins += `<rect x="${x}" y="${y - h}" width="5" height="${h}" rx="2.5" fill="${cols[i % 4]}"/>`; }
+    return `<defs>${grad(p + 'sky', '#8fd0ec', '#e9f7fb')}${grad(p + 'lake', '#3cc3c4', '#0b7f86')}${grad(p + 'mt', '#8aa8bf', '#5c7f95')}</defs>
+      <rect width="400" height="260" fill="url(#${p}sky)"/>
+      <path d="M0 150 L60 92 L96 120 L150 58 L206 118 L250 84 L310 132 L356 76 L400 112 V170 H0Z" fill="url(#${p}mt)"/>
+      <path d="M150 58 L132 80 L142 78 L150 86 L160 76 L170 80Z M356 76 L341 94 L350 92 L358 98 L367 90 L374 94Z M60 92 L48 104 L58 102 L66 107 L72 101Z" fill="#fff"/>
+      <path d="M0 168 Q70 128 140 156 T280 150 T400 160 V180 H0Z" fill="#46707a"/>
+      <rect y="172" width="400" height="88" fill="url(#${p}lake)"/>
+      <path d="M40 190 H130 M210 200 H330 M90 214 H170" stroke="#fff" stroke-opacity=".3" stroke-width="1.5"/>
+      <path d="M0 218 Q80 196 170 214 T260 260 H0Z" fill="#3f8a4f"/>
+      ${lupins}
+      <path d="M330 260 Q340 200 352 196 Q364 200 372 260Z" fill="#2c6b3d"/>`;
+  },
+  vietnam(p) {
+    const karst = (x, w, h, base, fill) => `<path d="M${x} ${base} C${x + w * .1} ${base - h} ${x + w * .25} ${base - h * 1.05} ${x + w * .45} ${base - h * .98} C${x + w * .7} ${base - h * .9} ${x + w * .85} ${base - h * .5} ${x + w} ${base}Z" fill="${fill}"/>`;
+    let lanterns = '';
+    [[40, 34, '#d9452b'], [78, 52, '#f2b233'], [116, 28, '#d9452b'], [300, 40, '#f2b233'], [342, 26, '#d9452b']].forEach(([x, len, c]) => {
+      lanterns += `<path d="M${x} 0 V${len}" stroke="#5a3a2a" stroke-width="1"/><ellipse cx="${x}" cy="${len + 12}" rx="11" ry="13" fill="${c}"/><rect x="${x - 5}" y="${len - 1}" width="10" height="3" fill="#5a3a2a"/><path d="M${x} ${len + 25} v8" stroke="${c}" stroke-width="2"/>`; });
+    return `<defs>${grad(p + 'sky', '#f6ead6', '#cfe7dc')}${grad(p + 'wat', '#9ad3bf', '#2f8f72')}</defs>
+      <rect width="400" height="260" fill="url(#${p}sky)"/>
+      <circle cx="260" cy="96" r="30" fill="#fff8ea"/>
+      ${karst(10, 70, 70, 168, '#b5d4c7')}${karst(150, 60, 84, 168, '#b5d4c7')}${karst(300, 90, 66, 168, '#b5d4c7')}
+      ${karst(-20, 90, 96, 172, '#6fae95')}${karst(200, 80, 110, 172, '#6fae95')}${karst(330, 70, 86, 172, '#6fae95')}
+      ${karst(70, 110, 124, 176, '#1f7a5e')}${karst(260, 60, 70, 176, '#1f7a5e')}
+      <rect y="174" width="400" height="86" fill="url(#${p}wat)"/>
+      <path d="M30 196 H110 M180 208 H300 M60 226 H150" stroke="#fff" stroke-opacity=".35" stroke-width="1.5"/>
+      <path d="M232 206 H292 L284 216 H240Z" fill="#4a2e22"/><path d="M252 204 V170 L272 182 L252 194Z M262 204 V176 L280 188 L262 198Z" fill="#d9452b"/>
+      ${lanterns}`;
+  },
+  japan(p) {
+    let petals = '';
+    for (let i = 0; i < 18; i++) petals += `<circle cx="${12 + (i * 37) % 150}" cy="${10 + (i * 23) % 70}" r="${4 + (i % 3) * 2}" fill="${i % 2 ? '#f9c6cf' : '#fbdbe1'}"/>`;
+    return `<defs>${grad(p + 'sky', '#ffcdbf', '#fff1e6')}${grad(p + 'fuji', '#7b97cf', '#4a6fb0')}${grad(p + 'lake', '#9fc2e8', '#3f6db5')}</defs>
+      <rect width="400" height="260" fill="url(#${p}sky)"/>
+      <circle cx="306" cy="70" r="26" fill="#e8553f"/>
+      <path d="M40 170 C110 150 150 100 186 66 Q200 58 214 66 C250 100 290 150 360 170Z" fill="url(#${p}fuji)"/>
+      <path d="M186 66 Q200 58 214 66 C224 76 234 86 242 96 L230 92 L220 100 L206 90 L194 100 L180 92 L160 98 C168 86 176 76 186 66Z" fill="#fff"/>
+      <path d="M0 168 Q90 140 170 164 T400 156 V182 H0Z" fill="#8fa6cf"/>
+      <rect y="176" width="400" height="84" fill="url(#${p}lake)"/>
+      <path d="M150 196 H250 M120 212 H210 M240 222 H320" stroke="#fff" stroke-opacity=".35" stroke-width="1.5"/>
+      <g fill="#c93a26"><path d="M286 132 Q330 128 382 132 L380 140 Q330 136 288 140Z"/><rect x="292" y="148" width="84" height="6"/><rect x="300" y="138" width="8" height="122"/><rect x="358" y="138" width="8" height="122"/></g>
+      ${petals}`;
+  },
+  city(p) {
+    const bs = [[0, 60, 54], [30, 110, 28], [62, 80, 40], [98, 140, 26], [128, 96, 36], [170, 160, 30], [204, 120, 34], [244, 84, 44], [292, 128, 30], [326, 70, 40], [368, 102, 32]];
+    const cols = ['#5d86d8', '#3f6fd6', '#7aa0e6', '#2b62d9'];
+    return `<defs>${grad(p + 'sky', '#a8c8ff', '#eef4ff')}${grad(p + 'lake', '#7fb0f2', '#2b62d9')}</defs>
+      <rect width="400" height="260" fill="url(#${p}sky)"/>
+      <circle cx="320" cy="70" r="22" fill="#fff"/>
+      ${bs.map(([x, h, w], i) => `<rect x="${x}" y="${176 - h}" width="${w}" height="${h}" fill="${cols[i % 4]}"/>`).join('')}
+      <rect y="176" width="400" height="84" fill="url(#${p}lake)"/>
+      <path d="M40 196 H140 M220 206 H340" stroke="#fff" stroke-opacity=".35" stroke-width="1.5"/>`;
+  },
+};
+let sceneN = 0;
+const scene = (region) => `<svg class="scene" viewBox="0 0 400 260" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${SCENES[region](`sc${sceneN++}`)}</svg>`;
+
 function whenBadge(t) {
   const today = displayToday(), until = L.daysBetween(today, t.startDate);
   if (until > 1) return `<span class="badge">In ${until} days</span>`;
@@ -337,17 +450,19 @@ function timelineView() {
   if (!c) return emptyView();
   const { trip, items, days, byId } = c;
   const ideas = S.hideIdeas ? [] : suggestionsFor(c);
+  const region = regionFor(trip, byId);
   const nights = L.daysBetween(trip.startDate, trip.endDate);
   const sights = items.filter((r) => r.kind === 'sights').flatMap((r) => r.sights);
   const stats = [['Nights', nights], ['Flights', items.filter((r) => r.kind === 'flight').length], ['Stays', items.filter((r) => r.kind === 'lodging').length],
     ['Sights', sights.length ? `${sights.filter((s) => s.done).length}<span class="faint" style="font-weight:400">/${sights.length}</span>` : 0]];
   return `
-    <div style="display:flex;flex-direction:column;gap:10px">
+    <div class="hero">${scene(region)}${REGIONS[region].label ? `<span class="place">${esc(REGIONS[region].label)}</span>` : ''}
+      <div class="cap">
       ${whenBadge(trip)}
       ${S.editing ? `<input class="title-input" id="rename" value="${esc(trip.name)}" aria-label="Trip name">`
         : `<button class="title-btn" id="title" title="Rename trip"><h1>${esc(trip.name)}</h1></button>`}
-      <span class="sec">${L.formatRange(trip.startDate, trip.endDate)}</span>
-    </div>
+      <span class="when">${L.formatRange(trip.startDate, trip.endDate)}</span>
+    </div></div>
     <div class="stats">${stats.map(([k, v]) => `<div><b>${v}</b><span>${k}</span></div>`).join('')}</div>
     ${ideasCard(c, ideas)}
     ${days.map((d, i) => dayBlock(d, i, days, byId, ideas.filter((sg) => sg.dayIndex === i))).join('')}`;
@@ -681,9 +796,10 @@ function tripsView() {
     const until = L.daysBetween(today, t.startDate), ongoing = t.startDate <= today && today <= t.endDate;
     const kinds = [...new Set(items.map((r) => r.kind))];
     return `<button class="trow${t.id === sel?.id ? ' sel' : ''}" data-open-trip="${esc(t.id)}">
+      <span class="thumb">${scene(regionFor(t, byId))}</span><span class="info">
       <span class="top"><b>${esc(t.name)}</b>${ongoing ? '<span class="badge live">Now</span>' : until > 0 ? `<span class="mono sec">in ${until}d</span>` : ''}</span>
       <span class="sec">${L.formatRange(t.startDate, t.endDate)} · ${plural(nights, 'night')}</span>
-      <span class="top"><span class="kinds">${kinds.map((k) => icon(k)).join('')}</span>${items.some((r) => r.confidence === 'heuristic') ? '<span class="review">Needs review</span>' : ''}</span>
+      <span class="top"><span class="kinds">${kinds.map((k) => icon(k)).join('')}</span>${items.some((r) => r.confidence === 'heuristic') ? '<span class="review">Needs review</span>' : ''}</span></span>
     </button>`;
   };
   const up = trips.filter((t) => t.endDate >= today), past = trips.filter((t) => t.endDate < today).reverse();
@@ -792,8 +908,9 @@ function addCustom() {
 
 /* ---------- render ---------- */
 function chrome() {
-  const { trips } = data();
+  const { trips, all } = data();
   const trip = selected(trips);
+  applyTheme(regionFor(trip, Object.fromEntries(all.map((r) => [r.id, r]))));
   const onTrip = S.tab === 'timeline' || S.tab === 'map';
   const crumb = S.tab === 'trips' ? 'Trips' : S.tab === 'prefs' ? 'Settings' : trip?.name ?? 'Phantom';
   const canSwitch = onTrip && trips.length > 1;
