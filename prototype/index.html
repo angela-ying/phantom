@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Phantom app prototype</title>
-<meta name="claude:search" content="An interactive prototype of Phantom, a travel itinerary app in the style of TripIt, with a minimal black-and-white interface. Tap through a day-by-day timeline that shows where you sleep each night and sights grouped by area with or without a set time, walking tours with a suggested route and the history of each sight to read or listen to, a day-by-day route map, a trips list and settings, inside a phone frame. Sample trips to Lisbon and Porto, Tokyo and Chicago are included.">
+<meta name="claude:search" content="An interactive prototype of Phantom, a travel itinerary app in the style of TripIt, with a minimal black-and-white interface. Tap through a day-by-day timeline that shows where you sleep each night, suggested sightseeing for free mornings, afternoons and evenings worked out from flights and bookings, sights grouped by area with or without a set time, walking tours with a suggested route and the history of each sight to read or listen to, a day-by-day route map, a trips list and settings, inside a phone frame. Sample trips to Lisbon and Porto, Tokyo and Chicago are included.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap">
 <style>
@@ -197,6 +197,26 @@ h1{font-size:28px;line-height:1.15;font-weight:600;letter-spacing:-.03em;margin:
 @keyframes spin{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.writing::after{animation:none}}
 .suggest{align-self:flex-start;margin-top:6px}
+/* ideas */
+.row.idea{background:light-dark(#fcfcfc,#0d0d0d);border-top-style:dashed}
+.row.idea:hover{background:light-dark(#fcfcfc,#0d0d0d)}
+.row.idea .ico{border-style:dashed;color:var(--sec)}
+.why{display:inline-flex;gap:6px;align-items:center;font-size:12px;color:var(--sec);margin-top:4px}
+.why::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--green);flex:none}
+.icon-only{padding:0;width:32px}
+.card.ideas b{font-weight:600}
+.card.ideas .foot{justify-content:flex-end}
+.linkbtn{display:inline-flex;align-items:center;gap:6px;color:var(--sec);font-weight:500;min-height:36px;width:max-content}
+.linkbtn:hover{color:var(--ink)}
+.areas{display:flex;flex-direction:column;gap:8px}
+.area{display:flex;flex-direction:column;gap:3px;text-align:start;border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%}
+.area:hover{background:var(--subtle)}
+.area[aria-pressed=true]{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.area .top{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.area b{font-weight:600}
+.area .top .faint{font-size:12px;white-space:nowrap}
+.or{display:flex;align-items:center;gap:10px;color:var(--faint);font-size:12px}
+.or::before,.or::after{content:'';flex:1;border-top:1px solid var(--line)}
 /* trips list */
 .list{border:1px solid var(--line);border-radius:12px;overflow:hidden}
 .trow{display:flex;flex-direction:column;gap:6px;padding:14px;border-top:1px solid var(--line);width:100%;text-align:start}

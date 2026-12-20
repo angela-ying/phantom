@@ -53,21 +53,6 @@ const at = (n, t) => `${L.addDays(realToday, n)}${t ? 'T' + t : ''}`;
 const pl = (name, lat, lng, extra) => ({ name, lat, lng, ...extra });
 const sg = (id, name, lat, lng, done) => ({ id, name, done, place: pl(name, lat, lng) });
 
-// Sights you can add per city (coordinates are approximate).
-const CATALOG = {
-  Lisbon: [['castle', 'São Jorge Castle', 38.7139, -9.1335], ['graca', 'Miradouro da Graça', 38.7163, -9.1316], ['tram28', 'Tram 28 (Martim Moniz)', 38.7158, -9.1363],
-    ['comercio', 'Praça do Comércio', 38.7076, -9.1365], ['santa-justa', 'Elevador de Santa Justa', 38.7121, -9.1394], ['bairro-alto', 'Bairro Alto', 38.713, -9.145],
-    ['maat', 'MAAT', 38.6958, -9.1945], ['oceanario', 'Oceanário de Lisboa', 38.7635, -9.0937]],
-  Porto: [['bolsa', 'Palácio da Bolsa', 41.1414, -8.6156], ['carmo', 'Igreja do Carmo', 41.1474, -8.6165], ['bolhao', 'Mercado do Bolhão', 41.149, -8.6064],
-    ['cristal', 'Jardins do Palácio de Cristal', 41.1482, -8.6255], ['serralves', 'Serralves', 41.1596, -8.6597], ['foz', 'Foz do Douro', 41.1496, -8.6762]],
-  Tokyo: [['sensoji', 'Senso-ji', 35.7148, 139.7967], ['meiji', 'Meiji Jingu', 35.6764, 139.6993], ['shibuya', 'Shibuya Crossing', 35.6595, 139.7005],
-    ['gyoen', 'Shinjuku Gyoen', 35.6852, 139.7101], ['tsukiji', 'Tsukiji Outer Market', 35.6654, 139.7707], ['skytree', 'Tokyo Skytree', 35.7101, 139.8107],
-    ['golden-gai', 'Golden Gai', 35.6938, 139.7046], ['akiba', 'Akihabara', 35.6984, 139.7731]],
-  Fujikawaguchiko: [['chureito', 'Chureito Pagoda', 35.5011, 138.8016], ['oishi', 'Oishi Park', 35.5225, 138.7536], ['ropeway', 'Kachi Kachi Ropeway', 35.505, 138.7686],
-    ['lake', 'Lake Kawaguchi shore walk', 35.517, 138.752]],
-  Chicago: [['millennium', 'Millennium Park', 41.8826, -87.6226], ['art-institute', 'Art Institute of Chicago', 41.8796, -87.6237], ['riverwalk', 'Chicago Riverwalk', 41.8881, -87.6263]],
-};
-
 function sampleTrips() {
   const m = (r) => ({ confidence: 'manual', ...r });
   const A = { EWR: pl('Newark Liberty International', 40.6895, -74.1745, { code: 'EWR' }), ORD: pl("Chicago O'Hare", 41.9742, -87.9073, { code: 'ORD' }),
@@ -107,7 +92,8 @@ function sampleTrips() {
 /* ---------- state ---------- */
 let S = { tab: 'timeline', tripId: null, mode: 'before', removed: [], names: {}, cleared: false, autoSync: true, editing: false,
   open: [], menu: false, done: {}, added: [], mapDay: null, mapSel: null, sheet: null,
-  tour: null, story: [], guides: {}, speaking: null, writing: null, guideErr: null };
+  tour: null, story: [], guides: {}, speaking: null, writing: null, guideErr: null,
+  dismissed: [], skipSlots: [], hideIdeas: false, cityIdeas: {}, ideasLoading: null, ideasErr: null };
 // Optional platform features: asking Claude (guides, area suggestions) and reading aloud.
 let sample = null, tts = null;
 let lastScrolled = null;
@@ -130,6 +116,83 @@ function cityFor(days, i) {
   for (let j = i; j >= 0; j--) if (days[j].stay?.place.city) return days[j].stay.place.city;
   for (let j = i; j < days.length; j++) if (days[j].stay?.place.city) return days[j].stay.place.city;
   return null;
+}
+
+/* ---------- ideas (precomputed areas; Claude only for cities with none) ---------- */
+const PART_START = { morning: '09:00', afternoon: '13:00', evening: '18:00', 'full-day': '08:00', anytime: '08:00' };
+const extraAreas = () => Object.values(S.cityIdeas).flat();
+const cityAreas = (city) => (city ? [...extraAreas(), ...L.AREAS].filter((a) => gk(a.city) === gk(city)) : []);
+function suggestionsFor(c) {
+  if (!c) return [];
+  return L.suggestPlans(c.days, c.all, { today: displayToday(), dismissed: S.dismissed, extraAreas: extraAreas() })
+    .filter((sg) => !S.skipSlots.includes(`${sg.date}|${sg.part}`));
+}
+function citiesWithoutIdeas(c) {
+  const cities = [...new Set(c.days.filter((d) => d.date >= displayToday()).map((d) => d.stay?.place.city).filter(Boolean))];
+  return cities.filter((city) => !cityAreas(city).length);
+}
+
+function ideaRow(sg) {
+  return `<div class="row idea">
+    <span class="t part">${PART_SHORT[sg.part]}</span>
+    <span class="ico">${icon('spark')}</span>
+    <span class="body">
+      <span class="lab">Suggested${sg.part === 'full-day' ? ' · day trip' : ` · ~${sg.area.hours} h`}</span>
+      <span class="name">${esc(sg.area.name)}</span>
+      <span class="sec">${esc(sg.area.blurb)}</span>
+      <span class="faint" style="font-size:13px;margin-top:2px">${esc(sg.sights.map((x) => x.name).join(' · '))}</span>
+      <span class="why">${esc(sg.reason)}</span>
+      <span class="tbtns"><button class="btn sm primary" data-accept="${esc(sg.key)}">${icon('plus')}Add</button>
+        <button class="btn sm" data-next="${esc(sg.key)}">Another idea</button>
+        <button class="btn sm icon-only" data-skip="${esc(sg.date)}|${esc(sg.part)}" aria-label="No plans for this slot" title="Keep this time free">${icon('x')}</button></span>
+    </span></div>`;
+}
+
+function ideasCard(c, ideas) {
+  if (S.hideIdeas) return `<button class="linkbtn" id="ideas-show">${icon('spark')}Show ideas for your free time</button>`;
+  const missing = citiesWithoutIdeas(c);
+  const parts = [];
+  if (ideas.length) {
+    parts.push(`<div class="card ideas"><div class="main"><div style="display:flex;gap:12px"><span class="ico">${icon('spark')}</span>
+      <div style="display:flex;flex-direction:column;gap:2px"><b>${plural(ideas.length, 'idea')} for your free time</b>
+      <span class="sec">Planned around your flights, trains and bookings. They’re marked in the days below.</span></div></div></div>
+      <div class="foot"><button class="btn sm" id="ideas-hide">Hide ideas</button><button class="btn sm primary" id="ideas-all">Add all ${ideas.length}</button></div></div>`);
+  }
+  for (const city of missing) {
+    parts.push(`<div class="card ideas"><div class="main"><b>No ideas for ${esc(city)} yet</b>
+      <span class="sec">${sample ? 'Claude can put together areas to explore, with a guide for each sight. It runs once and is saved for this city.' : 'Ideas for this city aren’t available in the preview.'}</span>
+      ${S.ideasErr?.city === city ? `<span class="err">${esc(S.ideasErr.msg)}</span>` : ''}</div>
+      ${sample ? `<div class="foot"><span></span><button class="btn sm primary" data-city-ideas="${esc(city)}" ${S.ideasLoading ? 'disabled' : ''}>${icon('spark')}${S.ideasLoading === city ? 'Getting ideas…' : 'Get ideas'}</button></div>` : ''}</div>`);
+  }
+  return parts.join('');
+}
+
+async function getCityIdeas(city) {
+  if (!sample || S.ideasLoading) return;
+  set({ ideasLoading: city, ideasErr: null });
+  try {
+    const out = await sample.json(`List 6 to 8 areas worth exploring in ${city} for a visitor. Each area is a walkable group of 2 to 5 real sights close to each other. Include at most two day trips (fullDay true). ${ACCURACY}
+Give coordinates accurate to about 100 metres.
+Reply with JSON only, shaped as {"areas": [{"name": short area name, "blurb": one sentence, "parts": best parts of the day, from "morning", "afternoon", "evening", "hours": number, "fullDay": boolean, "sights": [{"name": common English name, "lat": number, "lng": number, ${GUIDE_SHAPE}}]}]}.`, { modelTier: 'default' });
+    const guides = { ...S.guides };
+    const areas = (Array.isArray(out?.areas) ? out.areas : []).slice(0, 10).map((a, i) => {
+      const sights = (Array.isArray(a?.sights) ? a.sights : []).filter((x) => typeof x?.name === 'string' && Number.isFinite(+x.lat) && Number.isFinite(+x.lng)).slice(0, 6)
+        .map((x) => { const g = cleanGuide(x.guide); if (g) guides[gk(x.name)] = g; return { name: x.name.trim().slice(0, 80), lat: +x.lat, lng: +x.lng }; });
+      const parts = (Array.isArray(a?.parts) ? a.parts : []).filter((x) => ['morning', 'afternoon', 'evening'].includes(x));
+      return { id: `ai-${gk(city).replace(/\W+/g, '-')}-${i}`, city, name: String(a?.name ?? '').slice(0, 60) || `${city} area ${i + 1}`, blurb: String(a?.blurb ?? '').slice(0, 200),
+        parts: parts.length ? parts : ['morning', 'afternoon'], hours: Math.min(9, Math.max(1, Math.round(+a?.hours || 3))), fullDay: !!a?.fullDay, sights };
+    }).filter((a) => a.sights.length >= 2);
+    if (!areas.length) throw { message: 'No ideas came back. Try again.' };
+    set({ cityIdeas: { ...S.cityIdeas, [city]: areas }, guides, ideasLoading: null });
+  } catch (e) {
+    if (e?.code === 'not_granted') sample = null;
+    set({ ideasLoading: null, ideasErr: { city, msg: errText(e, 'Couldn’t get ideas.') } });
+  }
+}
+
+function acceptIdeas(keys) {
+  const ideas = suggestionsFor(tripContext()).filter((sg) => keys.includes(sg.key));
+  set({ added: [...S.added, ...ideas.map((sg) => L.planFromSuggestion(sg))] });
 }
 
 /* ---------- timeline ---------- */
@@ -203,10 +266,13 @@ function entryRow(e, r, ctx) {
     </span></div>`;
 }
 
-function dayBlock(day, i, days, byId) {
+function dayBlock(day, i, days, byId, ideas = []) {
   const isToday = day.date === displayToday();
   const ctx = { days, i, all: Object.values(byId) };
-  const rows = day.entries.map((e) => entryRow(e, byId[e.reservationId], ctx)).join('');
+  const rows = [
+    ...day.entries.map((e) => [e.time ?? PART_START[e.part] ?? '00:00', 0, entryRow(e, byId[e.reservationId], ctx)]),
+    ...ideas.map((sg) => [PART_START[sg.part], 1, ideaRow(sg)]),
+  ].sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : a[1] - b[1])).map((x) => x[2]).join('');
   return `<section class="day${isToday ? ' today' : ''}">
     <div class="dayhead"><b>${L.formatDay(day.date)}${isToday ? '<span class="pill">Today</span>' : ''}</b><span class="mono sec">Day ${i + 1}</span></div>
     <div class="box">${stayRow(day, i === days.length - 1)}${rows || '<div class="free">Nothing scheduled</div>'}
@@ -234,6 +300,7 @@ function timelineView() {
   const c = tripContext();
   if (!c) return emptyView();
   const { trip, items, days, byId } = c;
+  const ideas = S.hideIdeas ? [] : suggestionsFor(c);
   const nights = L.daysBetween(trip.startDate, trip.endDate);
   const sights = items.filter((r) => r.kind === 'sights').flatMap((r) => r.sights);
   const stats = [['Nights', nights], ['Flights', items.filter((r) => r.kind === 'flight').length], ['Stays', items.filter((r) => r.kind === 'lodging').length],
@@ -246,7 +313,8 @@ function timelineView() {
       <span class="sec">${L.formatRange(trip.startDate, trip.endDate)}</span>
     </div>
     <div class="stats">${stats.map(([k, v]) => `<div><b>${v}</b><span>${k}</span></div>`).join('')}</div>
-    ${days.map((d, i) => dayBlock(d, i, days, byId)).join('')}`;
+    ${ideasCard(c, ideas)}
+    ${days.map((d, i) => dayBlock(d, i, days, byId, ideas.filter((sg) => sg.dayIndex === i))).join('')}`;
 }
 
 function emptyView() {
@@ -621,10 +689,28 @@ function openSheet(dayIndex) {
 function sheetView() {
   const sh = S.sheet;
   const parts = [['anytime', 'Anytime'], ['morning', 'Morning'], ['afternoon', 'Afternoon'], ['evening', 'Evening'], ['full-day', 'Full day'], ['time', 'Set time']];
-  const suggestions = (CATALOG[sh.city] ?? []).map(([id, name, lat, lng]) => ({ id, name, lat, lng }));
+  const c = tripContext();
+  const planned = new Set(c.items.filter((r) => r.kind === 'sights').flatMap((r) => r.sights.map((x) => gk(x.name))));
+  const booked = c.items.filter((r) => r.kind !== 'sights').map((r) => gk(r.title)).join(' | ');
+  const fits = new Map(suggestionsFor(c).filter((sg) => sg.date === sh.date).map((sg) => [sg.area.id, sg]));
+  const areas = cityAreas(sh.city).map((a) => ({ ...a, open: a.sights.filter((x) => !planned.has(gk(x.name))), fit: fits.get(a.id) }))
+    .filter((a) => a.open.length >= Math.min(2, a.sights.length) && !(a.skipIfBooked ?? []).some((w) => booked.includes(gk(w))))
+    .sort((a, b) => !!b.fit - !!a.fit);
+  const seen = new Set();
+  const suggestions = cityAreas(sh.city).flatMap((a) => a.sights).filter((x) => !seen.has(gk(x.name)) && seen.add(gk(x.name))).map((x) => ({ id: `a:${x.name}`, ...x }));
   const pickedIds = new Set(sh.picked.map((p) => p.id));
+  const ideasHtml = areas.length
+    ? `<div class="field"><span class="fl">Ideas for ${esc(sh.city)}</span><div class="areas">${areas.map((a) => `<button class="area" data-use-area="${esc(a.id)}" aria-pressed="${sh.areaId === a.id}">
+        <span class="top"><b>${esc(a.name)}</b><span class="faint">${a.fullDay ? 'Day trip' : `~${a.hours} h`}</span></span>
+        ${a.fit ? `<span class="why">Fits your free ${a.fit.part === 'full-day' ? 'day' : esc(a.fit.part)}</span>` : ''}
+        <span class="sec">${esc(a.blurb)}</span><span class="faint" style="font-size:12px">${esc(a.open.map((x) => x.name).join(' · '))}</span></button>`).join('')}</div></div>
+      <div class="or">or plan your own</div>`
+    : sh.city && sample ? `<div class="card ideas"><div class="main"><b>No ideas for ${esc(sh.city)} yet</b><span class="sec">Claude can put some together once; they’re saved for this city.</span>
+        ${S.ideasErr?.city === sh.city ? `<span class="err">${esc(S.ideasErr.msg)}</span>` : ''}</div>
+        <div class="foot"><span></span><button class="btn sm primary" data-city-ideas="${esc(sh.city)}" ${S.ideasLoading ? 'disabled' : ''}>${icon('spark')}${S.ideasLoading === sh.city ? 'Getting ideas…' : 'Get ideas'}</button></div></div>` : '';
   return `<header><h2 id="sheet-t">Add sights · ${esc(L.formatDay(sh.date))}</h2><button class="x" id="sh-close" aria-label="Close">${icon('x')}</button></header>
     <div class="content">
+      ${ideasHtml}
       <div class="field"><label for="sh-title">Area or theme</label>
         <input class="input" id="sh-title" placeholder="e.g. Eastern ${esc(sh.city ?? 'old town')}, or two neighbourhoods" value="${esc(sh.title)}" autocomplete="off">
         ${sample ? `<button class="btn sm suggest" id="sh-suggest" ${sh.title.trim() && !sh.loading ? '' : 'disabled'}>${icon('spark')}${sh.loading ? 'Finding sights…' : 'Suggest sights for this area'}</button>` : ''}
@@ -698,7 +784,7 @@ function chrome() {
     sheet.innerHTML = sheetView();
     sheet.querySelector('.content').scrollTop = keep;
     if (focused && $(focused)) $(focused).focus();
-    else if (!wasOpen) sheet.querySelector('[aria-pressed=true]')?.focus();
+    else if (!wasOpen) { sheet.querySelector('.area, #sh-title')?.focus({ preventScroll: true }); sheet.querySelector('.content').scrollTop = 0; }
   }
 }
 
@@ -732,7 +818,7 @@ function dialog(title, body, actions) {
   $('dlg-a').querySelector('button:last-child').focus();
 }
 
-const snap = () => ({ ...S, editing: false, menu: false, speaking: null, writing: null, sheet: S.sheet && { ...S.sheet, loading: false } });
+const snap = () => ({ ...S, editing: false, menu: false, speaking: null, writing: null, ideasLoading: null, sheet: S.sheet && { ...S.sheet, loading: false } });
 function set(patch) { S = { ...S, ...patch }; render(); }
 
 function commitRename() {
@@ -754,19 +840,36 @@ document.addEventListener('click', (e) => {
     if (pick) {
       const id = pick.dataset.pick, sh = S.sheet;
       const has = sh.picked.some((p) => p.id === id);
-      const item = (CATALOG[sh.city] ?? []).find(([cid]) => cid === id);
-      return set({ sheet: { ...sh, picked: has ? sh.picked.filter((p) => p.id !== id) : [...sh.picked, { id, name: item[1], lat: item[2], lng: item[3] }] } });
+      const item = cityAreas(sh.city).flatMap((a) => a.sights).find((x) => `a:${x.name}` === id);
+      return set({ sheet: { ...sh, picked: has ? sh.picked.filter((p) => p.id !== id) : [...sh.picked, { id, name: item.name, lat: item.lat, lng: item.lng }] } });
     }
     const un = t.closest('[data-unpick]'); if (un) return set({ sheet: { ...S.sheet, picked: S.sheet.picked.filter((p) => p.id !== un.dataset.unpick) } });
     if (t.closest('#sh-add-custom')) return addCustom();
     if (t.closest('#sh-save')) return saveSheet();
     if (t.closest('#sh-suggest')) return suggestArea();
+    const ua = t.closest('[data-use-area]');
+    if (ua) {
+      const a = cityAreas(S.sheet.city).find((x) => x.id === ua.dataset.useArea);
+      const planned = new Set(tripContext().items.filter((r) => r.kind === 'sights').flatMap((r) => r.sights.map((x) => gk(x.name))));
+      const open = a.sights.filter((x) => !planned.has(gk(x.name)));
+      const fit = suggestionsFor(tripContext()).find((sg) => sg.date === S.sheet.date && sg.area.id === a.id);
+      return set({ sheet: { ...S.sheet, areaId: a.id, title: a.name, part: fit?.part ?? (a.fullDay ? 'full-day' : a.parts[0]), hours: a.fullDay ? '' : String(a.hours),
+        picked: open.map((x) => ({ id: `a:${x.name}`, name: x.name, lat: x.lat, lng: x.lng })) } });
+    }
+    const ci = t.closest('[data-city-ideas]'); if (ci) return getCityIdeas(ci.dataset.cityIdeas);
     return;
   }
 
   if (t.closest('#crumb')) return set({ menu: !S.menu });
   const tab = t.closest('nav button'); if (tab) { stopSpeaking(); return set({ tab: tab.dataset.tab, editing: false, menu: false, tour: null }); }
   if (t.closest('#tour-back')) { stopSpeaking(); return set({ tour: null }); }
+  const ac = t.closest('[data-accept]'); if (ac) return acceptIdeas([ac.dataset.accept]);
+  const nx = t.closest('[data-next]'); if (nx) return set({ dismissed: [...S.dismissed, nx.dataset.next] });
+  const sk = t.closest('[data-skip]'); if (sk) return set({ skipSlots: [...S.skipSlots, sk.dataset.skip] });
+  if (t.closest('#ideas-all')) return acceptIdeas(suggestionsFor(tripContext()).map((sg) => sg.key));
+  if (t.closest('#ideas-hide')) return set({ hideIdeas: true });
+  if (t.closest('#ideas-show')) return set({ hideIdeas: false });
+  const ci = t.closest('[data-city-ideas]'); if (ci) return getCityIdeas(ci.dataset.cityIdeas);
   const tb = t.closest('[data-tour]'); if (tb) return set({ tour: { plan: tb.dataset.tour, day: +tb.dataset.day }, story: [] });
   const sb = t.closest('[data-story]'); if (sb) { const k = sb.dataset.story; return set({ story: S.story.includes(k) ? S.story.filter((x) => x !== k) : [...S.story, k] }); }
   const lb = t.closest('[data-listen]'); if (lb) return listen(lb.dataset.listen);
@@ -776,7 +879,7 @@ document.addEventListener('click', (e) => {
   const mi = t.closest('[data-trip]'); if (mi) return set({ tripId: mi.dataset.trip, open: [], menu: false, mapDay: null, mapSel: null, tour: null });
   const ot = t.closest('[data-open-trip]'); if (ot) return set({ tripId: ot.dataset.openTrip, tab: 'timeline', open: [], mapDay: null });
   if (t.closest('#title')) return set({ editing: true });
-  if (t.closest('#demo')) return set({ cleared: false, removed: [], added: [], done: {}, guides: {}, tab: 'timeline', tour: null });
+  if (t.closest('#demo')) return set({ cleared: false, removed: [], added: [], done: {}, guides: {}, tab: 'timeline', tour: null, dismissed: [], skipSlots: [], hideIdeas: false, cityIdeas: {} });
   if (t.closest('#autosync')) return set({ autoSync: !S.autoSync });
   const md = t.closest('[data-mapday]'); if (md) return set({ mapDay: +md.dataset.mapday, mapSel: null });
   const st = t.closest('[data-stop]'); if (st) return set({ mapSel: S.mapSel === st.dataset.stop ? null : st.dataset.stop });
@@ -824,7 +927,7 @@ const now = new Date();
 $('clock').textContent = `${now.getHours() % 12 || 12}:${String(now.getMinutes()).padStart(2, '0')}`;
 
 function stopSpeaking() { if (S.speaking && tts) { tts.stop(); S.speaking = null; } }
-const start = (saved) => { if (saved && saved.tab) S = { ...S, ...saved, editing: false, menu: false, speaking: null, writing: null }; render(); };
+const start = (saved) => { if (saved && saved.tab) S = { ...S, ...saved, editing: false, menu: false, speaking: null, writing: null, ideasLoading: null }; render(); };
 // Light up Claude features once the platform answers (null where they aren't available).
 window.claude?.use?.('sample').then((x) => { sample = x; render(); }, () => {});
 window.claude?.use?.('tts').then((x) => {

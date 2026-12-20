@@ -1,0 +1,11 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`suggested plans fills free slots around bookings 1`] = `
+[
+  "1 afternoon lis-alfama | Nothing booked this afternoon",
+  "3 evening lis-sunset | Nothing booked this evening",
+  "4 morning lis-baixa | Free until the 12:39 PM train to Porto",
+  "4 evening opo-sunset | Nothing booked this evening",
+  "6 morning opo-ribeira | Free until your 3:15 PM flight",
+]
+`;

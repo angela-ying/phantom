@@ -175,6 +175,105 @@ const GUIDES: Record<string, SightGuide> = {
     visitMinutes: 120,
   },
 
+  'Carmo Convent': {
+    blurb: 'A Gothic church left roofless by the 1755 earthquake, kept as a ruin ever since.',
+    story: [
+      'The convent was founded in 1389 by Nuno Álvares Pereira, the commander who won the Battle of Aljubarrota for Portugal four years earlier. Its church was one of the largest in Lisbon.',
+      'On the morning of 1 November 1755, All Saints’ Day, the earthquake brought the roof down during Mass. The bare arches were never rebuilt and now frame the sky; an archaeological museum fills the old chancel.',
+      'The square outside, Largo do Carmo, is where the 1974 Carnation Revolution came to a head: the prime minister had taken refuge in the barracks here and surrendered that afternoon.',
+    ],
+    lookFor: ['The open nave, best in late-afternoon light', 'The barracks on the square, scene of the 1974 surrender'],
+    visitMinutes: 30,
+  },
+  'Livraria Bertrand': {
+    blurb: 'Recognised as the oldest bookshop in the world still trading, open since 1732.',
+    story: [
+      'Bertrand opened in 1732 and moved to this spot on Rua Garrett after the 1755 earthquake. It has sold books here through monarchy, dictatorship and democracy, and counted many of Portugal’s writers as regulars.',
+    ],
+    lookFor: ['The certificate near the entrance naming it the oldest operating bookshop'],
+    tip: 'Café A Brasileira, with its bronze statue of the poet Fernando Pessoa, is a few doors up the street.',
+    visitMinutes: 15,
+  },
+  'Miradouro de São Pedro de Alcântara': {
+    blurb: 'A two-level garden terrace looking across the city to the castle.',
+    story: [
+      'This viewpoint sits at the top of the Glória funicular, which has climbed the hill from Restauradores since 1885. From the terrace you look straight across the Baixa valley to the castle and the Graça hill.',
+    ],
+    lookFor: ['The tiled map on the balustrade naming what you can see'],
+    tip: 'Ride the Glória funicular up and walk down into Bairro Alto afterwards.',
+    visitMinutes: 20,
+  },
+  'Miradouro de Santa Catarina': {
+    blurb: 'A relaxed hilltop terrace over the river and the 25 de Abril Bridge.',
+    story: [
+      'The terrace is watched over by a statue of Adamastor, the storm giant of the Cape of Good Hope from Camões’s epic poem about Vasco da Gama’s voyage. Below are the docks and the red suspension bridge, opened in 1966 and renamed for the 1974 revolution.',
+    ],
+    tip: 'A favourite spot for locals at sunset; grab a drink at the kiosk.',
+    visitMinutes: 20,
+  },
+  'Pena Palace': {
+    blurb: 'A brightly painted Romantic palace on a hilltop above Sintra.',
+    story: [
+      'King Ferdinand II, husband of Queen Maria II, bought the ruins of a 16th-century monastery on this peak in 1838 and turned it into a fantasy summer palace, mixing Gothic, Manueline and Moorish styles in yellow and red.',
+      'It was a royal residence until the monarchy fell in 1910. The surrounding park, planted with trees from around the world, is part of the Sintra cultural landscape listed by UNESCO in 1995.',
+    ],
+    lookFor: ['The Triton arch over the entrance', 'The rooms left as they were when the royal family last stayed'],
+    tip: 'Book a timed ticket and arrive at opening; the bus up from town fills fast.',
+    visitMinutes: 120,
+  },
+  'Moorish Castle': {
+    blurb: 'Battlements that snake along the ridge above Sintra.',
+    story: [
+      'The walls were built during the Moorish period to guard the territory around Sintra, and passed to Portugal’s first king, Afonso Henriques, after he took Lisbon in 1147. Long abandoned, they were restored in the 19th century by Ferdinand II, who was building Pena Palace on the next peak.',
+    ],
+    tip: 'Walk the walls for views of Pena Palace and, on clear days, the Atlantic.',
+    visitMinutes: 75,
+  },
+  'Sintra National Palace': {
+    blurb: 'The best-preserved medieval royal palace in Portugal, crowned by two giant chimneys.',
+    story: [
+      'Kings lived here on and off from the 15th century to the 19th. The two white conical chimneys belong to the kitchen and have become the symbol of the town.',
+      'Inside, the Magpie Room ceiling is covered in painted magpies. The story goes that King João I was caught kissing a lady-in-waiting and had the birds painted to mock the court’s gossip.',
+    ],
+    lookFor: ['The Magpie Room', 'The Coats of Arms Room, with its domed ceiling of noble crests'],
+    visitMinutes: 60,
+  },
+  'Quinta da Regaleira': {
+    blurb: 'A mysterious 20th-century estate with towers, grottoes and an initiation well.',
+    story: [
+      'A wealthy collector, António Augusto Carvalho Monteiro, had the estate built in the early 1900s by the Italian architect Luigi Manini, filled with symbols drawn from alchemy, the Knights Templar and Freemasonry.',
+    ],
+    lookFor: ['The Initiation Well, a spiral staircase that descends into tunnels and grottoes'],
+    tip: 'Walk down the well, then follow the tunnels out to the lake.',
+    visitMinutes: 90,
+  },
+
+  'Calouste Gulbenkian Museum': {
+    blurb: 'An oil magnate’s superb private collection, from ancient Egypt to Lalique jewellery.',
+    story: [
+      'Calouste Gulbenkian, an Armenian businessman who made his fortune in oil, spent his last years in Lisbon and left his collection to a foundation in the city when he died in 1955. The museum opened in 1969.',
+      'The collection is small enough to see in an hour or two but covers thousands of years, from Egyptian sculpture and Islamic ceramics to French paintings and Art Nouveau jewellery by René Lalique.',
+    ],
+    lookFor: ['The Lalique room at the end of the visit', 'The modernist gardens around the building'],
+    visitMinutes: 90,
+  },
+  'Parque Eduardo VII': {
+    blurb: 'A long formal park climbing the hill above the city, with a view down to the river.',
+    story: [
+      'The park is named after King Edward VII of Britain, who visited Lisbon in 1903 to reaffirm the old alliance between the two countries. From the top you look straight down the Avenida da Liberdade to the river.',
+    ],
+    lookFor: ['The Estufa Fria, a shaded garden of ferns and ponds on the west side'],
+    visitMinutes: 30,
+  },
+  'Avenida da Liberdade': {
+    blurb: 'Lisbon’s grand tree-lined boulevard, laid out in the 1880s on the Paris model.',
+    story: [
+      'The avenue replaced an older public garden and was built in the 1880s as a broad Parisian-style boulevard, with patterned stone pavements, gardens and kiosks between its lanes.',
+    ],
+    lookFor: ['The black-and-white Portuguese pavement patterns underfoot'],
+    visitMinutes: 30,
+  },
+
   /* ---------- Porto ---------- */
   'São Bento Station': {
     blurb: 'A working train station whose entrance hall is covered in 20,000 painted tiles.',
@@ -276,6 +375,284 @@ const GUIDES: Record<string, SightGuide> = {
     tip: 'Get there on the historic tram line 1, which runs along the river from near Ribeira.',
     visitMinutes: 60,
   },
+  'Sé do Porto': {
+    blurb: 'Porto’s fortress-like cathedral on the hilltop where the city began.',
+    story: [
+      'Begun in the 12th century in the Romanesque style, the cathedral was reworked over the centuries; the baroque architect Nicolau Nasoni added the side loggia. King João I married Philippa of Lancaster here in 1387, sealing Portugal’s alliance with England.',
+    ],
+    lookFor: ['The Gothic cloister lined with blue-and-white tile panels', 'The view over the old town rooftops from the terrace'],
+    visitMinutes: 40,
+  },
+  'Igreja de São Francisco': {
+    blurb: 'A plain Gothic church hiding one of the most lavish gilded interiors in Portugal.',
+    story: [
+      'The Franciscan church dates from the 14th century. In the 17th and 18th centuries its walls and ceilings were covered in carved wood gilded with gold leaf from Brazil, so thickly that the church no longer holds services and is visited as a museum.',
+    ],
+    lookFor: ['The Tree of Jesse altarpiece, tracing Christ’s ancestry in gilded wood', 'The catacombs under the floor'],
+    visitMinutes: 40,
+  },
+  'Avenida dos Aliados': {
+    blurb: 'Porto’s grand central avenue, closed by the City Hall tower.',
+    story: [
+      'Laid out in the early 20th century and named for the Allies of the First World War, the avenue is lined with granite and marble buildings. City Hall, with its tall clock tower, stands at the top.',
+    ],
+    visitMinutes: 15,
+  },
+  'Capela das Almas': {
+    blurb: 'A small chapel wrapped from top to bottom in blue-and-white tiles.',
+    story: [
+      'The chapel dates from the 18th century; the tiles that cover its outside walls were added in 1929 and show scenes from the lives of Saint Francis of Assisi and Saint Catherine.',
+    ],
+    tip: 'The best photo is from across Rua de Santa Catarina.',
+    visitMinutes: 10,
+  },
+  'Majestic Café': {
+    blurb: 'A Belle Époque café from 1921 with mirrors, carved wood and leather seats.',
+    story: [
+      'The café opened in 1921 on Rua de Santa Catarina and became a meeting place for Porto’s writers and artists. After a period of decline it was restored in the 1990s to its original look.',
+    ],
+    tip: 'Pricey for a coffee, but worth it once. Expect a short queue.',
+    visitMinutes: 30,
+  },
+  'Cais de Gaia': {
+    blurb: 'The riverfront lined with the port wine lodges.',
+    story: [
+      'Port wine was aged and shipped from Vila Nova de Gaia rather than Porto itself. From the 17th and 18th centuries, British merchants set up many of the lodges here, and their names still hang on the roofs.',
+    ],
+    tip: 'Most lodges offer tours and tastings; booking an afternoon slot ahead is wise.',
+    visitMinutes: 60,
+  },
+  'Jardim do Morro': {
+    blurb: 'A sloping garden at the Gaia end of the bridge, popular at sunset.',
+    story: [
+      'The garden looks straight across the river at the Ribeira and the old town. At sunset it fills with people watching the light change on the city.',
+    ],
+    tip: 'The Gaia cable car leaves from just below and runs down to the river.',
+    visitMinutes: 20,
+  },
+  'Serra do Pilar Monastery': {
+    blurb: 'A round monastery church above the river with the best view of Porto.',
+    story: [
+      'The monastery was built in the 16th and 17th centuries and is unusual for its circular church and cloister. In 1809 the Duke of Wellington used it as a lookout before crossing the Douro to drive Napoleon’s army out of Porto.',
+    ],
+    visitMinutes: 20,
+  },
+
+  /* ---------- Tokyo ---------- */
+  'Tokyo Metropolitan Government Building': {
+    blurb: 'City hall towers with free observation decks 202 metres up.',
+    story: [
+      'Designed by Kenzo Tange and completed in 1991, the twin towers house Tokyo’s government. The observatories on the 45th floor are free and look out over the whole city.',
+    ],
+    lookFor: ['Mount Fuji to the west on a clear day, usually in the morning or in winter'],
+    visitMinutes: 40,
+  },
+  'Omoide Yokocho': {
+    blurb: 'Narrow lanes of tiny yakitori stalls beside Shinjuku Station.',
+    story: [
+      'The alleys grew out of a black market after the Second World War. Today they are packed with counters seating a handful of people each, grilling skewers over charcoal.',
+    ],
+    tip: 'Many places seat under ten people; look for an empty stool and squeeze in.',
+    visitMinutes: 60,
+  },
+  'Golden Gai': {
+    blurb: 'Around 200 tiny bars crammed into six narrow alleys.',
+    story: [
+      'The low wooden buildings date from the decades after the war and survived the redevelopment that rebuilt the rest of Shinjuku. Each bar has its own theme and regulars; many fit only a few customers.',
+    ],
+    tip: 'Some bars charge a cover or welcome regulars only. Look for signs saying visitors are welcome.',
+    visitMinutes: 60,
+  },
+  'Tsukiji Outer Market': {
+    blurb: 'Hundreds of food stalls and kitchen shops around Tokyo’s old fish market.',
+    story: [
+      'The famous wholesale fish market moved to Toyosu in 2018, but the outer market stayed: a few blocks of stalls selling seafood, tamagoyaki, knives and kitchenware to cooks and visitors.',
+    ],
+    tip: 'Go early in the morning; many stalls close by early afternoon.',
+    visitMinutes: 75,
+  },
+  'Hama-rikyu Gardens': {
+    blurb: 'A shogun’s seaside garden with a pond fed by the tides of Tokyo Bay.',
+    story: [
+      'This was once a garden and duck-hunting ground of the Tokugawa shoguns. Its pond still rises and falls with seawater from the bay, with skyscrapers rising behind the pines.',
+    ],
+    lookFor: ['The teahouse on the island in the pond, serving matcha and sweets'],
+    visitMinutes: 60,
+  },
+  Ginza: {
+    blurb: 'Tokyo’s most elegant shopping district, named after a silver mint.',
+    story: [
+      'The name means “silver mint”, after the mint the shogunate set up here in the early 17th century. Ginza became the city’s showcase for Western-style buildings and department stores.',
+    ],
+    lookFor: ['The Wako clock tower on the main crossing'],
+    tip: 'On weekend afternoons the main street, Chuo-dori, is closed to cars.',
+    visitMinutes: 60,
+  },
+  'Imperial Palace East Gardens': {
+    blurb: 'Gardens on the grounds of Edo Castle, the shoguns’ seat for over 250 years.',
+    story: [
+      'The Imperial Palace stands on the site of Edo Castle, home of the Tokugawa shoguns. The East Gardens cover the castle’s innermost circles; the moats, walls and huge stone base of the vanished main keep remain.',
+    ],
+    lookFor: ['The stone foundation of the main keep, which you can climb'],
+    tip: 'Free entry; usually closed on Mondays and Fridays.',
+    visitMinutes: 60,
+  },
+  'Nijubashi Bridge': {
+    blurb: 'The bridges at the palace’s main gate, Tokyo’s classic postcard view.',
+    story: [
+      'From the plaza in front of the palace you see the stone bridge in front and the iron bridge behind it, leading to the main gate, with the white Fushimi turret of the old castle above the moat.',
+    ],
+    visitMinutes: 15,
+  },
+  'Tokyo Station': {
+    blurb: 'A red-brick station from 1914, restored to its original domes.',
+    story: [
+      'The Marunouchi building, designed by Tatsuno Kingo, opened in 1914. Wartime bombing destroyed its domes; a restoration completed in 2012 brought them back.',
+    ],
+    lookFor: ['The ceilings of the two domed halls, decorated with eagles and zodiac animals'],
+    visitMinutes: 20,
+  },
+  'Senso-ji': {
+    blurb: 'Tokyo’s oldest temple, founded around a statue pulled from the river.',
+    story: [
+      'Legend says two fishermen brothers found a small statue of Kannon, the goddess of mercy, in the Sumida River in the year 628, and the temple was built to house it. Much of it was destroyed in 1945 and rebuilt after the war.',
+    ],
+    lookFor: ['The giant red lantern of the Kaminarimon (Thunder Gate)', 'The incense burner in front of the main hall, where people wave smoke over themselves for good health'],
+    tip: 'Early morning or after dark is far quieter, and the buildings are lit at night.',
+    visitMinutes: 45,
+  },
+  'Nakamise-dori': {
+    blurb: 'The shopping street leading up to Senso-ji, lined with snack and souvenir stalls.',
+    story: [
+      'Shops have lined the approach to the temple since the Edo period. The street runs from the Thunder Gate to the inner Hozomon gate.',
+    ],
+    tip: 'Try ningyo-yaki, small sponge cakes filled with red bean paste.',
+    visitMinutes: 30,
+  },
+  'Ueno Park': {
+    blurb: 'One of Japan’s first public parks, home to museums, a zoo and temples.',
+    story: [
+      'The park opened in 1873 on land that had belonged to the great Kan’ei-ji temple, much of which burned in the Battle of Ueno in 1868. It is now Tokyo’s busiest cherry-blossom spot.',
+    ],
+    lookFor: ['The statue of Saigo Takamori walking his dog, near the south entrance'],
+    visitMinutes: 45,
+  },
+  'Tokyo National Museum': {
+    blurb: 'Japan’s oldest and largest museum, full of samurai armour, scrolls and ceramics.',
+    story: [
+      'Founded in 1872, the museum holds the country’s largest collection of Japanese art and antiquities. The main building covers Japanese art in chronological order.',
+    ],
+    tip: 'Pick one building; the whole museum takes more than a day.',
+    visitMinutes: 120,
+  },
+  'Meiji Jingu': {
+    blurb: 'A forest shrine to Emperor Meiji in the middle of the city.',
+    story: [
+      'The shrine was completed in 1920 to honour Emperor Meiji and Empress Shoken. Its forest was planted with around 100,000 trees donated from across Japan, and has grown into a quiet woodland.',
+    ],
+    lookFor: ['The giant wooden torii gates', 'The wall of sake barrels offered to the shrine'],
+    visitMinutes: 45,
+  },
+  'Takeshita Street': {
+    blurb: 'Harajuku’s narrow lane of youth fashion, crêpes and candy-coloured shops.',
+    story: ['For decades this short street has been the centre of Tokyo’s teenage street fashion.'],
+    tip: 'Very crowded on weekends; weekday mornings are easier.',
+    visitMinutes: 30,
+  },
+  'Shibuya Crossing': {
+    blurb: 'The famous scramble crossing, where every light sends hundreds of people across.',
+    story: [
+      'When the lights turn red for cars, people cross in every direction at once. Next to the station stands the statue of Hachiko, the dog who waited here for his owner every day for about ten years after the owner’s death in 1925.',
+    ],
+    lookFor: ['The Hachiko statue by the station exit'],
+    tip: 'Watch from above at Shibuya Sky or a café overlooking the crossing.',
+    visitMinutes: 20,
+  },
+  'Tokyo Skytree': {
+    blurb: 'The tallest tower in the world at 634 metres.',
+    story: ['Opened in 2012 as a broadcasting tower, it has two observation decks at 350 and 450 metres.'],
+    tip: 'Go on a clear day, ideally near sunset.',
+    visitMinutes: 75,
+  },
+
+  /* ---------- Kamakura ---------- */
+  'Tsurugaoka Hachimangu': {
+    blurb: 'Kamakura’s great shrine, the spiritual heart of Japan’s first shogunate.',
+    story: [
+      'The shrine was moved to this site in 1180 by Minamoto no Yoritomo, who went on to found the Kamakura shogunate, the first warrior government of Japan. The town grew up around the long avenue leading to it.',
+    ],
+    lookFor: ['The raised walkway lined with cherry trees down the middle of the approach'],
+    visitMinutes: 45,
+  },
+  'Komachi-dori': {
+    blurb: 'A busy street of snack shops and crafts from the station toward the shrine.',
+    story: ['The lane runs parallel to the shrine approach and is the place to try local snacks like whitebait crackers and sweet potato treats.'],
+    visitMinutes: 30,
+  },
+  'Hase-dera': {
+    blurb: 'A hillside temple with a tall wooden Kannon and a view over the sea.',
+    story: [
+      'The temple houses a gilded wooden statue of the eleven-headed Kannon, about nine metres tall. Its gardens and terraces look out over Kamakura and the bay.',
+    ],
+    lookFor: ['The rows of small jizo statues', 'The view of the sea from the observation terrace'],
+    visitMinutes: 45,
+  },
+  'Kotoku-in Great Buddha': {
+    blurb: 'A 13th-century bronze Buddha, over 11 metres tall, sitting in the open air.',
+    story: [
+      'The bronze Amida Buddha was cast in the mid-13th century. It once sat inside a great hall, but the hall was destroyed in the 15th century, reputedly by a tsunami, and the Buddha has sat outdoors ever since.',
+    ],
+    tip: 'For a small fee you can step inside the statue.',
+    visitMinutes: 30,
+  },
+
+  /* ---------- Fuji Five Lakes ---------- */
+  'Chureito Pagoda': {
+    blurb: 'A five-storey pagoda framing Mount Fuji, the classic Japan view.',
+    story: [
+      'The pagoda stands on the hillside above the Arakura Sengen Shrine and was built in 1963 as a memorial to the war dead. The view of Fuji behind it is one of the most photographed in the country.',
+    ],
+    tip: 'Go early morning, when Fuji is most often clear. Expect about 400 steps up.',
+    visitMinutes: 60,
+  },
+  'Kachi Kachi Ropeway': {
+    blurb: 'A short cable car up Mount Tenjo for views of Fuji and Lake Kawaguchi.',
+    story: [
+      'The ropeway is named after the folk tale “Kachi-kachi Yama”, about a rabbit taking revenge on a mischievous tanuki, which is set on this mountain. Statues of the two characters wait at the top.',
+    ],
+    visitMinutes: 45,
+  },
+  'Oishi Park': {
+    blurb: 'Flower fields on the north shore with Fuji across the lake.',
+    story: ['The park is planted with seasonal flowers: lavender in early summer and fiery red kochia bushes in autumn, all with Fuji rising behind the lake.'],
+    visitMinutes: 40,
+  },
+  'Lake Kawaguchi shore walk': {
+    blurb: 'An easy walk along the lake with Fuji’s reflection on calm days.',
+    story: ['Lake Kawaguchi is the most visited of the Fuji Five Lakes, formed when lava flows from Fuji dammed the valleys around its base.'],
+    visitMinutes: 60,
+  },
+  'Saiko Iyashi no Sato Nenba': {
+    blurb: 'A village of thatched farmhouses rebuilt as craft workshops.',
+    story: [
+      'A typhoon and landslide in 1966 destroyed the original village here. It was rebuilt with traditional thatched houses that now host craft workshops, small museums and tea houses, with Fuji behind.',
+    ],
+    visitMinutes: 60,
+  },
+  'Fugaku Wind Cave': {
+    blurb: 'A lava tube in the Aokigahara forest that stays cool all year.',
+    story: [
+      'The cave was formed by lava from Fuji’s great eruption of 864, which also created the dense Aokigahara forest. It stays near freezing year-round and was once used to store silkworm cocoons and seeds.',
+    ],
+    tip: 'Bring a layer; it’s cold inside even in summer.',
+    visitMinutes: 30,
+  },
+  'Narusawa Ice Cave': {
+    blurb: 'A lava cave where ice columns survive all summer.',
+    story: ['Like the nearby Wind Cave, it formed when lava from Fuji cooled on the outside while still flowing inside. Ice fills its lower chamber year-round.'],
+    tip: 'The passages are low; expect to crouch.',
+    visitMinutes: 30,
+  },
 };
 
 /** Names are matched without accents, case or punctuation. */
@@ -296,6 +673,11 @@ const ALIASES: Record<string, string> = {
   'torre dos clerigos': 'Clérigos Tower',
   'ponte luis i': 'Dom Luís I Bridge',
   'tram 28': 'Tram 28 (Martim Moniz)',
+  'convento do carmo': 'Carmo Convent',
+  'porto cathedral': 'Sé do Porto',
+  'sensoji': 'Senso-ji',
+  'meiji shrine': 'Meiji Jingu',
+  'great buddha of kamakura': 'Kotoku-in Great Buddha',
 };
 
 export function guideFor(sight: Pick<Sight, 'name' | 'guide'>): SightGuide | undefined {

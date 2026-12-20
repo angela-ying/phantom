@@ -8,3 +8,5 @@ export { currentOrNextTrip, groupIntoTrips } from '@/lib/trips';
 export { bestOrder } from '@/lib/geo';
 export { guideFor } from '@/lib/guides';
 export { leg, tourFor, walkingUrl } from '@/lib/walk';
+export { AREAS } from '@/lib/areas';
+export { planFromSuggestion, suggestPlans } from '@/lib/suggest';

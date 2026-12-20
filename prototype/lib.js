@@ -21,6 +21,7 @@ var PhantomLib = (() => {
   // prototype/lib-entry.ts
   var lib_entry_exports = {};
   __export(lib_entry_exports, {
+    AREAS: () => AREAS,
     DAY_PARTS: () => DAY_PARTS,
     addDays: () => addDays,
     bestOrder: () => bestOrder,
@@ -38,8 +39,10 @@ var PhantomLib = (() => {
     groupIntoTrips: () => groupIntoTrips,
     guideFor: () => guideFor,
     leg: () => leg,
+    planFromSuggestion: () => planFromSuggestion,
     routeKm: () => routeKm,
     sightsLabel: () => sightsLabel,
+    suggestPlans: () => suggestPlans,
     timePart: () => timePart,
     today: () => today,
     tourFor: () => tourFor,
@@ -334,14 +337,14 @@ var PhantomLib = (() => {
     const day = days[index];
     const byId = new Map(reservations.map((r) => [r.id, r]));
     const out = [];
-    const push = (s, p) => {
+    const push = (s2, p) => {
       if (!located(p)) return;
       const prev = out[out.length - 1];
       if (prev && distanceKm(prev, p) < 0.05) {
-        if (s.time && !prev.time) prev.time = s.time;
+        if (s2.time && !prev.time) prev.time = s2.time;
         return;
       }
-      out.push({ ...s, lat: p.lat, lng: p.lng });
+      out.push({ ...s2, lat: p.lat, lng: p.lng });
     };
     const lastNight = index > 0 ? days[index - 1].stay : void 0;
     if (lastNight) {
@@ -372,7 +375,7 @@ var PhantomLib = (() => {
           push({ ...base, name: r.title }, e.key.endsWith(":end") ? r.dropoff ?? r.pickup : r.pickup);
           break;
         case "sights":
-          r.sights.forEach((s, i) => push({ ...base, key: `${r.id}:${s.id}`, time: i === 0 ? e.time : void 0, name: s.name }, s.place));
+          r.sights.forEach((s2, i) => push({ ...base, key: `${r.id}:${s2.id}`, time: i === 0 ? e.time : void 0, name: s2.name }, s2.place));
           break;
         default:
           push({ ...base, name: r.title }, r.place);
@@ -398,7 +401,7 @@ var PhantomLib = (() => {
   }
   function directionsUrl(stops) {
     if (stops.length < 2) return void 0;
-    return `https://www.google.com/maps/dir/${stops.map((s) => `${s.lat.toFixed(5)},${s.lng.toFixed(5)}`).join("/")}`;
+    return `https://www.google.com/maps/dir/${stops.map((s2) => `${s2.lat.toFixed(5)},${s2.lng.toFixed(5)}`).join("/")}`;
   }
 
   // src/lib/sights.ts
@@ -867,6 +870,103 @@ var PhantomLib = (() => {
       lookFor: ["The sunfish in the central tank", "The sea otters in the Pacific habitat"],
       visitMinutes: 120
     },
+    "Carmo Convent": {
+      blurb: "A Gothic church left roofless by the 1755 earthquake, kept as a ruin ever since.",
+      story: [
+        "The convent was founded in 1389 by Nuno \xC1lvares Pereira, the commander who won the Battle of Aljubarrota for Portugal four years earlier. Its church was one of the largest in Lisbon.",
+        "On the morning of 1 November 1755, All Saints\u2019 Day, the earthquake brought the roof down during Mass. The bare arches were never rebuilt and now frame the sky; an archaeological museum fills the old chancel.",
+        "The square outside, Largo do Carmo, is where the 1974 Carnation Revolution came to a head: the prime minister had taken refuge in the barracks here and surrendered that afternoon."
+      ],
+      lookFor: ["The open nave, best in late-afternoon light", "The barracks on the square, scene of the 1974 surrender"],
+      visitMinutes: 30
+    },
+    "Livraria Bertrand": {
+      blurb: "Recognised as the oldest bookshop in the world still trading, open since 1732.",
+      story: [
+        "Bertrand opened in 1732 and moved to this spot on Rua Garrett after the 1755 earthquake. It has sold books here through monarchy, dictatorship and democracy, and counted many of Portugal\u2019s writers as regulars."
+      ],
+      lookFor: ["The certificate near the entrance naming it the oldest operating bookshop"],
+      tip: "Caf\xE9 A Brasileira, with its bronze statue of the poet Fernando Pessoa, is a few doors up the street.",
+      visitMinutes: 15
+    },
+    "Miradouro de S\xE3o Pedro de Alc\xE2ntara": {
+      blurb: "A two-level garden terrace looking across the city to the castle.",
+      story: [
+        "This viewpoint sits at the top of the Gl\xF3ria funicular, which has climbed the hill from Restauradores since 1885. From the terrace you look straight across the Baixa valley to the castle and the Gra\xE7a hill."
+      ],
+      lookFor: ["The tiled map on the balustrade naming what you can see"],
+      tip: "Ride the Gl\xF3ria funicular up and walk down into Bairro Alto afterwards.",
+      visitMinutes: 20
+    },
+    "Miradouro de Santa Catarina": {
+      blurb: "A relaxed hilltop terrace over the river and the 25 de Abril Bridge.",
+      story: [
+        "The terrace is watched over by a statue of Adamastor, the storm giant of the Cape of Good Hope from Cam\xF5es\u2019s epic poem about Vasco da Gama\u2019s voyage. Below are the docks and the red suspension bridge, opened in 1966 and renamed for the 1974 revolution."
+      ],
+      tip: "A favourite spot for locals at sunset; grab a drink at the kiosk.",
+      visitMinutes: 20
+    },
+    "Pena Palace": {
+      blurb: "A brightly painted Romantic palace on a hilltop above Sintra.",
+      story: [
+        "King Ferdinand II, husband of Queen Maria II, bought the ruins of a 16th-century monastery on this peak in 1838 and turned it into a fantasy summer palace, mixing Gothic, Manueline and Moorish styles in yellow and red.",
+        "It was a royal residence until the monarchy fell in 1910. The surrounding park, planted with trees from around the world, is part of the Sintra cultural landscape listed by UNESCO in 1995."
+      ],
+      lookFor: ["The Triton arch over the entrance", "The rooms left as they were when the royal family last stayed"],
+      tip: "Book a timed ticket and arrive at opening; the bus up from town fills fast.",
+      visitMinutes: 120
+    },
+    "Moorish Castle": {
+      blurb: "Battlements that snake along the ridge above Sintra.",
+      story: [
+        "The walls were built during the Moorish period to guard the territory around Sintra, and passed to Portugal\u2019s first king, Afonso Henriques, after he took Lisbon in 1147. Long abandoned, they were restored in the 19th century by Ferdinand II, who was building Pena Palace on the next peak."
+      ],
+      tip: "Walk the walls for views of Pena Palace and, on clear days, the Atlantic.",
+      visitMinutes: 75
+    },
+    "Sintra National Palace": {
+      blurb: "The best-preserved medieval royal palace in Portugal, crowned by two giant chimneys.",
+      story: [
+        "Kings lived here on and off from the 15th century to the 19th. The two white conical chimneys belong to the kitchen and have become the symbol of the town.",
+        "Inside, the Magpie Room ceiling is covered in painted magpies. The story goes that King Jo\xE3o I was caught kissing a lady-in-waiting and had the birds painted to mock the court\u2019s gossip."
+      ],
+      lookFor: ["The Magpie Room", "The Coats of Arms Room, with its domed ceiling of noble crests"],
+      visitMinutes: 60
+    },
+    "Quinta da Regaleira": {
+      blurb: "A mysterious 20th-century estate with towers, grottoes and an initiation well.",
+      story: [
+        "A wealthy collector, Ant\xF3nio Augusto Carvalho Monteiro, had the estate built in the early 1900s by the Italian architect Luigi Manini, filled with symbols drawn from alchemy, the Knights Templar and Freemasonry."
+      ],
+      lookFor: ["The Initiation Well, a spiral staircase that descends into tunnels and grottoes"],
+      tip: "Walk down the well, then follow the tunnels out to the lake.",
+      visitMinutes: 90
+    },
+    "Calouste Gulbenkian Museum": {
+      blurb: "An oil magnate\u2019s superb private collection, from ancient Egypt to Lalique jewellery.",
+      story: [
+        "Calouste Gulbenkian, an Armenian businessman who made his fortune in oil, spent his last years in Lisbon and left his collection to a foundation in the city when he died in 1955. The museum opened in 1969.",
+        "The collection is small enough to see in an hour or two but covers thousands of years, from Egyptian sculpture and Islamic ceramics to French paintings and Art Nouveau jewellery by Ren\xE9 Lalique."
+      ],
+      lookFor: ["The Lalique room at the end of the visit", "The modernist gardens around the building"],
+      visitMinutes: 90
+    },
+    "Parque Eduardo VII": {
+      blurb: "A long formal park climbing the hill above the city, with a view down to the river.",
+      story: [
+        "The park is named after King Edward VII of Britain, who visited Lisbon in 1903 to reaffirm the old alliance between the two countries. From the top you look straight down the Avenida da Liberdade to the river."
+      ],
+      lookFor: ["The Estufa Fria, a shaded garden of ferns and ponds on the west side"],
+      visitMinutes: 30
+    },
+    "Avenida da Liberdade": {
+      blurb: "Lisbon\u2019s grand tree-lined boulevard, laid out in the 1880s on the Paris model.",
+      story: [
+        "The avenue replaced an older public garden and was built in the 1880s as a broad Parisian-style boulevard, with patterned stone pavements, gardens and kiosks between its lanes."
+      ],
+      lookFor: ["The black-and-white Portuguese pavement patterns underfoot"],
+      visitMinutes: 30
+    },
     /* ---------- Porto ---------- */
     "S\xE3o Bento Station": {
       blurb: "A working train station whose entrance hall is covered in 20,000 painted tiles.",
@@ -967,6 +1067,281 @@ var PhantomLib = (() => {
       ],
       tip: "Get there on the historic tram line 1, which runs along the river from near Ribeira.",
       visitMinutes: 60
+    },
+    "S\xE9 do Porto": {
+      blurb: "Porto\u2019s fortress-like cathedral on the hilltop where the city began.",
+      story: [
+        "Begun in the 12th century in the Romanesque style, the cathedral was reworked over the centuries; the baroque architect Nicolau Nasoni added the side loggia. King Jo\xE3o I married Philippa of Lancaster here in 1387, sealing Portugal\u2019s alliance with England."
+      ],
+      lookFor: ["The Gothic cloister lined with blue-and-white tile panels", "The view over the old town rooftops from the terrace"],
+      visitMinutes: 40
+    },
+    "Igreja de S\xE3o Francisco": {
+      blurb: "A plain Gothic church hiding one of the most lavish gilded interiors in Portugal.",
+      story: [
+        "The Franciscan church dates from the 14th century. In the 17th and 18th centuries its walls and ceilings were covered in carved wood gilded with gold leaf from Brazil, so thickly that the church no longer holds services and is visited as a museum."
+      ],
+      lookFor: ["The Tree of Jesse altarpiece, tracing Christ\u2019s ancestry in gilded wood", "The catacombs under the floor"],
+      visitMinutes: 40
+    },
+    "Avenida dos Aliados": {
+      blurb: "Porto\u2019s grand central avenue, closed by the City Hall tower.",
+      story: [
+        "Laid out in the early 20th century and named for the Allies of the First World War, the avenue is lined with granite and marble buildings. City Hall, with its tall clock tower, stands at the top."
+      ],
+      visitMinutes: 15
+    },
+    "Capela das Almas": {
+      blurb: "A small chapel wrapped from top to bottom in blue-and-white tiles.",
+      story: [
+        "The chapel dates from the 18th century; the tiles that cover its outside walls were added in 1929 and show scenes from the lives of Saint Francis of Assisi and Saint Catherine."
+      ],
+      tip: "The best photo is from across Rua de Santa Catarina.",
+      visitMinutes: 10
+    },
+    "Majestic Caf\xE9": {
+      blurb: "A Belle \xC9poque caf\xE9 from 1921 with mirrors, carved wood and leather seats.",
+      story: [
+        "The caf\xE9 opened in 1921 on Rua de Santa Catarina and became a meeting place for Porto\u2019s writers and artists. After a period of decline it was restored in the 1990s to its original look."
+      ],
+      tip: "Pricey for a coffee, but worth it once. Expect a short queue.",
+      visitMinutes: 30
+    },
+    "Cais de Gaia": {
+      blurb: "The riverfront lined with the port wine lodges.",
+      story: [
+        "Port wine was aged and shipped from Vila Nova de Gaia rather than Porto itself. From the 17th and 18th centuries, British merchants set up many of the lodges here, and their names still hang on the roofs."
+      ],
+      tip: "Most lodges offer tours and tastings; booking an afternoon slot ahead is wise.",
+      visitMinutes: 60
+    },
+    "Jardim do Morro": {
+      blurb: "A sloping garden at the Gaia end of the bridge, popular at sunset.",
+      story: [
+        "The garden looks straight across the river at the Ribeira and the old town. At sunset it fills with people watching the light change on the city."
+      ],
+      tip: "The Gaia cable car leaves from just below and runs down to the river.",
+      visitMinutes: 20
+    },
+    "Serra do Pilar Monastery": {
+      blurb: "A round monastery church above the river with the best view of Porto.",
+      story: [
+        "The monastery was built in the 16th and 17th centuries and is unusual for its circular church and cloister. In 1809 the Duke of Wellington used it as a lookout before crossing the Douro to drive Napoleon\u2019s army out of Porto."
+      ],
+      visitMinutes: 20
+    },
+    /* ---------- Tokyo ---------- */
+    "Tokyo Metropolitan Government Building": {
+      blurb: "City hall towers with free observation decks 202 metres up.",
+      story: [
+        "Designed by Kenzo Tange and completed in 1991, the twin towers house Tokyo\u2019s government. The observatories on the 45th floor are free and look out over the whole city."
+      ],
+      lookFor: ["Mount Fuji to the west on a clear day, usually in the morning or in winter"],
+      visitMinutes: 40
+    },
+    "Omoide Yokocho": {
+      blurb: "Narrow lanes of tiny yakitori stalls beside Shinjuku Station.",
+      story: [
+        "The alleys grew out of a black market after the Second World War. Today they are packed with counters seating a handful of people each, grilling skewers over charcoal."
+      ],
+      tip: "Many places seat under ten people; look for an empty stool and squeeze in.",
+      visitMinutes: 60
+    },
+    "Golden Gai": {
+      blurb: "Around 200 tiny bars crammed into six narrow alleys.",
+      story: [
+        "The low wooden buildings date from the decades after the war and survived the redevelopment that rebuilt the rest of Shinjuku. Each bar has its own theme and regulars; many fit only a few customers."
+      ],
+      tip: "Some bars charge a cover or welcome regulars only. Look for signs saying visitors are welcome.",
+      visitMinutes: 60
+    },
+    "Tsukiji Outer Market": {
+      blurb: "Hundreds of food stalls and kitchen shops around Tokyo\u2019s old fish market.",
+      story: [
+        "The famous wholesale fish market moved to Toyosu in 2018, but the outer market stayed: a few blocks of stalls selling seafood, tamagoyaki, knives and kitchenware to cooks and visitors."
+      ],
+      tip: "Go early in the morning; many stalls close by early afternoon.",
+      visitMinutes: 75
+    },
+    "Hama-rikyu Gardens": {
+      blurb: "A shogun\u2019s seaside garden with a pond fed by the tides of Tokyo Bay.",
+      story: [
+        "This was once a garden and duck-hunting ground of the Tokugawa shoguns. Its pond still rises and falls with seawater from the bay, with skyscrapers rising behind the pines."
+      ],
+      lookFor: ["The teahouse on the island in the pond, serving matcha and sweets"],
+      visitMinutes: 60
+    },
+    Ginza: {
+      blurb: "Tokyo\u2019s most elegant shopping district, named after a silver mint.",
+      story: [
+        "The name means \u201Csilver mint\u201D, after the mint the shogunate set up here in the early 17th century. Ginza became the city\u2019s showcase for Western-style buildings and department stores."
+      ],
+      lookFor: ["The Wako clock tower on the main crossing"],
+      tip: "On weekend afternoons the main street, Chuo-dori, is closed to cars.",
+      visitMinutes: 60
+    },
+    "Imperial Palace East Gardens": {
+      blurb: "Gardens on the grounds of Edo Castle, the shoguns\u2019 seat for over 250 years.",
+      story: [
+        "The Imperial Palace stands on the site of Edo Castle, home of the Tokugawa shoguns. The East Gardens cover the castle\u2019s innermost circles; the moats, walls and huge stone base of the vanished main keep remain."
+      ],
+      lookFor: ["The stone foundation of the main keep, which you can climb"],
+      tip: "Free entry; usually closed on Mondays and Fridays.",
+      visitMinutes: 60
+    },
+    "Nijubashi Bridge": {
+      blurb: "The bridges at the palace\u2019s main gate, Tokyo\u2019s classic postcard view.",
+      story: [
+        "From the plaza in front of the palace you see the stone bridge in front and the iron bridge behind it, leading to the main gate, with the white Fushimi turret of the old castle above the moat."
+      ],
+      visitMinutes: 15
+    },
+    "Tokyo Station": {
+      blurb: "A red-brick station from 1914, restored to its original domes.",
+      story: [
+        "The Marunouchi building, designed by Tatsuno Kingo, opened in 1914. Wartime bombing destroyed its domes; a restoration completed in 2012 brought them back."
+      ],
+      lookFor: ["The ceilings of the two domed halls, decorated with eagles and zodiac animals"],
+      visitMinutes: 20
+    },
+    "Senso-ji": {
+      blurb: "Tokyo\u2019s oldest temple, founded around a statue pulled from the river.",
+      story: [
+        "Legend says two fishermen brothers found a small statue of Kannon, the goddess of mercy, in the Sumida River in the year 628, and the temple was built to house it. Much of it was destroyed in 1945 and rebuilt after the war."
+      ],
+      lookFor: ["The giant red lantern of the Kaminarimon (Thunder Gate)", "The incense burner in front of the main hall, where people wave smoke over themselves for good health"],
+      tip: "Early morning or after dark is far quieter, and the buildings are lit at night.",
+      visitMinutes: 45
+    },
+    "Nakamise-dori": {
+      blurb: "The shopping street leading up to Senso-ji, lined with snack and souvenir stalls.",
+      story: [
+        "Shops have lined the approach to the temple since the Edo period. The street runs from the Thunder Gate to the inner Hozomon gate."
+      ],
+      tip: "Try ningyo-yaki, small sponge cakes filled with red bean paste.",
+      visitMinutes: 30
+    },
+    "Ueno Park": {
+      blurb: "One of Japan\u2019s first public parks, home to museums, a zoo and temples.",
+      story: [
+        "The park opened in 1873 on land that had belonged to the great Kan\u2019ei-ji temple, much of which burned in the Battle of Ueno in 1868. It is now Tokyo\u2019s busiest cherry-blossom spot."
+      ],
+      lookFor: ["The statue of Saigo Takamori walking his dog, near the south entrance"],
+      visitMinutes: 45
+    },
+    "Tokyo National Museum": {
+      blurb: "Japan\u2019s oldest and largest museum, full of samurai armour, scrolls and ceramics.",
+      story: [
+        "Founded in 1872, the museum holds the country\u2019s largest collection of Japanese art and antiquities. The main building covers Japanese art in chronological order."
+      ],
+      tip: "Pick one building; the whole museum takes more than a day.",
+      visitMinutes: 120
+    },
+    "Meiji Jingu": {
+      blurb: "A forest shrine to Emperor Meiji in the middle of the city.",
+      story: [
+        "The shrine was completed in 1920 to honour Emperor Meiji and Empress Shoken. Its forest was planted with around 100,000 trees donated from across Japan, and has grown into a quiet woodland."
+      ],
+      lookFor: ["The giant wooden torii gates", "The wall of sake barrels offered to the shrine"],
+      visitMinutes: 45
+    },
+    "Takeshita Street": {
+      blurb: "Harajuku\u2019s narrow lane of youth fashion, cr\xEApes and candy-coloured shops.",
+      story: ["For decades this short street has been the centre of Tokyo\u2019s teenage street fashion."],
+      tip: "Very crowded on weekends; weekday mornings are easier.",
+      visitMinutes: 30
+    },
+    "Shibuya Crossing": {
+      blurb: "The famous scramble crossing, where every light sends hundreds of people across.",
+      story: [
+        "When the lights turn red for cars, people cross in every direction at once. Next to the station stands the statue of Hachiko, the dog who waited here for his owner every day for about ten years after the owner\u2019s death in 1925."
+      ],
+      lookFor: ["The Hachiko statue by the station exit"],
+      tip: "Watch from above at Shibuya Sky or a caf\xE9 overlooking the crossing.",
+      visitMinutes: 20
+    },
+    "Tokyo Skytree": {
+      blurb: "The tallest tower in the world at 634 metres.",
+      story: ["Opened in 2012 as a broadcasting tower, it has two observation decks at 350 and 450 metres."],
+      tip: "Go on a clear day, ideally near sunset.",
+      visitMinutes: 75
+    },
+    /* ---------- Kamakura ---------- */
+    "Tsurugaoka Hachimangu": {
+      blurb: "Kamakura\u2019s great shrine, the spiritual heart of Japan\u2019s first shogunate.",
+      story: [
+        "The shrine was moved to this site in 1180 by Minamoto no Yoritomo, who went on to found the Kamakura shogunate, the first warrior government of Japan. The town grew up around the long avenue leading to it."
+      ],
+      lookFor: ["The raised walkway lined with cherry trees down the middle of the approach"],
+      visitMinutes: 45
+    },
+    "Komachi-dori": {
+      blurb: "A busy street of snack shops and crafts from the station toward the shrine.",
+      story: ["The lane runs parallel to the shrine approach and is the place to try local snacks like whitebait crackers and sweet potato treats."],
+      visitMinutes: 30
+    },
+    "Hase-dera": {
+      blurb: "A hillside temple with a tall wooden Kannon and a view over the sea.",
+      story: [
+        "The temple houses a gilded wooden statue of the eleven-headed Kannon, about nine metres tall. Its gardens and terraces look out over Kamakura and the bay."
+      ],
+      lookFor: ["The rows of small jizo statues", "The view of the sea from the observation terrace"],
+      visitMinutes: 45
+    },
+    "Kotoku-in Great Buddha": {
+      blurb: "A 13th-century bronze Buddha, over 11 metres tall, sitting in the open air.",
+      story: [
+        "The bronze Amida Buddha was cast in the mid-13th century. It once sat inside a great hall, but the hall was destroyed in the 15th century, reputedly by a tsunami, and the Buddha has sat outdoors ever since."
+      ],
+      tip: "For a small fee you can step inside the statue.",
+      visitMinutes: 30
+    },
+    /* ---------- Fuji Five Lakes ---------- */
+    "Chureito Pagoda": {
+      blurb: "A five-storey pagoda framing Mount Fuji, the classic Japan view.",
+      story: [
+        "The pagoda stands on the hillside above the Arakura Sengen Shrine and was built in 1963 as a memorial to the war dead. The view of Fuji behind it is one of the most photographed in the country."
+      ],
+      tip: "Go early morning, when Fuji is most often clear. Expect about 400 steps up.",
+      visitMinutes: 60
+    },
+    "Kachi Kachi Ropeway": {
+      blurb: "A short cable car up Mount Tenjo for views of Fuji and Lake Kawaguchi.",
+      story: [
+        "The ropeway is named after the folk tale \u201CKachi-kachi Yama\u201D, about a rabbit taking revenge on a mischievous tanuki, which is set on this mountain. Statues of the two characters wait at the top."
+      ],
+      visitMinutes: 45
+    },
+    "Oishi Park": {
+      blurb: "Flower fields on the north shore with Fuji across the lake.",
+      story: ["The park is planted with seasonal flowers: lavender in early summer and fiery red kochia bushes in autumn, all with Fuji rising behind the lake."],
+      visitMinutes: 40
+    },
+    "Lake Kawaguchi shore walk": {
+      blurb: "An easy walk along the lake with Fuji\u2019s reflection on calm days.",
+      story: ["Lake Kawaguchi is the most visited of the Fuji Five Lakes, formed when lava flows from Fuji dammed the valleys around its base."],
+      visitMinutes: 60
+    },
+    "Saiko Iyashi no Sato Nenba": {
+      blurb: "A village of thatched farmhouses rebuilt as craft workshops.",
+      story: [
+        "A typhoon and landslide in 1966 destroyed the original village here. It was rebuilt with traditional thatched houses that now host craft workshops, small museums and tea houses, with Fuji behind."
+      ],
+      visitMinutes: 60
+    },
+    "Fugaku Wind Cave": {
+      blurb: "A lava tube in the Aokigahara forest that stays cool all year.",
+      story: [
+        "The cave was formed by lava from Fuji\u2019s great eruption of 864, which also created the dense Aokigahara forest. It stays near freezing year-round and was once used to store silkworm cocoons and seeds."
+      ],
+      tip: "Bring a layer; it\u2019s cold inside even in summer.",
+      visitMinutes: 30
+    },
+    "Narusawa Ice Cave": {
+      blurb: "A lava cave where ice columns survive all summer.",
+      story: ["Like the nearby Wind Cave, it formed when lava from Fuji cooled on the outside while still flowing inside. Ice fills its lower chamber year-round."],
+      tip: "The passages are low; expect to crouch.",
+      visitMinutes: 30
     }
   };
   var nameKey = (name) => name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
@@ -978,7 +1353,12 @@ var PhantomLib = (() => {
     "mosteiro dos jeronimos": "Jer\xF3nimos Monastery",
     "torre dos clerigos": "Cl\xE9rigos Tower",
     "ponte luis i": "Dom Lu\xEDs I Bridge",
-    "tram 28": "Tram 28 (Martim Moniz)"
+    "tram 28": "Tram 28 (Martim Moniz)",
+    "convento do carmo": "Carmo Convent",
+    "porto cathedral": "S\xE9 do Porto",
+    "sensoji": "Senso-ji",
+    "meiji shrine": "Meiji Jingu",
+    "great buddha of kamakura": "Kotoku-in Great Buddha"
   };
   function guideFor(sight2) {
     if (sight2.guide) return sight2.guide;
@@ -995,18 +1375,18 @@ var PhantomLib = (() => {
     const straight = distanceKm(a, b);
     const km = straight * DETOUR;
     const walk = straight <= MAX_WALK_KM;
-    const minutes = walk ? Math.max(1, Math.round(km / WALK_KMH * 60)) : Math.round(10 + km / 20 * 60);
-    return { km, minutes, walk };
+    const minutes2 = walk ? Math.max(1, Math.round(km / WALK_KMH * 60)) : Math.round(10 + km / 20 * 60);
+    return { km, minutes: minutes2, walk };
   }
   function tourFor(days, index, reservations, planId) {
     const plan = reservations.find((r) => r.id === planId);
     if (plan?.kind !== "sights") return void 0;
     const stops = dayStops(days, index, reservations);
-    const first = stops.findIndex((s) => s.reservationId === planId);
+    const first = stops.findIndex((s2) => s2.reservationId === planId);
     let last = first;
     while (first >= 0 && last + 1 < stops.length && stops[last + 1].reservationId === planId) last++;
     const ordered = first >= 0 ? stops.slice(first, last + 1) : [];
-    const byKey = new Map(plan.sights.map((s) => [`${plan.id}:${s.id}`, s]));
+    const byKey = new Map(plan.sights.map((s2) => [`${plan.id}:${s2.id}`, s2]));
     const tourStops = [];
     let prev = first > 0 ? stops[first - 1] : void 0;
     for (const st of ordered) {
@@ -1022,7 +1402,7 @@ var PhantomLib = (() => {
     return {
       plan,
       stops: tourStops,
-      unplaced: plan.sights.filter((s) => !placed.has(s.id)),
+      unplaced: plan.sights.filter((s2) => !placed.has(s2.id)),
       from: first > 0 ? stops[first - 1] : void 0,
       to,
       legOut: to && prev ? leg(prev, to) : void 0,
@@ -1037,6 +1417,365 @@ var PhantomLib = (() => {
     const ll = (p) => `${p.lat.toFixed(5)},${p.lng.toFixed(5)}`;
     const mid = points.slice(1, -1).slice(0, 9).map(ll).join("|");
     return `https://www.google.com/maps/dir/?api=1&travelmode=walking&origin=${ll(points[0])}&destination=${ll(points[points.length - 1])}${mid ? `&waypoints=${encodeURIComponent(mid)}` : ""}`;
+  }
+
+  // src/lib/areas.ts
+  var s = (name, lat, lng) => ({ name, lat, lng });
+  var AREAS = [
+    /* Lisbon */
+    {
+      id: "lis-alfama",
+      city: "Lisbon",
+      name: "Alfama & the castle",
+      hours: 3,
+      parts: ["morning", "afternoon"],
+      blurb: "Lisbon\u2019s oldest quarter: castle walls, tiled viewpoints and the cathedral.",
+      sights: [s("S\xE3o Jorge Castle", 38.7139, -9.1335), s("Miradouro da Gra\xE7a", 38.7163, -9.1316), s("Miradouro de Santa Luzia", 38.7118, -9.1302), s("S\xE9 de Lisboa", 38.71, -9.1335)]
+    },
+    {
+      id: "lis-baixa",
+      city: "Lisbon",
+      name: "Baixa & Chiado",
+      hours: 3,
+      parts: ["afternoon", "morning"],
+      blurb: "The grand riverfront square, the iron lift and the elegant shopping streets above.",
+      sights: [s("Pra\xE7a do Com\xE9rcio", 38.7076, -9.1365), s("Elevador de Santa Justa", 38.7121, -9.1394), s("Carmo Convent", 38.712, -9.1406), s("Livraria Bertrand", 38.7108, -9.1418)]
+    },
+    {
+      id: "lis-belem",
+      city: "Lisbon",
+      name: "Bel\xE9m",
+      hours: 4,
+      parts: ["morning", "afternoon"],
+      blurb: "Monuments of the Age of Discovery, and the original custard tarts.",
+      sights: [s("Jer\xF3nimos Monastery", 38.6979, -9.2068), s("Past\xE9is de Bel\xE9m", 38.6975, -9.2032), s("Bel\xE9m Tower", 38.6916, -9.216), s("MAAT", 38.6958, -9.1945)]
+    },
+    {
+      id: "lis-sunset",
+      city: "Lisbon",
+      name: "Bairro Alto at sunset",
+      hours: 3,
+      parts: ["evening"],
+      blurb: "Two of the best sunset viewpoints, then the bars and fado houses of the upper town.",
+      sights: [s("Miradouro de Santa Catarina", 38.7096, -9.1474), s("Miradouro de S\xE3o Pedro de Alc\xE2ntara", 38.7155, -9.1446), s("Bairro Alto", 38.713, -9.145)]
+    },
+    {
+      id: "lis-avenida",
+      city: "Lisbon",
+      name: "Gulbenkian & Avenida da Liberdade",
+      hours: 3,
+      parts: ["morning", "afternoon"],
+      blurb: "A world-class private art collection, a hilltop park and Lisbon\u2019s grand boulevard.",
+      sights: [s("Calouste Gulbenkian Museum", 38.7372, -9.1545), s("Parque Eduardo VII", 38.7286, -9.1527), s("Avenida da Liberdade", 38.7197, -9.1453)]
+    },
+    {
+      id: "lis-sintra",
+      city: "Lisbon",
+      name: "Sintra day trip",
+      hours: 8,
+      parts: ["morning"],
+      fullDay: true,
+      skipIfBooked: ["sintra"],
+      blurb: "Fairy-tale palaces in the hills, 40 minutes by train from Rossio.",
+      sights: [s("Pena Palace", 38.7876, -9.3906), s("Moorish Castle", 38.7925, -9.3893), s("Sintra National Palace", 38.7976, -9.3906), s("Quinta da Regaleira", 38.7963, -9.3962)]
+    },
+    /* Porto */
+    {
+      id: "opo-ribeira",
+      city: "Porto",
+      name: "Ribeira & the cathedral",
+      hours: 3,
+      parts: ["morning", "afternoon"],
+      blurb: "Down through the medieval lanes from the cathedral to the river.",
+      sights: [s("S\xE9 do Porto", 41.1428, -8.6111), s("Igreja de S\xE3o Francisco", 41.1409, -8.6159), s("Pal\xE1cio da Bolsa", 41.1414, -8.6156), s("Ribeira", 41.1406, -8.6133)]
+    },
+    {
+      id: "opo-centre",
+      city: "Porto",
+      name: "Cl\xE9rigos, Lello & Aliados",
+      hours: 3,
+      parts: ["morning", "afternoon"],
+      blurb: "The tile-covered station, the famous bookshop and the baroque tower.",
+      sights: [s("S\xE3o Bento Station", 41.1456, -8.6105), s("Avenida dos Aliados", 41.1489, -8.611), s("Livraria Lello", 41.1468, -8.6149), s("Cl\xE9rigos Tower", 41.1457, -8.6142), s("Igreja do Carmo", 41.1474, -8.6165)]
+    },
+    {
+      id: "opo-bolhao",
+      city: "Porto",
+      name: "Bolh\xE3o & Santa Catarina",
+      hours: 2,
+      parts: ["morning", "afternoon"],
+      blurb: "The market, a tiled chapel and a Belle \xC9poque caf\xE9 on the main shopping street.",
+      sights: [s("Mercado do Bolh\xE3o", 41.149, -8.6064), s("Capela das Almas", 41.1494, -8.6062), s("Majestic Caf\xE9", 41.1468, -8.6066)]
+    },
+    {
+      id: "opo-gaia",
+      city: "Porto",
+      name: "Gaia & the port cellars",
+      hours: 3,
+      parts: ["afternoon"],
+      skipIfBooked: ["port wine", "cellar"],
+      blurb: "Across the bridge to the wine lodges along the riverfront.",
+      sights: [s("Dom Lu\xEDs I Bridge", 41.1399, -8.6094), s("Cais de Gaia", 41.1375, -8.613)]
+    },
+    {
+      id: "opo-sunset",
+      city: "Porto",
+      name: "Sunset over the Douro",
+      hours: 2,
+      parts: ["evening"],
+      blurb: "Across the top of the bridge to the terraces with the best view of the old town.",
+      sights: [s("Dom Lu\xEDs I Bridge", 41.1399, -8.6094), s("Jardim do Morro", 41.1383, -8.6091), s("Serra do Pilar Monastery", 41.1385, -8.6085)]
+    },
+    {
+      id: "opo-west",
+      city: "Porto",
+      name: "Gardens & the Atlantic",
+      hours: 4,
+      parts: ["afternoon"],
+      blurb: "Hilltop gardens, then the historic tram out to where the river meets the sea.",
+      sights: [s("Jardins do Pal\xE1cio de Cristal", 41.1482, -8.6255), s("Foz do Douro", 41.1496, -8.6762), s("Serralves", 41.1596, -8.6597)]
+    },
+    /* Tokyo */
+    {
+      id: "tyo-shinjuku",
+      city: "Tokyo",
+      name: "Shinjuku by night",
+      hours: 3,
+      parts: ["evening"],
+      blurb: "A free observatory over the city, then tiny bars and smoky lanes.",
+      sights: [s("Tokyo Metropolitan Government Building", 35.6896, 139.6917), s("Omoide Yokocho", 35.693, 139.6995), s("Golden Gai", 35.6938, 139.7046)]
+    },
+    {
+      id: "tyo-tsukiji",
+      city: "Tokyo",
+      name: "Tsukiji & Ginza",
+      hours: 3,
+      parts: ["morning"],
+      blurb: "Breakfast at the outer market, a garden by the bay, and Ginza\u2019s department stores.",
+      sights: [s("Tsukiji Outer Market", 35.6654, 139.7707), s("Hama-rikyu Gardens", 35.66, 139.7631), s("Ginza", 35.6717, 139.765)]
+    },
+    {
+      id: "tyo-palace",
+      city: "Tokyo",
+      name: "Imperial Palace & Marunouchi",
+      hours: 3,
+      parts: ["afternoon", "morning"],
+      blurb: "Castle moats and gardens in the middle of the business district.",
+      sights: [s("Imperial Palace East Gardens", 35.6852, 139.7528), s("Nijubashi Bridge", 35.6797, 139.75), s("Tokyo Station", 35.6812, 139.7671)]
+    },
+    {
+      id: "tyo-asakusa",
+      city: "Tokyo",
+      name: "Asakusa & Ueno",
+      hours: 4,
+      parts: ["morning", "afternoon"],
+      blurb: "Tokyo\u2019s oldest temple, its market street, and the museums of Ueno Park.",
+      sights: [s("Senso-ji", 35.7148, 139.7967), s("Nakamise-dori", 35.7118, 139.7964), s("Ueno Park", 35.7148, 139.7731), s("Tokyo National Museum", 35.7188, 139.7765)]
+    },
+    {
+      id: "tyo-kamakura",
+      city: "Tokyo",
+      name: "Kamakura day trip",
+      hours: 8,
+      parts: ["morning"],
+      fullDay: true,
+      skipIfBooked: ["kamakura"],
+      blurb: "The Great Buddha, seaside temples and the old shogun capital, an hour from Tokyo.",
+      sights: [s("Tsurugaoka Hachimangu", 35.3259, 139.5564), s("Komachi-dori", 35.321, 139.553), s("Hase-dera", 35.3127, 139.5334), s("Kotoku-in Great Buddha", 35.3168, 139.5357)]
+    },
+    /* Fujikawaguchiko */
+    {
+      id: "fuji-chureito",
+      city: "Fujikawaguchiko",
+      name: "Chureito Pagoda & lake views",
+      hours: 3,
+      parts: ["morning"],
+      blurb: "The classic view of Fuji behind a five-storey pagoda, best early in the day.",
+      sights: [s("Chureito Pagoda", 35.5011, 138.8016), s("Kachi Kachi Ropeway", 35.505, 138.7686), s("Oishi Park", 35.5225, 138.7536)]
+    },
+    {
+      id: "fuji-west",
+      city: "Fujikawaguchiko",
+      name: "Saiko villages & caves",
+      hours: 4,
+      parts: ["afternoon", "morning"],
+      blurb: "A rebuilt thatched village and lava caves on the quieter western lakes.",
+      sights: [s("Saiko Iyashi no Sato Nenba", 35.4986, 138.6872), s("Fugaku Wind Cave", 35.4766, 138.667), s("Narusawa Ice Cave", 35.4704, 138.6732)]
+    }
+  ];
+
+  // src/lib/suggest.ts
+  var WINDOWS = { morning: [540, 780], afternoon: [780, 1080], evening: [1080, 1290] };
+  var MIN_FREE = { morning: 150, afternoon: 150, evening: 120 };
+  var SLOTS = ["morning", "afternoon", "evening"];
+  var minutes = (hhmm) => {
+    if (!hhmm) return void 0;
+    const [h, m] = hhmm.split(":").map(Number);
+    return h * 60 + m;
+  };
+  var at = (local) => minutes(local ? timePart(local) : void 0);
+  var fmt = (min) => formatTime(`${String(Math.floor(min / 60)).padStart(2, "0")}:${String(min % 60).padStart(2, "0")}`);
+  function busyBlocks(day, byId, hasStayTonight) {
+    const out = [];
+    for (const e of day.entries) {
+      const r = byId.get(e.reservationId);
+      const t = minutes(e.time) ?? (r?.kind === "sights" && r.part ? minutes(DAY_PARTS[r.part].start) : void 0);
+      if (!r || t === void 0) continue;
+      const isEnd = e.key.endsWith(":end");
+      switch (r.kind) {
+        case "flight":
+        case "train": {
+          const flight = r.kind === "flight";
+          const where = r.arrival.city ?? (r.kind === "train" ? r.arrival.name : void 0);
+          if (isEnd) {
+            out.push({ from: 0, to: t + (flight ? 75 : 30), after: `you arrive at ${fmt(t)}`, until: "" });
+            break;
+          }
+          const arr = datePart(r.end?.local ?? "") === day.date ? at(r.end?.local) : void 0;
+          const lastTrip = !hasStayTonight || arr === void 0;
+          out.push({
+            from: t - (flight ? 180 : 45),
+            to: arr !== void 0 && !lastTrip ? arr + (flight ? 75 : 30) : 1440,
+            after: arr !== void 0 ? `you arrive${where ? ` in ${where}` : ""} at ${fmt(arr)}` : "",
+            until: flight ? `your ${fmt(t)} flight` : `the ${fmt(t)} train${where ? ` to ${where}` : ""}`
+          });
+          break;
+        }
+        case "activity":
+        case "restaurant":
+        case "other": {
+          const end = at(r.end?.local) ?? t + (r.kind === "restaurant" ? 105 : 120);
+          const what = r.kind === "restaurant" ? `dinner at ${fmt(t)}` : r.title;
+          out.push({ from: t - 30, to: end + 15, after: r.kind === "restaurant" ? "dinner" : r.title, until: r.kind === "restaurant" ? what : `${r.title} at ${fmt(t)}` });
+          break;
+        }
+        case "car":
+          out.push(isEnd ? { from: t - 30, to: t + 15, after: "the car drop-off", until: "the car drop-off" } : { from: t, to: t + 45, after: "the car pick-up", until: `the ${fmt(t)} car pick-up` });
+          break;
+        case "sights": {
+          const plan = r;
+          if (plan.part === "anytime" && !timePart(plan.start.local)) break;
+          const from = plan.part === "full-day" ? 540 : t;
+          const to = plan.part === "full-day" ? 1080 : t + Math.round(sightsHours(plan) * 60);
+          out.push({ from, to, after: plan.title, until: plan.title });
+          break;
+        }
+        default:
+          break;
+      }
+    }
+    return out.sort((a, b) => a.from - b.from);
+  }
+  function longestFree(busy, start, end) {
+    const blocks = busy.filter((b) => b.to > start && b.from < end).sort((a, b) => a.from - b.from);
+    let best = { from: start, to: start };
+    let cursor = start;
+    let prev;
+    for (const b of blocks) {
+      if (b.from - cursor > best.to - best.from) best = { from: cursor, to: b.from, prev, next: b };
+      if (b.to > cursor) {
+        cursor = b.to;
+        prev = b;
+      }
+    }
+    if (end - cursor > best.to - best.from) best = { from: cursor, to: end, prev };
+    return { ...best, length: Math.max(0, best.to - best.from) };
+  }
+  function reasonFor(run, part) {
+    const after = run.prev?.after;
+    const until = run.next?.until;
+    if (after && until) return `Free after ${after}, until ${until}`;
+    if (until) return `Free until ${until}`;
+    if (after) return `Free after ${after}`;
+    return part === "full-day" ? "Nothing booked all day" : `Nothing booked this ${part}`;
+  }
+  function suggestPlans(days, reservations, opts = {}) {
+    const byId = new Map(reservations.map((r) => [r.id, r]));
+    const tripIds = new Set(days.flatMap((d) => [...d.entries.map((e) => e.reservationId), d.stay?.id].filter(Boolean)));
+    const tripItems = [...tripIds].map((id) => byId.get(id)).filter((r) => !!r);
+    const planned = new Set(tripItems.flatMap((r) => r.kind === "sights" ? r.sights.map((s2) => nameKey(s2.name)) : []));
+    const booked = tripItems.filter((r) => r.kind !== "sights").map((r) => nameKey(`${r.title} ${r.notes ?? ""}`)).join(" | ");
+    const dismissed = new Set(opts.dismissed ?? []);
+    const ideas = [...opts.extraAreas ?? [], ...AREAS];
+    const usedAreas = /* @__PURE__ */ new Set();
+    const out = [];
+    const pick = (city, date, part, free, fullDay) => {
+      for (const area of ideas) {
+        if (nameKey(area.city) !== nameKey(city) || !!area.fullDay !== fullDay || usedAreas.has(area.id)) continue;
+        if (!fullDay && (!area.parts.includes(part) || area.hours * 60 > free + 30)) continue;
+        if (dismissed.has(`${date}|${part}|${area.id}`)) continue;
+        if (area.skipIfBooked?.some((w) => booked.includes(nameKey(w)))) continue;
+        const sights = area.sights.filter((s2) => !planned.has(nameKey(s2.name)));
+        if (sights.length < Math.min(2, area.sights.length)) continue;
+        return { area, sights };
+      }
+      return void 0;
+    };
+    days.forEach((day, i) => {
+      if (opts.today && day.date < opts.today) return;
+      const lastNight = i > 0 ? days[i - 1].stay : void 0;
+      const arrives = day.entries.some((e) => e.key.endsWith(":end") && ["flight", "train"].includes(e.kind));
+      if (!lastNight && !arrives) return;
+      const busy = busyBlocks(day, byId, !!day.stay);
+      if (!lastNight) {
+        const landed = Math.min(...busy.filter((b) => b.after.startsWith("you arrive")).map((b) => b.to));
+        busy.push({ from: 0, to: landed, after: "", until: "" });
+      }
+      const firstDeparture = Math.min(
+        ...day.entries.filter((e) => ["flight", "train"].includes(e.kind) && e.key.endsWith(":start")).map((e) => minutes(e.time) ?? 1440),
+        1440
+      );
+      const cityAt = (min) => min < firstDeparture ? lastNight?.place.city ?? day.stay?.place.city : day.stay?.place.city ?? lastNight?.place.city;
+      const free = new Map(SLOTS.map((p) => [p, longestFree(busy, ...WINDOWS[p])]));
+      const isFree = (p) => free.get(p).length >= MIN_FREE[p];
+      const open = new Set(SLOTS.filter(isFree));
+      for (const e of day.entries) {
+        const r = byId.get(e.reservationId);
+        if (r?.kind !== "sights" || r.part !== "anytime" || timePart(r.start.local)) continue;
+        let need = Math.round(sightsHours(r) * 60);
+        for (const p of SLOTS) {
+          if (need <= 0) break;
+          if (open.delete(p)) need -= free.get(p).length;
+        }
+      }
+      const push = (part, city2, found, reason) => {
+        usedAreas.add(found.area.id);
+        found.sights.forEach((s2) => planned.add(nameKey(s2.name)));
+        out.push({ key: `${day.date}|${part}|${found.area.id}`, dayIndex: i, date: day.date, part, city: city2, ...found, reason });
+      };
+      const wholeDay = longestFree(busy, 540, 1080);
+      const city = cityAt(540);
+      if (lastNight && day.stay && wholeDay.length >= 480 && open.has("morning") && open.has("afternoon") && city && cityAt(1080) === city) {
+        const found = pick(city, day.date, "full-day", wholeDay.length, true);
+        if (found) {
+          push("full-day", city, found, reasonFor(wholeDay, "full-day"));
+          open.delete("morning");
+          open.delete("afternoon");
+        }
+      }
+      for (const p of SLOTS) {
+        if (!open.has(p)) continue;
+        const run = free.get(p);
+        const c = cityAt(run.from);
+        if (!c) continue;
+        const found = pick(c, day.date, p, run.length, false);
+        if (found) push(p, c, found, reasonFor(run, p));
+      }
+    });
+    return out;
+  }
+  function planFromSuggestion(sg) {
+    const full = sg.part === "full-day";
+    return {
+      id: `sg_${sg.date}_${sg.part}_${sg.area.id}`,
+      kind: "sights",
+      title: sg.area.name,
+      part: sg.part,
+      durationHours: full ? void 0 : sg.area.hours,
+      start: { local: sg.date },
+      sights: sg.sights.map((s2, n) => ({ id: `${sg.area.id}-${n}`, name: s2.name, place: { name: s2.name, lat: s2.lat, lng: s2.lng } })),
+      confidence: "manual"
+    };
   }
   return __toCommonJS(lib_entry_exports);
 })();
