@@ -23,7 +23,11 @@ Gmail ──► src/lib/google/gmail.ts      search + fetch confirmation emails
           src/lib/merge.ts             dedupe by confirmation #, newest email wins
             │
             ▼
-          src/lib/trips.ts             cluster into trips, name them
+          src/lib/inbox.ts             private suggestions until you add them to a trip
+            │
+            ▼
+          src/lib/sync/trip-store.ts   shared trips in Firestore (offline-capable)
+          src/lib/trips.ts             trip dates and names
           src/lib/timeline.ts          per-day "tonight" + ordered entries
             │
             ├──► src/app/              Timeline · Trips · Settings tabs
@@ -32,7 +36,7 @@ Gmail ──► src/lib/google/gmail.ts      search + fetch confirmation emails
 
 - **Times are stored as local wall-clock times** at the venue ("check-in 15:00 in Lisbon"), with the UTC offset when the email gives one. Days never shift with your phone's time zone.
 - **Stable IDs** (from the confirmation # or flight number + date) mean re-scans and changed bookings update existing items instead of duplicating them. Items you remove stay removed.
-- **Data stays on the device** (AsyncStorage). There is no backend.
+- **Gmail stays private.** Each phone scans its own owner's inbox. Bookings found there stay on the phone until that person adds them to a trip. Trips are shared through Firebase (Firestore) with the people who joined them; see [docs/firebase.md](docs/firebase.md). Signed out, everything stays on the device.
 - **Least-privilege scopes:** `gmail.readonly` and `calendar.app.created`. The second lets the app touch only the calendar it created, never your other calendars.
 
 ## Run it
@@ -83,7 +87,11 @@ src/lib/parsing/         schema-org.ts, heuristic.ts
 src/lib/google/          auth.ts, gmail.ts, calendar.ts, http.ts
 src/lib/trips.ts         grouping + naming
 src/lib/timeline.ts      day-by-day builder
-src/state/               app store (persisted) + Google provider (scan/sync)
+src/lib/inbox.ts         Gmail suggestions → trips
+src/lib/sync/            shared-trip store (Firestore), invite links
+src/services/firebase.ts Firebase Auth + Firestore, emulator connection
+src/state/               app store (persisted), shared trips, Google provider (scan/sync)
+firebase/                Firestore rules, emulator tests, placeholder config files
 ```
 
 ## Roadmap

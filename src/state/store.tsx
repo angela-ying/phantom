@@ -3,16 +3,23 @@ import { createContext, useContext, useEffect, useMemo, useReducer, useRef, type
 
 import { today } from '@/lib/dates';
 import { demoReservations } from '@/lib/demo';
+import { inboxItems, type InboxItem } from '@/lib/inbox';
 import { mergeReservations } from '@/lib/merge';
+import { toTrip } from '@/lib/sync/trip-store';
 import { currentOrNextTrip, groupIntoTrips } from '@/lib/trips';
 import type { Reservation, Trip } from '@/lib/types';
+import { useShared } from '@/state/shared';
 
 const STORAGE_KEY = 'phantom-state-v1';
 
 export interface AppState {
   hydrated: boolean;
+  /**
+   * Bookings found in this person's Gmail (or the demo). Signed out, they make up the trips
+   * on this phone. Signed in, they're private suggestions until added to a shared trip.
+   */
   reservations: Record<string, Reservation>;
-  /** Reservations the user removed; rescans won't bring them back. */
+  /** Reservations the user removed or dismissed; rescans won't bring them back. */
   dismissed: string[];
   tripNames: Record<string, string>;
   selectedTripId?: string;
@@ -94,9 +101,18 @@ function reducer(state: AppState, action: Action): AppState {
 interface Store {
   state: AppState;
   dispatch: React.Dispatch<Action>;
+  /** Signed in: trips are shared through Firebase. Otherwise they live on this phone only. */
+  shared: boolean;
   trips: Trip[];
+  /** Everything on the trips, by id. */
+  reservations: Record<string, Reservation>;
   reservationList: Reservation[];
   selectedTrip?: Trip;
+  /** Bookings from your Gmail waiting for you to add them to a trip (signed in only). */
+  inbox: InboxItem[];
+  /** Take a booking off its trip (for everyone, if the trip is shared). */
+  removeReservation: (id: string) => void;
+  renameTrip: (tripId: string, name: string) => void;
 }
 
 const StoreContext = createContext<Store | null>(null);
@@ -120,17 +136,53 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     }, 300);
   }, [state]);
 
-  const reservationList = useMemo(() => Object.values(state.reservations), [state.reservations]);
-  const trips = useMemo(() => groupIntoTrips(reservationList, state.tripNames), [reservationList, state.tripNames]);
+  const sharedState = useShared();
+  const shared = !!sharedState.user;
+  const local = useMemo(() => Object.values(state.reservations), [state.reservations]);
+  const sharedById = useMemo(
+    () => Object.fromEntries(sharedState.trips.flatMap((t) => t.reservations.map((r) => [r.reservation.id, r.reservation]))),
+    [sharedState.trips],
+  );
+  const reservations = shared ? sharedById : state.reservations;
+  const reservationList = useMemo(() => (shared ? Object.values(sharedById) : local), [shared, sharedById, local]);
+  const trips = useMemo(
+    () =>
+      shared
+        ? sharedState.trips.map(toTrip).filter((t): t is Trip => !!t)
+        : groupIntoTrips(local, state.tripNames),
+    [shared, sharedState.trips, local, state.tripNames],
+  );
+  const inbox = useMemo(
+    () => (shared ? inboxItems(local, trips, new Set(state.dismissed)) : []),
+    [shared, local, trips, state.dismissed],
+  );
   const selectedTrip = useMemo(
     () => trips.find((t) => t.id === state.selectedTripId) ?? currentOrNextTrip(trips, today()),
     [trips, state.selectedTripId],
   );
 
-  const value = useMemo(
-    () => ({ state, dispatch, trips, reservationList, selectedTrip }),
-    [state, trips, reservationList, selectedTrip],
-  );
+  const value = useMemo<Store>(() => {
+    const tripWith = (id: string) => sharedState.trips.find((t) => t.reservations.some((r) => r.reservation.id === id));
+    return {
+      state,
+      dispatch,
+      shared,
+      trips,
+      reservations,
+      reservationList,
+      selectedTrip,
+      inbox,
+      removeReservation(id) {
+        const t = shared ? tripWith(id) : undefined;
+        if (t && sharedState.store) sharedState.store.removeReservation(t.id, id).catch(() => {});
+        else dispatch({ type: 'remove', id });
+      },
+      renameTrip(tripId, name) {
+        if (shared && sharedState.store) sharedState.store.renameTrip(tripId, name).catch(() => {});
+        else dispatch({ type: 'renameTrip', tripId, name });
+      },
+    };
+  }, [state, shared, trips, reservations, reservationList, selectedTrip, inbox, sharedState.trips, sharedState.store]);
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;
 }
 

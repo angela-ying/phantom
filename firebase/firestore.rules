@@ -1,0 +1,92 @@
+rules_version = '2';
+
+// Phantom stores only trips people chose to share. Bookings found in someone's Gmail
+// stay on their phone until they add them to a trip.
+//
+// trips/{tripId}
+//   name, owner (uid), members [uid], memberNames {uid: name}, joinCode, createdAt
+// trips/{tripId}/reservations/{reservationId}
+//   a Reservation plus addedBy (uid), addedAt, and removedAt/removedBy when removed
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function me() { return request.auth.uid; }
+    function isMember(trip) { return signedIn() && me() in trip.members; }
+    function validName(n) { return n is string && n.size() > 0 && n.size() <= 80; }
+    function changed() { return request.resource.data.diff(resource.data).affectedKeys(); }
+
+    match /trips/{tripId} {
+      function tripPath() { return /databases/$(database)/documents/trips/$(tripId); }
+      // False (not an error) for a trip that doesn't exist yet or was just deleted.
+      function inTrip() { return signedIn() && exists(tripPath()) && me() in get(tripPath()).data.members; }
+      function tripOwner() { return get(tripPath()).data.owner; }
+
+      allow read: if isMember(resource.data);
+
+      // You start a trip on your own; others join with its invite code.
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['name', 'owner', 'members', 'memberNames', 'joinCode', 'createdAt'])
+        && validName(request.resource.data.name)
+        && request.resource.data.owner == me()
+        && request.resource.data.members == [me()]
+        && request.resource.data.memberNames.keys().hasOnly([me()])
+        && request.resource.data.joinCode is string && request.resource.data.joinCode.size() >= 8
+        && request.resource.data.createdAt == request.time;
+
+      allow update: if
+        // Members can rename the trip or fix their own display name.
+        (isMember(resource.data)
+          && changed().hasOnly(['name', 'memberNames'])
+          && validName(request.resource.data.name)
+          && request.resource.data.memberNames.diff(resource.data.memberNames).affectedKeys().hasOnly([me()]))
+        // The owner can issue a new invite code, which stops old links working.
+        || (signedIn() && resource.data.owner == me()
+          && changed().hasOnly(['joinCode'])
+          && request.resource.data.joinCode is string && request.resource.data.joinCode.size() >= 8)
+        // Anyone with the invite code can add themselves, and only themselves.
+        || (signedIn() && !(me() in resource.data.members)
+          && changed().hasOnly(['members', 'memberNames', 'joinedWith'])
+          && request.resource.data.joinedWith == resource.data.joinCode
+          && request.resource.data.members.hasAll(resource.data.members)
+          && request.resource.data.members.size() == resource.data.members.size() + 1
+          && me() in request.resource.data.members
+          && request.resource.data.memberNames.diff(resource.data.memberNames).affectedKeys().hasOnly([me()]))
+        // A member other than the owner can leave.
+        || (isMember(resource.data) && resource.data.owner != me()
+          && changed().hasOnly(['members', 'memberNames'])
+          && resource.data.members.removeAll([me()]) == request.resource.data.members
+          && !(me() in request.resource.data.memberNames));
+
+      allow delete: if signedIn() && resource.data.owner == me();
+
+      match /reservations/{reservationId} {
+        function validReservation(d) {
+          return d.id == reservationId
+            && d.kind in ['flight', 'lodging', 'car', 'train', 'restaurant', 'activity', 'sights']
+            && d.title is string && d.title.size() <= 200
+            && d.start.local is string;
+        }
+
+        allow read: if inTrip();
+
+        allow create: if inTrip()
+          && validReservation(request.resource.data)
+          && request.resource.data.addedBy == me()
+          && request.resource.data.addedAt == request.time
+          && !('removedAt' in request.resource.data);
+
+        // Any member can correct a booking, change who's on it, or remove and restore it.
+        allow update: if inTrip()
+          && validReservation(request.resource.data)
+          && request.resource.data.addedBy == resource.data.addedBy
+          && request.resource.data.addedAt == resource.data.addedAt;
+
+        // Deleting outright is for whoever added it, or the owner when deleting the whole trip;
+        // others remove it instead, which can be undone.
+        allow delete: if inTrip() && (resource.data.addedBy == me() || tripOwner() == me());
+      }
+    }
+  }
+}

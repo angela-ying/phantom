@@ -1,4 +1,5 @@
-import { Alert, StyleSheet, Switch, View } from 'react-native';
+import { useState } from 'react';
+import { Alert, StyleSheet, Switch, TextInput, View } from 'react-native';
 
 import { Button } from '@/components/button';
 import { Screen } from '@/components/screen';
@@ -7,7 +8,9 @@ import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { CALENDAR_NAME } from '@/lib/google/calendar';
+import { EMULATOR_HOST } from '@/services/firebase';
 import { useGoogle } from '@/state/google';
+import { useShared } from '@/state/shared';
 import { useStore } from '@/state/store';
 
 function ago(ms?: number): string {
@@ -43,13 +46,15 @@ export default function SettingsScreen() {
         ) : (
           <>
             <ThemedText type="small" themeColor="textSecondary">
-              Phantom reads confirmation emails (read-only) and writes only to its own “{CALENDAR_NAME}” calendar. Your
-              data stays on this device.
+              Phantom reads confirmation emails (read-only) and writes only to its own “{CALENDAR_NAME}” calendar.
+              Bookings it finds stay private to you until you add them to a trip.
             </ThemedText>
             <Button title="Connect Google account" onPress={signIn} loading={busy} />
           </>
         )}
       </Card>
+
+      <SharedTripsCard />
 
       <Card title="Gmail import">
         <Row label="Last scan" value={ago(state.gmail.lastScanAt)} />
@@ -100,6 +105,68 @@ export default function SettingsScreen() {
   );
 }
 
+function SharedTripsCard() {
+  const theme = useTheme();
+  const shared = useShared();
+  const [name, setName] = useState('');
+  const [busy, setBusy] = useState(false);
+  return (
+    <Card title="Shared trips">
+      {shared.user ? (
+        <>
+          <ThemedText>Signed in as {shared.user.displayName || shared.user.email}</ThemedText>
+          <ThemedText type="small" themeColor="textSecondary">
+            Trips sync between everyone on them, and work offline. {shared.trips.length}{' '}
+            {shared.trips.length === 1 ? 'trip' : 'trips'}.
+          </ThemedText>
+        </>
+      ) : (
+        <ThemedText type="small" themeColor="textSecondary">
+          Connect your Google account to share trips with family and friends. Until then, trips stay on this phone.
+        </ThemedText>
+      )}
+      {shared.error ? (
+        <ThemedText type="small" style={{ color: theme.warning }}>
+          {shared.error}
+        </ThemedText>
+      ) : null}
+      {EMULATOR_HOST ? (
+        <>
+          <ThemedText type="small" themeColor="textSecondary">
+            Using the local Firebase emulator at {EMULATOR_HOST}.
+          </ThemedText>
+          {shared.user ? (
+            <Button title="Sign out of test account" variant="secondary" onPress={() => shared.signOut()} />
+          ) : (
+            <>
+              <TextInput
+                value={name}
+                onChangeText={setName}
+                placeholder="Test name, e.g. Mei Lin"
+                placeholderTextColor={theme.textSecondary}
+                style={[styles.input, { color: theme.text, borderColor: theme.backgroundSelected }]}
+              />
+              <Button
+                title="Sign in for testing"
+                variant="secondary"
+                loading={busy}
+                disabled={!name.trim()}
+                onPress={() => {
+                  setBusy(true);
+                  shared
+                    .signInForTesting(name)
+                    .catch((e: Error) => Alert.alert('Test sign-in failed', e.message))
+                    .finally(() => setBusy(false));
+                }}
+              />
+            </>
+          )}
+        </>
+      ) : null}
+    </Card>
+  );
+}
+
 function Card({ title, children }: { title: string; children: React.ReactNode }) {
   const theme = useTheme();
   return (
@@ -128,4 +195,5 @@ const styles = StyleSheet.create({
   cardTitle: { letterSpacing: 0.6 },
   row: { flexDirection: 'row', justifyContent: 'space-between' },
   switchRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three },
+  input: { borderWidth: 1, borderRadius: 12, paddingHorizontal: Spacing.three, paddingVertical: Spacing.two, fontSize: 16 },
 });

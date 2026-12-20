@@ -16,7 +16,7 @@ import { useGoogle } from '@/state/google';
 import { useStore } from '@/state/store';
 
 export default function TimelineScreen() {
-  const { state, dispatch, trips, reservationList, selectedTrip } = useStore();
+  const { state, dispatch, trips, reservations, reservationList, selectedTrip, removeReservation, renameTrip } = useStore();
   const scrollRef = useRef<ScrollViewInstance>(null);
   const dayOffsets = useRef<Record<string, number>>({});
   const scrolledFor = useRef<string | null>(null);
@@ -30,7 +30,7 @@ export default function TimelineScreen() {
   if (!state.hydrated) return <Screen>{null}</Screen>;
   if (!selectedTrip) return <EmptyState />;
 
-  const tripItems = selectedTrip.reservationIds.map((id) => state.reservations[id]).filter(Boolean);
+  const tripItems = selectedTrip.reservationIds.map((id) => reservations[id]).filter(Boolean);
   const isOngoing = selectedTrip.startDate <= todayDate && todayDate <= selectedTrip.endDate;
 
   return (
@@ -43,7 +43,7 @@ export default function TimelineScreen() {
         trip={selectedTrip}
         items={tripItems}
         todayDate={todayDate}
-        onRename={(name) => dispatch({ type: 'renameTrip', tripId: selectedTrip.id, name })}
+        onRename={(name) => renameTrip(selectedTrip.id, name)}
       />
       {days.map((day, i) => (
         <View
@@ -61,8 +61,8 @@ export default function TimelineScreen() {
             dayNumber={i + 1}
             isToday={day.date === todayDate}
             isLastDay={i === days.length - 1}
-            reservations={state.reservations}
-            onRemove={(id) => dispatch({ type: 'remove', id })}
+            reservations={reservations}
+            onRemove={removeReservation}
           />
         </View>
       ))}

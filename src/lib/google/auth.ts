@@ -39,10 +39,12 @@ export interface GoogleAccount {
   email: string;
   name: string | null;
   photo: string | null;
+  /** Signs this person in to Firebase for shared trips. Needs the web client ID set. */
+  idToken: string | null;
 }
 
 function toAccount(u: User): GoogleAccount {
-  return { email: u.user.email, name: u.user.name, photo: u.user.photo };
+  return { email: u.user.email, name: u.user.name, photo: u.user.photo, idToken: u.idToken };
 }
 
 export async function restoreSession(): Promise<GoogleAccount | null> {

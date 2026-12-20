@@ -49,10 +49,12 @@ happens on each person’s phone, so no server ever reads anyone’s email. What
 private suggestion (“From your Gmail”) until that person adds it to a trip; nothing joins a
 trip automatically (`src/lib/inbox.ts`).
 
-Group trips are the only data that has to be shared between phones. They need a small
-hosted database, such as Firebase (Firestore) or Supabase. At family-and-friends scale
-(a few trips, a few hundred bookings), both stay well inside their free tiers. Each
-person’s private suggestions stay on their own phone.
+Group trips are the only data that has to be shared between phones. They live in Firebase
+(Firestore), on the free Spark plan: a family-and-friends group uses a tiny fraction of its
+daily allowance. Firebase was chosen over Supabase for three reasons. It keeps working
+offline, which matters abroad. Its free projects don’t pause when idle. And it shares the
+Google sign-in the app already needs. Each person’s private suggestions stay on their own
+phone. See [firebase.md](firebase.md).
 
 Each friend must be added as a test user on the Google sign-in screen while the app is in
 “Testing” mode (up to 100 people).

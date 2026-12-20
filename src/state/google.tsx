@@ -17,6 +17,7 @@ import { googleClient } from '@/lib/google/http';
 import { hash } from '@/lib/ids';
 import { sortReservations } from '@/lib/trips';
 import type { Reservation } from '@/lib/types';
+import { useShared } from '@/state/shared';
 import { useStore } from '@/state/store';
 
 interface GoogleState {
@@ -48,6 +49,7 @@ function message(e: unknown): string {
 
 export function GoogleProvider({ children }: { children: ReactNode }) {
   const { state, dispatch, reservationList } = useStore();
+  const shared = useShared();
   const [account, setAccount] = useState<auth.GoogleAccount | null>(null);
   const [status, setStatus] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -124,8 +126,17 @@ export function GoogleProvider({ children }: { children: ReactNode }) {
 
   const signOut = useCallback(async () => {
     await auth.signOut().catch(() => {});
+    await shared.signOut().catch(() => {});
     setAccount(null);
-  }, []);
+  }, [shared]);
+
+  // The same Google account signs in to Firebase, which holds the shared trips.
+  const firebaseSignedIn = !!shared.user;
+  const signInToFirebase = shared.signInWithGoogle;
+  useEffect(() => {
+    if (!account?.idToken || firebaseSignedIn) return;
+    signInToFirebase(account.idToken).catch((e) => setError(`Couldn’t turn on shared trips: ${message(e)}`));
+  }, [account?.idToken, firebaseSignedIn, signInToFirebase]);
 
   // Keep the calendar in step with reservations (after scans, removals, edits).
   useEffect(() => {
