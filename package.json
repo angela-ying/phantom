@@ -33,6 +33,7 @@
   "devDependencies": {
     "@types/jest": "^30.0.0",
     "@types/react": "~19.3.0",
+    "esbuild": "^0.28.2",
     "eslint": "^9.39.5",
     "eslint-config-expo": "^58.0.4",
     "jest": "^30.5.2",
@@ -46,7 +47,8 @@
     "web": "expo start --web",
     "lint": "expo lint",
     "test": "jest",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "prototype": "esbuild prototype/lib-entry.ts --bundle --format=iife --global-name=PhantomLib --target=es2020 --tsconfig=tsconfig.json --outfile=prototype/lib.js"
   },
   "private": true,
   "jest": {

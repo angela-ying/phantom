@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phantom app prototype</title>
+<meta name="claude:search" content="An interactive prototype of Phantom, a travel itinerary app in the style of TripIt. Tap through a day-by-day trip timeline that shows where you sleep each night, a list of trips, and a settings screen, inside a phone frame. Sample trips to Lisbon and Porto, Tokyo and Chicago are included, with a switch to preview the app before or during a trip.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0..1,0&display=block">
+<style>
+:root{color-scheme:light dark;
+  --page:light-dark(#e6e9ef,#0b0c0e);
+  --bg:light-dark(#fff,#000);--el:light-dark(#f0f0f3,#212225);--sel:light-dark(#e0e1e6,#2e3135);
+  --ink:light-dark(#000,#fff);--sec:light-dark(#60646c,#b0b4ba);
+  --accent:light-dark(#1f6feb,#5b9bff);--accent-soft:light-dark(#e3eeff,#14243d);
+  --warn:light-dark(#b45309,#fbbf24);--warn-soft:light-dark(#fef3c7,#3a2a0a);
+  --border:light-dark(#e4e5e9,#2e3135);--danger:#dc2626}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--page);color:var(--ink);font:16px/1.5 Roboto,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.ms{font-family:'Material Symbols Rounded';font-size:24px;line-height:1;font-weight:normal;font-style:normal;display:inline-block;-webkit-font-feature-settings:'liga';font-feature-settings:'liga'}
+
+/* prototype chrome (not part of the app) */
+.proto{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:center;padding:12px 16px;font-size:14px;color:var(--sec)}
+.seg{display:inline-flex;background:var(--el);border-radius:999px;padding:3px}
+.seg button{border:0;background:none;border-radius:999px;padding:6px 14px;min-height:36px;font-size:14px;font-weight:500;color:var(--sec)}
+.seg button[aria-pressed=true]{background:var(--bg);color:var(--ink);box-shadow:0 1px 3px #0002}
+
+/* device */
+.device{position:relative;margin:0 auto 32px;width:min(100%,400px);height:min(860px,calc(100dvh - 90px));min-height:600px;background:var(--bg);border-radius:40px;overflow:hidden;box-shadow:0 0 0 10px light-dark(#1b1c1f,#2a2b2f),0 30px 80px #0004;display:flex;flex-direction:column}
+@media(max-width:480px){
+  body{height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+  .proto{flex:none;flex-wrap:nowrap;justify-content:space-between;padding:8px 12px;font-size:13px}
+  .proto .seg button{padding:4px 10px;min-height:32px;font-size:13px}
+  .device{flex:1 1 0;height:auto;min-height:0;border-radius:0;box-shadow:none;margin:0;width:100%}}
+.status{height:28px;flex:none;display:flex;justify-content:space-between;align-items:center;padding:0 24px;font-size:13px;font-weight:500}
+.screen{flex:1;overflow-y:auto;padding:12px 16px 24px;display:flex;flex-direction:column;gap:16px;scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){.screen{scroll-behavior:auto}}
+nav{flex:none;display:grid;grid-template-columns:repeat(3,1fr);background:var(--bg);border-top:1px solid var(--border);padding:10px 0 14px}
+nav button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;font-weight:500;color:var(--sec);min-height:56px}
+nav .pill{width:64px;height:32px;border-radius:16px;display:grid;place-items:center}
+nav button[aria-current=page]{color:var(--ink)}
+nav button[aria-current=page] .pill{background:var(--accent-soft)}
+nav button[aria-current=page] .ms{font-variation-settings:'FILL' 1}
+
+/* shared app pieces */
+.caps{text-transform:uppercase;letter-spacing:.6px;font-size:12px;line-height:16px;font-weight:700}
+.sec{color:var(--sec)}
+.small{font-size:14px;line-height:20px}
+h1{font-size:32px;line-height:40px;font-weight:600;margin:0}
+.btn{border:0;border-radius:12px;min-height:48px;padding:12px 16px;font-size:16px;font-weight:600;background:var(--sel);width:100%}
+.btn.primary{background:var(--accent);color:#fff}
+.btn.danger{background:#dc262614;color:var(--danger)}
+.btn:disabled{opacity:.5;cursor:default}
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;flex:none}
+.chip{border:0;border-radius:999px;padding:8px 16px;background:var(--el);font-size:14px;font-weight:700;white-space:nowrap;min-height:40px}
+.chip[aria-pressed=true]{background:var(--accent);color:#fff}
+.when{color:var(--accent);font-size:14px;font-weight:700;letter-spacing:.3px}
+.title-btn{border:0;background:none;padding:0;text-align:start}
+.title-input{font:600 32px/40px Roboto,sans-serif;width:100%;border:0;border-bottom:1px solid var(--border);background:none;color:var(--ink);padding:2px 0}
+.counts{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--sec)}
+
+/* day card */
+.day{background:var(--el);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:16px;border:2px solid transparent}
+.day.today{border-color:var(--accent)}
+.dayhead{display:flex;justify-content:space-between;align-items:center;color:var(--sec)}
+.todaypill{background:var(--accent);color:#fff;border-radius:999px;padding:2px 8px;font-size:12px;font-weight:700}
+.tonight{border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:2px;text-decoration:none;color:inherit}
+.tonight b{font-size:20px;line-height:26px;font-weight:700}
+.free{font-size:14px;color:var(--sec);padding:0 4px}
+.row{display:grid;grid-template-columns:72px 36px 1fr;border:0;background:none;padding:0;text-align:start;width:100%}
+.row .t{padding-top:6px;font-size:14px;font-weight:700}
+.rail{display:flex;flex-direction:column;align-items:center}
+.dot{width:30px;height:30px;border-radius:50%;border:1.5px solid;display:grid;place-items:center;font-size:14px;flex:none}
+.line{flex:1;width:2px;background:var(--border);margin:2px 0;min-height:16px}
+.body{padding:0 0 16px 8px;display:flex;flex-direction:column;gap:1px}
+.body .name{font-weight:600}
+.details{margin-top:8px;padding-top:8px;border-top:1px solid var(--border);display:flex;flex-direction:column;gap:4px;font-size:14px}
+.details .kv{display:grid;grid-template-columns:96px 1fr;gap:8px}
+.actions{display:flex;gap:24px;margin-top:4px}
+.link{border:0;background:none;padding:6px 0;font-size:14px;color:var(--accent);text-decoration:none;font-weight:500}
+.link.red{color:var(--danger)}
+
+/* trips + settings */
+.section{color:var(--sec);margin-top:8px}
+.card{background:var(--el);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:8px;border:2px solid transparent;text-align:start;width:100%}
+.card.sel{border-color:var(--accent)}
+.card .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.card .top b{font-size:20px;line-height:26px}
+.kinds{display:flex;gap:8px;align-items:center}
+.kv2{display:flex;justify-content:space-between;font-size:14px}
+.switchrow{display:flex;align-items:center;gap:16px}
+.switch{width:52px;height:32px;border-radius:16px;border:0;background:var(--sel);position:relative;flex:none}
+.switch::after{content:'';position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 2px #0004;transition:left .15s}
+.switch[aria-checked=true]{background:var(--accent)}
+.switch[aria-checked=true]::after{left:24px}
+.empty{flex:1;display:flex;flex-direction:column;justify-content:center;gap:16px;text-align:center}
+.empty .big{font-size:56px;line-height:64px}
+
+/* dialog */
+.scrim{position:absolute;inset:0;background:#0006;display:none;align-items:center;justify-content:center;padding:24px;z-index:5}
+.scrim.open{display:flex}
+.dialog{background:var(--bg);border-radius:24px;padding:24px;width:100%;max-width:320px;display:flex;flex-direction:column;gap:12px}
+.dialog h2{margin:0;font-size:20px;font-weight:600}
+.dialog .acts{display:flex;justify-content:flex-end;gap:8px;margin-top:8px}
+.dialog .acts button{border:0;background:none;padding:10px 12px;font-weight:600;color:var(--accent);border-radius:20px}
+.dialog .acts .red{color:var(--danger)}
+</style>
+</head>
+<body>
+<div class="proto">
+  <span>Prototype · sample trips</span>
+  <span class="seg" role="group" aria-label="Preview date">
+    <button id="m-before" aria-pressed="true">Before trip</button>
+    <button id="m-during" aria-pressed="false">During trip</button>
+  </span>
+</div>
+
+<div class="device">
+  <div class="status"><span id="clock">9:41</span><span class="ms" style="font-size:16px">signal_cellular_alt</span></div>
+  <main class="screen" id="screen"></main>
+  <nav aria-label="Tabs">
+    <button data-tab="timeline"><span class="pill"><span class="ms">view_timeline</span></span>Timeline</button>
+    <button data-tab="trips"><span class="pill"><span class="ms">luggage</span></span>Trips</button>
+    <button data-tab="prefs"><span class="pill"><span class="ms">settings</span></span>Settings</button>
+  </nav>
+  <div class="scrim" id="scrim"><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dlg-t">
+    <h2 id="dlg-t"></h2><div class="small sec" id="dlg-b"></div>
+    <div class="acts" id="dlg-a"></div>
+  </div></div>
+</div>
+
+<script src="lib.js"></script>
+<script>
+{
+const L = PhantomLib;
+const KIND = {
+  flight: { icon: '✈️', color: '#1F6FEB', label: 'Flight' },
+  lodging: { icon: '🛏️', color: '#7C3AED', label: 'Stay' },
+  activity: { icon: '🎟️', color: '#059669', label: 'Activity' },
+  restaurant: { icon: '🍽️', color: '#DC2626', label: 'Dining' },
+  car: { icon: '🚗', color: '#D97706', label: 'Car' },
+  train: { icon: '🚆', color: '#0891B2', label: 'Train' },
+  other: { icon: '📌', color: '#6B7280', label: 'Other' },
+};
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const $ = (id) => document.getElementById(id);
+
+const realToday = L.today();
+const at = (n, t) => `${L.addDays(realToday, n)}${t ? 'T' + t : ''}`;
+
+// Extra sample trips (the Lisbon & Porto one is the app's own demo data).
+function sampleTrips() {
+  const m = (r) => ({ confidence: 'manual', ...r });
+  return [
+    m({ id: 's_chi_out', kind: 'flight', title: 'AA1527 EWR → ORD', flightNumber: 'AA1527', provider: 'American',
+      departure: { code: 'EWR' }, arrival: { code: 'ORD' }, start: { local: at(-40, '08:05') }, end: { local: at(-40, '09:55') }, confirmation: 'PLM4QZ' }),
+    m({ id: 's_chi_hotel', kind: 'lodging', title: 'The Robey', place: { name: 'The Robey', address: '2018 W North Ave, Chicago', city: 'Chicago' },
+      start: { local: at(-40, '15:00') }, end: { local: at(-38, '11:00') }, confirmation: '88213' }),
+    m({ id: 's_chi_home', kind: 'flight', title: 'AA2310 ORD → EWR', flightNumber: 'AA2310', departure: { code: 'ORD' }, arrival: { code: 'EWR' },
+      start: { local: at(-38, '17:30') }, end: { local: at(-38, '20:45') }, confirmation: 'PLM4QZ' }),
+
+    m({ id: 's_tyo_out', kind: 'flight', title: 'UA837 SFO → HND', flightNumber: 'UA837', provider: 'United', seat: '31K',
+      departure: { code: 'SFO' }, arrival: { code: 'HND' }, start: { local: at(60, '11:25') }, end: { local: at(61, '15:05') }, confirmation: 'XB72LM' }),
+    m({ id: 's_tyo_hotel', kind: 'lodging', title: 'Hotel Gracery Shinjuku', place: { name: 'Hotel Gracery Shinjuku', address: '1-19-1 Kabukicho, Shinjuku, Tokyo', city: 'Tokyo' },
+      start: { local: at(61, '14:00') }, end: { local: at(64, '11:00') }, confirmation: 'GRC-55190', provider: 'Expedia' }),
+    m({ id: 's_tyo_teamlab', kind: 'activity', title: 'teamLab Planets', place: { name: 'teamLab Planets, Toyosu' }, start: { local: at(62, '10:00') } }),
+    m({ id: 's_tyo_sushi', kind: 'restaurant', title: 'Sushi Masuda', place: { name: 'Sushi Masuda', address: 'Minami-Aoyama, Tokyo' }, start: { local: at(63, '19:30') }, notes: 'Party of 2',
+      confidence: 'heuristic', source: { messageId: 'x', subject: 'Your reservation at Sushi Masuda' } }),
+    m({ id: 's_tyo_ryokan', kind: 'lodging', title: 'Hoshinoya Fuji', place: { name: 'Hoshinoya Fuji', address: 'Oishi 1408, Fujikawaguchiko', city: 'Fujikawaguchiko' },
+      start: { local: at(65, '15:00') }, end: { local: at(67, '12:00') }, confirmation: 'HF-2231' }),
+    m({ id: 's_tyo_home', kind: 'flight', title: 'UA838 HND → SFO', flightNumber: 'UA838', departure: { code: 'HND' }, arrival: { code: 'SFO' },
+      start: { local: at(67, '17:00') }, end: { local: at(67, '10:30') }, confirmation: 'XB72LM' }),
+  ];
+}
+
+let S = { tab: 'timeline', tripId: null, mode: 'before', removed: [], names: {}, cleared: false, autoSync: true, editing: false, open: [] };
+let lastScrolled = null;
+
+const displayToday = () => (S.mode === 'during' ? L.addDays(realToday, 16) : realToday);
+function data() {
+  if (S.cleared) return { all: [], trips: [] };
+  const all = [...L.demoReservations(realToday), ...sampleTrips()].filter((r) => !S.removed.includes(r.id));
+  return { all, trips: L.groupIntoTrips(all, S.names) };
+}
+function selected(trips) {
+  return trips.find((t) => t.id === S.tripId) ?? L.currentOrNextTrip(trips, displayToday());
+}
+
+function placeOf(r) {
+  return r.kind === 'flight' || r.kind === 'train' ? r.departure : r.kind === 'car' ? r.pickup : r.place;
+}
+function mapsUrl(p) {
+  const q = p?.address || [p?.name, p?.city].filter(Boolean).join(', ') || p?.code;
+  return q ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}` : null;
+}
+
+function tonight(day, last) {
+  if (day.stay) {
+    const s = day.stay, a = L.datePart(s.start.local), b = L.datePart(s.end.local);
+    const nights = Math.max(1, L.daysBetween(a, b)), n = L.daysBetween(a, day.date) + 1;
+    const url = mapsUrl(s.place);
+    return `<a class="tonight" style="background:${KIND.lodging.color}1a" ${url ? `href="${esc(url)}" target="_blank" rel="noopener"` : ''}>
+      <span class="caps" style="color:${KIND.lodging.color}">🛏️ Tonight</span>
+      <b>${esc(s.title)}</b>
+      ${s.place.address || s.place.city ? `<span class="small sec">${esc(s.place.address || s.place.city)}</span>` : ''}
+      <span class="small sec">Night ${n} of ${nights}${s.confirmation ? ` · Conf. ${esc(s.confirmation)}` : ''}</span></a>`;
+  }
+  if (day.overnightTransit) {
+    const t = day.overnightTransit, k = KIND[t.kind];
+    return `<div class="tonight" style="background:${k.color}1a"><span class="caps" style="color:${k.color}">${k.icon} Overnight ${t.kind === 'flight' ? 'flight' : 'journey'}</span><b>${esc(t.title)}</b></div>`;
+  }
+  if (day.missingStay) {
+    return `<div class="tonight" style="background:var(--warn-soft)"><span class="caps" style="color:var(--warn)">⚠️ No lodging booked tonight</span>
+      <span class="small sec">If you have a booking, scan your inbox again or check that its confirmation arrived.</span></div>`;
+  }
+  if (last) return `<div class="tonight" style="background:var(--bg)"><span class="caps sec">🏠 Heading home</span></div>`;
+  return '';
+}
+
+function details(r) {
+  const rows = [['Confirmation', r.confirmation], ['Provider', r.provider], ['Seat', r.seat], ['Notes', r.notes], ['From email', r.source?.subject]].filter(([, v]) => v);
+  const url = mapsUrl(placeOf(r));
+  return `<div class="details">
+    ${r.confidence === 'heuristic' ? `<span style="color:var(--warn)">Detected from email text without structured data — double-check the details.</span>` : ''}
+    ${rows.map(([k, v]) => `<div class="kv"><span class="sec">${k}</span><span>${esc(v)}</span></div>`).join('')}
+    <div class="actions">
+      ${url ? `<a class="link" href="${esc(url)}" target="_blank" rel="noopener">Open in Maps</a>` : ''}
+      <button class="link red" data-remove="${esc(r.id)}">Remove</button>
+    </div></div>`;
+}
+
+function dayCard(day, i, days, byId) {
+  const isToday = day.date === displayToday();
+  const entries = day.entries.map((e, j) => {
+    const k = KIND[e.kind], r = byId[e.reservationId], open = S.open.includes(e.key);
+    return `<div class="row" role="button" tabindex="0" data-entry="${esc(e.key)}" aria-expanded="${open}">
+      <span class="t">${e.time ? L.formatTime(e.time) : ''}</span>
+      <span class="rail"><span class="dot" style="background:${k.color}22;border-color:${k.color}">${k.icon}</span>${j < day.entries.length - 1 ? '<span class="line"></span>' : ''}</span>
+      <span class="body">
+        <span class="caps" style="color:${k.color}">${esc(e.label)}${r?.confidence === 'heuristic' ? ' · needs review' : ''}</span>
+        <span class="name">${esc(e.title)}</span>
+        ${e.subtitle ? `<span class="small sec">${esc(e.subtitle)}</span>` : ''}
+        ${open && r ? details(r) : ''}
+      </span></div>`;
+  }).join('');
+  return `<section class="day${isToday ? ' today' : ''}" data-date="${day.date}">
+    <div class="dayhead"><span class="caps">Day ${i + 1} · ${L.formatDay(day.date)}</span>${isToday ? '<span class="todaypill">TODAY</span>' : ''}</div>
+    ${tonight(day, i === days.length - 1)}
+    ${entries ? `<div>${entries}</div>` : '<div class="free">Nothing scheduled — a free day.</div>'}
+  </section>`;
+}
+
+function whenLabel(t) {
+  const today = displayToday(), until = L.daysBetween(today, t.startDate);
+  if (until > 1) return `In ${until} days`;
+  if (until === 1) return 'Tomorrow';
+  return today <= t.endDate ? 'Happening now' : 'Past trip';
+}
+
+function timelineView() {
+  const { all, trips } = data();
+  const trip = selected(trips);
+  if (!trip) return emptyView();
+  const byId = Object.fromEntries(all.map((r) => [r.id, r]));
+  const items = trip.reservationIds.map((id) => byId[id]);
+  const days = L.buildTimeline(trip, all);
+  const nights = L.daysBetween(trip.startDate, trip.endDate);
+  const counts = ['flight', 'lodging', 'train', 'car', 'activity', 'restaurant']
+    .map((k) => [k, items.filter((r) => r.kind === k).length]).filter(([, n]) => n);
+  return `
+    ${trips.length > 1 ? `<div class="chips">${trips.map((t) => `<button class="chip" data-trip="${esc(t.id)}" aria-pressed="${t.id === trip.id}">${esc(t.name)}</button>`).join('')}</div>` : ''}
+    <div style="display:flex;flex-direction:column;gap:4px">
+      <span class="when">${whenLabel(trip).toUpperCase()}</span>
+      ${S.editing ? `<input class="title-input" id="rename" value="${esc(trip.name)}" aria-label="Trip name">`
+        : `<button class="title-btn" id="title" title="Rename trip"><h1>${esc(trip.name)}</h1></button>`}
+      <span class="sec">${L.formatRange(trip.startDate, trip.endDate)} · ${nights} ${nights === 1 ? 'night' : 'nights'}</span>
+      <div class="counts">${counts.map(([k, n]) => `<span>${KIND[k].icon} ${n}</span>`).join('')}</div>
+    </div>
+    ${days.map((d, i) => dayCard(d, i, days, byId)).join('')}`;
+}
+
+function emptyView() {
+  return `<div class="empty">
+    <div class="big">🧳</div><h1>No trips yet</h1>
+    <p class="sec" style="margin:0">Connect Gmail and Phantom will find your flight, hotel, car and restaurant confirmations and build a day-by-day timeline — synced to Google Calendar.</p>
+    <div style="display:flex;flex-direction:column;gap:8px;margin-top:24px">
+      <button class="btn primary" data-google>Connect Google account</button>
+      <button class="btn" id="demo">Try a demo trip</button>
+      <button class="btn" data-go="prefs">Settings</button>
+    </div></div>`;
+}
+
+function tripsView() {
+  const { all, trips } = data();
+  const today = displayToday(), sel = selected(trips);
+  const byId = Object.fromEntries(all.map((r) => [r.id, r]));
+  const card = (t) => {
+    const items = t.reservationIds.map((id) => byId[id]), nights = L.daysBetween(t.startDate, t.endDate);
+    const until = L.daysBetween(today, t.startDate), ongoing = t.startDate <= today && today <= t.endDate;
+    const kinds = [...new Set(items.map((r) => r.kind))];
+    return `<button class="card${t.id === sel?.id ? ' sel' : ''}" data-open-trip="${esc(t.id)}">
+      <span class="top"><b>${esc(t.name)}</b>${ongoing ? '<span class="small" style="color:var(--accent);font-weight:700">NOW</span>' : until > 0 ? `<span class="small sec">in ${until}d</span>` : ''}</span>
+      <span class="small sec">${L.formatRange(t.startDate, t.endDate)} · ${nights} ${nights === 1 ? 'night' : 'nights'} · ${items.length} items</span>
+      <span class="kinds">${kinds.map((k) => `<span>${KIND[k].icon}</span>`).join('')}${items.some((r) => r.confidence === 'heuristic') ? '<span class="small" style="color:var(--warn);margin-left:auto">Needs review</span>' : ''}</span>
+    </button>`;
+  };
+  const up = trips.filter((t) => t.endDate >= today), past = trips.filter((t) => t.endDate < today).reverse();
+  return `<h1>Trips</h1>
+    ${!trips.length ? `<p class="sec" style="margin:0">Trips appear here automatically once confirmations are imported from Gmail.</p><button class="btn" data-go="prefs">Go to settings</button>` : ''}
+    ${up.length ? `<div class="caps section">Upcoming</div>${up.map(card).join('')}` : ''}
+    ${past.length ? `<div class="caps section">Past</div>${past.map(card).join('')}` : ''}`;
+}
+
+function prefsView() {
+  const { all } = data();
+  const kv = (k, v) => `<div class="kv2"><span class="sec">${k}</span><span>${v}</span></div>`;
+  return `<h1>Settings</h1>
+    <div class="card"><span class="caps sec">Google account</span>
+      <span class="small sec">Phantom reads confirmation emails (read-only) and writes only to its own “Trips (Phantom)” calendar. Your data stays on this device.</span>
+      <button class="btn primary" data-google>Connect Google account</button></div>
+    <div class="card"><span class="caps sec">Gmail import</span>
+      ${kv('Last scan', 'never')}${kv('Emails checked', '0')}${kv('Reservations', all.length)}
+      <button class="btn primary" disabled>Scan for new confirmations</button>
+      <button class="btn" disabled>Rescan the last year</button></div>
+    <div class="card"><span class="caps sec">Google Calendar</span>
+      <div class="switchrow"><div style="flex:1"><div>Sync automatically</div><div class="small sec">Keeps “Trips (Phantom)” up to date as reservations change.</div></div>
+        <button class="switch" role="switch" id="autosync" aria-checked="${S.autoSync}" aria-label="Sync automatically"></button></div>
+      ${kv('Last sync', 'never')}${kv('Events', '0')}
+      <button class="btn" disabled>Sync now</button></div>
+    <div class="card"><span class="caps sec">Data</span>
+      <button class="btn" id="demo">Add demo trip</button>
+      <button class="btn danger" id="clear">Clear all data</button></div>`;
+}
+
+function render() {
+  const screen = $('screen');
+  const keepScroll = screen.dataset.tab === S.tab ? screen.scrollTop : 0;
+  screen.innerHTML = S.tab === 'trips' ? tripsView() : S.tab === 'prefs' ? prefsView() : timelineView();
+  screen.dataset.tab = S.tab;
+  screen.style.scrollBehavior = 'auto';
+  screen.scrollTop = keepScroll;
+  screen.style.scrollBehavior = '';
+  document.querySelectorAll('nav button').forEach((b) => b.dataset.tab === S.tab ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
+  $('m-before').setAttribute('aria-pressed', S.mode === 'before');
+  $('m-during').setAttribute('aria-pressed', S.mode === 'during');
+  if (S.editing) { const i = $('rename'); i.focus(); i.select(); }
+  // While a trip is underway, jump to today once.
+  const todayCard = screen.querySelector('.day.today');
+  const key = S.mode + S.tripId;
+  if (S.tab === 'timeline' && todayCard && lastScrolled !== key) {
+    lastScrolled = key;
+    screen.scrollTop = todayCard.offsetTop - 12;
+  }
+  window.claude?.hot?.snapshot?.(() => ({ ...S, editing: false }));
+}
+
+function dialog(title, body, actions) {
+  $('dlg-t').textContent = title;
+  $('dlg-b').textContent = body;
+  $('dlg-a').innerHTML = actions.map((a, i) => `<button data-i="${i}" class="${a.red ? 'red' : ''}">${esc(a.text)}</button>`).join('');
+  $('dlg-a').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; $('scrim').classList.remove('open'); actions[b.dataset.i].run?.(); };
+  $('scrim').classList.add('open');
+  $('dlg-a').querySelector('button:last-child').focus();
+}
+
+function set(patch) { S = { ...S, ...patch }; render(); }
+
+function commitRename() {
+  const i = $('rename'); if (!i) return;
+  const { trips } = data(); const trip = selected(trips); const v = i.value.trim();
+  set({ editing: false, names: v && trip && v !== trip.name ? { ...S.names, [trip.id]: v } : S.names });
+}
+
+document.addEventListener('click', (e) => {
+  const t = e.target;
+  const tab = t.closest('nav button'); if (tab) return set({ tab: tab.dataset.tab, editing: false });
+  if (t.closest('#m-before')) return set({ mode: 'before', tripId: null });
+  if (t.closest('#m-during')) return set({ mode: 'during', tripId: null, tab: 'timeline' });
+  const chip = t.closest('[data-trip]'); if (chip) return set({ tripId: chip.dataset.trip, open: [] });
+  const ot = t.closest('[data-open-trip]'); if (ot) return set({ tripId: ot.dataset.openTrip, tab: 'timeline', open: [] });
+  if (t.closest('#title')) return set({ editing: true });
+  const go = t.closest('[data-go]'); if (go) return set({ tab: go.dataset.go });
+  if (t.closest('#demo')) return set({ cleared: false, removed: [], tab: 'timeline' });
+  if (t.closest('#autosync')) return set({ autoSync: !S.autoSync });
+  if (t.closest('[data-google]')) return dialog('Not in the preview', 'Google sign-in works in the Android app once the Google Cloud setup is finished.', [{ text: 'OK' }]);
+  if (t.closest('#clear')) return dialog('Clear all data?', 'Removes every trip from this device. Calendar events already synced stay.', [{ text: 'Cancel' }, { text: 'Clear', red: true, run: () => set({ cleared: true, tripId: null }) }]);
+  const rm = t.closest('[data-remove]');
+  if (rm) {
+    const { all } = data(); const r = all.find((x) => x.id === rm.dataset.remove);
+    return dialog('Remove reservation?', `"${r?.title}" will be removed from this trip and your calendar.`, [{ text: 'Cancel' }, { text: 'Remove', red: true, run: () => set({ removed: [...S.removed, rm.dataset.remove] }) }]);
+  }
+  if (t.closest('a, .details')) return;
+  const row = t.closest('[data-entry]');
+  if (row) { const k = row.dataset.entry; return set({ open: S.open.includes(k) ? S.open.filter((x) => x !== k) : [...S.open, k] }); }
+});
+document.addEventListener('keydown', (e) => {
+  if (e.target.id === 'rename') { if (e.key === 'Enter') commitRename(); if (e.key === 'Escape') set({ editing: false }); return; }
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[data-entry]')) { e.preventDefault(); e.target.click(); }
+  if (e.key === 'Escape') $('scrim').classList.remove('open');
+});
+document.addEventListener('focusout', (e) => { if (e.target.id === 'rename') commitRename(); });
+$('scrim').addEventListener('click', (e) => { if (e.target.id === 'scrim') $('scrim').classList.remove('open'); });
+
+const now = new Date();
+$('clock').textContent = `${now.getHours() % 12 || 12}:${String(now.getMinutes()).padStart(2, '0')}`;
+
+const start = (saved) => { if (saved && saved.tab) S = { ...S, ...saved, editing: false }; render(); };
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>
