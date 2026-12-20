@@ -1,2 +1,91 @@
-# phantom
-Phantom of the opera
+# Phantom — travel timeline
+
+A TripIt-style travel app for Android (iOS next) built with Expo / React Native.
+
+- **Finds confirmations in Gmail.** It reads flight, hotel, rental car, train, restaurant and event confirmations (read-only).
+- **Groups them into trips** automatically, named after where you stay ("Lisbon & Porto").
+- **Timeline tab.** Each day shows a prominent **Tonight** card (where you sleep, which night of the stay it is, confirmation #) and the day's plans in order. It flags overnight flights and nights with **no lodging booked**.
+- **Syncs to Google Calendar.** It writes to a dedicated "Trips (Phantom)" calendar: hotels as all-day blocks, flights and trains with real times, cars as pick-up and return events. Re-syncing updates events in place.
+
+| Timeline | Travel day | Trips |
+|---|---|---|
+| ![](docs/screenshots/timeline.png) | ![](docs/screenshots/timeline-move-day.png) | ![](docs/screenshots/trips.png) |
+
+## How it works
+
+```
+Gmail ──► src/lib/google/gmail.ts      search + fetch confirmation emails
+            │
+            ▼
+          src/lib/parsing/             schema.org JSON-LD first (what Gmail's own
+            │                          trip cards use), keyword heuristics as fallback
+            ▼
+          src/lib/merge.ts             dedupe by confirmation #, newest email wins
+            │
+            ▼
+          src/lib/trips.ts             cluster into trips, name them
+          src/lib/timeline.ts          per-day "tonight" + ordered entries
+            │
+            ├──► src/app/              Timeline · Trips · Settings tabs
+            └──► src/lib/google/calendar.ts   idempotent sync to "Trips (Phantom)"
+```
+
+- **Times are stored as local wall-clock times** at the venue ("check-in 15:00 in Lisbon"), with the UTC offset when the email gives one. Days never shift with your phone's time zone.
+- **Stable IDs** (from the confirmation # or flight number + date) mean re-scans and changed bookings update existing items instead of duplicating them. Items you remove stay removed.
+- **Data stays on the device** (AsyncStorage). There is no backend.
+- **Least-privilege scopes:** `gmail.readonly` and `calendar.app.created`. The second lets the app touch only the calendar it created, never your other calendars.
+
+## Run it
+
+Google Sign-In uses native code, so you need a **development build**. Expo Go won't work.
+
+```bash
+npm install
+npm test            # unit tests for parsing, trips, timeline, calendar sync
+npm run typecheck
+npx expo lint
+
+# Android: needs Android Studio / an emulator or a USB-connected phone
+npm run android     # = expo run:android (builds and installs the dev client)
+
+# Or build in the cloud with EAS, no Android Studio needed
+npx eas-cli@latest build --profile development --platform android
+```
+
+You can try the app without Google: tap **Try a demo trip** on the empty Timeline screen.
+
+## Google Cloud setup (one-time)
+
+1. Create a project at <https://console.cloud.google.com>.
+2. **Enable APIs:** Gmail API and Google Calendar API.
+3. **OAuth consent screen:** choose External and add the scopes `.../auth/gmail.readonly` and `.../auth/calendar.app.created`. Leave it in **Testing** and add your own Google account under *Test users*.
+4. **Credentials → Create OAuth client ID:**
+   - **Android**: package name `com.phantom.travel` plus the SHA-1 of your signing key. For local debug builds, run `cd android && ./gradlew signingReport` after the first `expo run:android`. For EAS builds, run `npx eas-cli credentials`.
+   - **Web application**: no settings needed. Copy its client ID into `app.json → expo.extra.googleWebClientId`.
+   - **iOS** (later): bundle ID `com.phantom.travel`. Put its client ID in `extra.googleIosClientId`, and its *reversed* client ID in the google-signin plugin's `iosUrlScheme` in `app.json`.
+5. Rebuild the app after changing `app.json`.
+
+> `gmail.readonly` is a Google **restricted** scope. It works for you and up to 100 test users while the app is in Testing. Publishing to the Play Store for the public requires Google's OAuth verification and a third-party security assessment (CASA). TripIt avoids this with an email-forwarding address. See the roadmap.
+
+## Project layout
+
+```
+src/app/                 screens (Expo Router): index = Timeline, trips, settings
+src/components/          DayCard (tonight banner + timeline rows), Screen, Button…
+src/lib/types.ts         domain model
+src/lib/parsing/         schema-org.ts, heuristic.ts
+src/lib/google/          auth.ts, gmail.ts, calendar.ts, http.ts
+src/lib/trips.ts         grouping + naming
+src/lib/timeline.ts      day-by-day builder
+src/state/               app store (persisted) + Google provider (scan/sync)
+```
+
+## Roadmap
+
+- **Better extraction:** send the text of emails that have no markup to an LLM (for example Claude) through a small backend, so API keys never ship in the app. Items found this way get the same "needs review" flag as heuristic ones.
+- **Forwarding address** (`plans@…`): a backend inbox you forward confirmations to. This avoids the restricted Gmail scope and works with any email provider.
+- Manual add/edit of reservations; PDF/attachment parsing.
+- Background scan (`expo-background-task`) and flight status / gate change alerts.
+- Map view per day; offline documents (boarding passes).
+- Time zone lookup per city so timed events without an offset land correctly in Calendar.
+- iOS build: the code is already cross-platform. The remaining work is the iOS OAuth client plus an EAS iOS build (needs an Apple Developer account).
