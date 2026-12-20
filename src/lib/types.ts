@@ -54,6 +54,11 @@ interface BaseReservation {
   provider?: string;
   notes?: string;
   source?: EmailSource;
+  /**
+   * Who this booking is for, as named on the confirmation (airline passengers).
+   * Empty or missing means everyone on the trip, as with a shared hotel.
+   */
+  travelers?: string[];
   /** How the item was extracted; heuristic items should be reviewed. */
   confidence: 'structured' | 'heuristic' | 'manual';
 }

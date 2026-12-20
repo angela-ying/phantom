@@ -11,3 +11,5 @@ export { leg, tourFor, walkingUrl } from '@/lib/walk';
 export { AREAS } from '@/lib/areas';
 export { planFromSuggestion, suggestPlans } from '@/lib/suggest';
 export { cityKey } from '@/lib/areas';
+export { tripChecks } from '@/lib/checks';
+export { firstName, isFor, peopleLabel, tripPeople } from '@/lib/people';

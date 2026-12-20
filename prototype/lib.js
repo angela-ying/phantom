@@ -34,12 +34,15 @@ var PhantomLib = (() => {
     demoReservations: () => demoReservations,
     directionsUrl: () => directionsUrl,
     distanceKm: () => distanceKm,
+    firstName: () => firstName,
     formatDay: () => formatDay,
     formatRange: () => formatRange,
     formatTime: () => formatTime,
     groupIntoTrips: () => groupIntoTrips,
     guideFor: () => guideFor,
+    isFor: () => isFor,
     leg: () => leg,
+    peopleLabel: () => peopleLabel,
     planFromSuggestion: () => planFromSuggestion,
     routeKm: () => routeKm,
     sightsLabel: () => sightsLabel,
@@ -47,6 +50,8 @@ var PhantomLib = (() => {
     timePart: () => timePart,
     today: () => today,
     tourFor: () => tourFor,
+    tripChecks: () => tripChecks,
+    tripPeople: () => tripPeople,
     walkingUrl: () => walkingUrl
   });
 
@@ -2931,8 +2936,9 @@ var PhantomLib = (() => {
     if (end - cursor > best.to - best.from) best = { from: cursor, to: end, prev };
     return { ...best, length: Math.max(0, best.to - best.from) };
   }
-  function reasonFor(run, part) {
-    const after = run.prev?.after;
+  function reasonFor(run, part, busy = []) {
+    const arrival = busy.filter((b) => b.after.startsWith("you arrive") && b.to <= run.from).pop();
+    const after = run.prev?.after ?? arrival?.after;
     const until = run.next?.until;
     if (after && until) return `Free after ${after}, until ${until}`;
     if (until) return `Free until ${until}`;
@@ -3007,7 +3013,7 @@ var PhantomLib = (() => {
         const found = pick(city, day.date, "full-day", wholeDay.length, true);
         if (found) {
           dayTripCities.add(cityKey(city));
-          push("full-day", found.area.city, found, reasonFor(wholeDay, "full-day"));
+          push("full-day", found.area.city, found, reasonFor(wholeDay, "full-day", busy));
           open.delete("morning");
           open.delete("afternoon");
         }
@@ -3019,7 +3025,7 @@ var PhantomLib = (() => {
         const c = cityAt(run.from);
         if (!c) continue;
         const found = pick(c, day.date, p, run.length, false);
-        if (found) push(p, found.area.city, found, driving && p === "evening" ? `After the drive to ${found.area.city}` : reasonFor(run, p));
+        if (found) push(p, found.area.city, found, driving && p === "evening" ? `After the drive to ${found.area.city}` : lastNight ? reasonFor(run, p, busy) : `An easy first outing, ${reasonFor(run, p, busy).replace(/^Free a/, "a")}`);
       }
     });
     return out;
@@ -3036,6 +3042,83 @@ var PhantomLib = (() => {
       sights: sg.sights.map((s4, n) => ({ id: `${sg.area.id}-${n}`, name: s4.name, place: { name: s4.name, lat: s4.lat, lng: s4.lng } })),
       confidence: "manual"
     };
+  }
+
+  // src/lib/people.ts
+  var same = (a, b) => a.localeCompare(b, void 0, { sensitivity: "base" }) === 0;
+  function mergePeople(a, b) {
+    const out = [...a];
+    for (const n of b) if (!out.some((x) => same(x, n))) out.push(n);
+    return out;
+  }
+  function tripPeople(items) {
+    return items.reduce((acc, r) => mergePeople(acc, r.travelers ?? []), []);
+  }
+  function isFor(r, person) {
+    return !r.travelers?.length || r.travelers.some((t) => same(t, person));
+  }
+  var firstName = (name) => name.split(" ")[0];
+  function peopleLabel(names, everyone = []) {
+    if (!names.length || everyone.length > 1 && everyone.every((p) => names.some((n) => same(n, p)))) return "Everyone";
+    const f = names.map(firstName);
+    return f.length === 1 ? f[0] : `${f.slice(0, -1).join(", ")} & ${f[f.length - 1]}`;
+  }
+
+  // src/lib/checks.ts
+  var dayOf = (days, date) => {
+    const i = days.findIndex((d) => d.date === date);
+    return i < 0 ? 0 : i;
+  };
+  function tripChecks(days, reservations) {
+    const ids = new Set(days.flatMap((d) => d.entries.map((e) => e.reservationId)));
+    const items = reservations.filter((r) => ids.has(r.id));
+    const legs = items.filter((r) => r.kind === "flight" || r.kind === "train");
+    const cars = items.filter((r) => r.kind === "car");
+    const out = [];
+    const arrivalCity = (date) => {
+      for (const r of [...legs].reverse()) {
+        if (r.kind !== "flight" && r.kind !== "train") continue;
+        if (datePart((r.end ?? r.start).local) !== date) continue;
+        return r.arrival.city ?? airportCity(r.arrival.code);
+      }
+      return void 0;
+    };
+    const lastStayCity = (i) => {
+      for (let j = i - 1; j >= 0; j--) if (days[j].stay) return days[j].stay.place.city;
+      return void 0;
+    };
+    for (let i = 0; i < days.length; i++) {
+      if (!days[i].missingStay) continue;
+      const start = i;
+      let city;
+      for (let j = i; j < days.length && days[j].missingStay; j++) {
+        city = arrivalCity(days[j].date) ?? city;
+        i = j;
+      }
+      city ?? (city = lastStayCity(start) ?? days.slice(i + 1).find((d) => d.stay)?.stay?.place.city);
+      out.push({ kind: "no-stay", dayIndex: start, dates: days.slice(start, i + 1).map((d) => d.date), city });
+    }
+    let prev;
+    for (let i = 0; i < days.length; i++) {
+      const city = days[i].stay?.place.city;
+      if (!city) continue;
+      if (prev && cityKey(prev) !== cityKey(city)) {
+        const date = days[i].date;
+        const moving = legs.some((r) => datePart(r.start.local) === date || r.end && datePart(r.end.local) === date);
+        const driving = cars.some((r) => datePart(r.start.local) <= date && date <= datePart((r.end ?? r.start).local));
+        if (!moving && !driving) out.push({ kind: "no-transfer", dayIndex: i, date, from: prev, to: city });
+      }
+      prev = city;
+    }
+    const people = tripPeople(items);
+    if (people.length > 1) {
+      for (const person of people) if (!legs.some((r) => isFor(r, person))) out.push({ kind: "no-flight", dayIndex: 0, person });
+    }
+    for (const r of items) {
+      if (r.confidence !== "heuristic") continue;
+      out.push({ kind: "review", dayIndex: dayOf(days, datePart(r.start.local)), reservationId: r.id, title: r.title });
+    }
+    return out.sort((a, b) => a.dayIndex - b.dayIndex);
   }
   return __toCommonJS(lib_entry_exports);
 })();

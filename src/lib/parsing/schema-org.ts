@@ -7,6 +7,7 @@
  * Spec: https://developers.google.com/gmail/markup/reference
  */
 
+import { personName } from '@/lib/people';
 import { parseIsoLocal } from '@/lib/dates';
 import { reservationId } from '@/lib/ids';
 import type { EmailSource, LocalTime, Place, Reservation } from '@/lib/types';
@@ -83,6 +84,13 @@ function place(v: unknown): Place {
 }
 
 /** Convert all reservations found in an email's HTML. */
+/** Passenger names from `underName` (a Person or a list of them). */
+function travelersOf(node: Json): string[] | undefined {
+  const raw = Array.isArray(node.underName) ? node.underName : node.underName ? [node.underName] : [];
+  const names = raw.map((p: unknown) => str((p as Json)?.name) ?? str(p)).filter((n: string | undefined): n is string => !!n).map(personName);
+  return names.length ? names : undefined;
+}
+
 export function parseSchemaOrg(html: string, source?: EmailSource): Reservation[] {
   const out: Reservation[] = [];
   for (const node of extractJsonLd(html)) {
@@ -126,6 +134,7 @@ export function toReservation(node: Json, source?: EmailSource): Reservation | u
         departure,
         arrival,
         seat: str(node.airplaneSeat),
+        travelers: travelersOf(node),
       };
     }
     case 'LodgingReservation': {

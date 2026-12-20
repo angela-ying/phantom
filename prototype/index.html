@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Phantom app prototype</title>
-<meta name="claude:search" content="An interactive prototype of Phantom, a travel itinerary app in the style of TripIt, with a colourful minimal interface where each trip takes its palette and an illustrated scene from its destination. Tap through a day-by-day timeline that shows where you sleep each night, suggested sightseeing for free mornings, afternoons and evenings worked out from flights and bookings, sights grouped by area with or without a set time, walking tours with a suggested route and the history of each sight to read or listen to, a day-by-day route map, a trips list and settings, inside a phone frame. Sample trips to Lisbon and Porto, New Zealand, Vietnam, Tokyo and Chicago are included.">
+<meta name="claude:search" content="An interactive prototype of Phantom, a travel itinerary app in the style of TripIt, with a colourful minimal interface where each trip takes its palette and an illustrated scene from its destination. Tap through a day-by-day timeline with a day jump bar and a list of gaps to sort out such as nights with no hotel or moves between cities with nothing booked, a filter for each traveller when friends fly in on different days, the option to remove and restore bookings that are not relevant, that shows where you sleep each night, suggested sightseeing for free mornings, afternoons and evenings worked out from flights and bookings, sights grouped by area with or without a set time, walking tours with a suggested route and the history of each sight to read or listen to, a day-by-day route map, a trips list and settings, inside a phone frame. Sample trips to Lisbon and Porto, New Zealand, Vietnam, Tokyo and Chicago are included.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap">
 <style>
@@ -301,6 +301,54 @@ h1{font-size:28px;line-height:1.15;font-weight:600;letter-spacing:-.03em;margin:
 .trow .thumb{width:56px;height:56px;border-radius:10px;overflow:hidden;background:var(--deep)}
 .trow .thumb svg{width:100%;height:100%;display:block}
 .trow .info{display:flex;flex-direction:column;gap:6px}
+
+/* quick navigation */
+.jump{position:sticky;top:-20px;z-index:3;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:-8px -16px -6px;padding:10px 16px;background:color-mix(in oklab,var(--page) 88%,transparent);backdrop-filter:blur(10px)}
+.jd{flex:none;display:flex;flex-direction:column;align-items:flex-start;line-height:1.25;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:6px 10px;min-height:44px;max-width:120px;position:relative}
+.jd span{font-size:11px;color:var(--faint)}
+.jd b{font-size:13px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.jd.today{border-color:var(--accent)}
+.jd.today span{color:var(--accent);font-weight:600}
+.jd.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.jd.on span{color:inherit;opacity:.8}
+.jd.nostay b{color:var(--amber)}
+.jd.on.nostay b{color:inherit}
+.jd.flag::after{content:'';position:absolute;top:6px;right:6px;width:6px;height:6px;border-radius:50%;background:var(--amber)}
+/* things to sort out */
+.todo{border:1px solid var(--amber-line);border-radius:12px;overflow:hidden;background:var(--bg)}
+.todohead{padding:10px 14px;background:var(--amber-bg);color:var(--amber);font-size:13px}
+.todohead b{font-weight:600}
+.todorow{display:grid;grid-template-columns:32px minmax(0,1fr) 16px;gap:12px;align-items:center;padding:12px 14px;border-top:1px solid var(--line);width:100%;text-align:start}
+.todorow:hover{background:var(--subtle)}
+.todorow .ico{color:var(--amber);border-color:var(--amber-line)}
+.todorow .txt{display:flex;flex-direction:column;gap:1px}
+.todorow b{font-weight:500}
+.todorow .sec{font-size:13px}
+.todorow .go{color:var(--faint)}
+.allset{display:flex;gap:8px;align-items:center;color:var(--sec);font-size:13px;padding:0 2px}
+.allset svg.i{color:var(--green);stroke-width:2.2}
+.ideastoggle{display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg);width:100%;text-align:start}
+.ideastoggle .txt{display:flex;flex-direction:column}
+.ideastoggle b{font-weight:500}
+.ideastoggle .sec{font-size:13px}
+.ideastoggle[aria-checked=true] .switch{background:var(--accent)}
+.ideastoggle[aria-checked=true] .switch::after{left:19px}
+
+/* travellers */
+.whobar{display:flex;gap:6px;align-items:center;overflow-x:auto;scrollbar-width:none;margin:0 -16px -8px;padding:0 16px}
+.whobar .chip{background:var(--bg);flex:none}
+.whobar > .sec{display:grid;place-items:center;margin-right:2px}
+.lab .who{color:var(--accent);font-weight:500}
+.lab .who::before{content:'·';color:var(--faint);margin-right:6px}
+.details .kv.whofor{display:flex;flex-direction:column;gap:6px}
+.whofor .chips{gap:4px}
+.whofor .chip{min-height:30px;padding:0 10px;font-size:12px}
+.removed{border:1px dashed var(--line2);border-radius:12px;padding:0 14px;color:var(--sec);font-size:13px}
+.removed summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:500}
+.removed > div{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line)}
+.removed .txt{display:flex;flex-direction:column}
+.removed b{font-weight:500;color:var(--ink)}
+.removed p{margin:0;padding:8px 0 12px;font-size:12px}
 </style>
 </head>
 <body>

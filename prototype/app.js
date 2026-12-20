@@ -20,6 +20,8 @@ const P = {
   bag: 'M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16M4 6h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2Z',
   sliders: 'M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4',
   chev: 'm7 15 5 5 5-5M7 9l5-5 5 5',
+  next: 'm9 6 6 6-6 6',
+  people: 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8',
   arrow: 'M7 7h10v10M7 17 17 7',
   check: 'M20 6 9 17l-5-5',
   plus: 'M5 12h14M12 5v14',
@@ -85,22 +87,29 @@ function sampleTrips() {
     m({ id: 's_nz_home', kind: 'flight', title: 'NZ614 ZQN → AKL', flightNumber: 'NZ614', departure: A.ZQN, arrival: A.AKL,
       start: { local: at(39, '15:00') }, end: { local: at(39, '16:50') }, confirmation: 'NZK4P2' }),
 
-    // Vietnam (sample): Hanoi with a Hạ Long cruise booked, Hội An, then Saigon. Hotels use local city names.
-    m({ id: 's_vn_out', kind: 'flight', title: 'VN99 SFO → HAN', flightNumber: 'VN99', provider: 'Vietnam Airlines', departure: A.SFO, arrival: A.HAN,
+    // Vietnam (sample): parents fly in on Friday, their friend Sam a day later from LA and home early from Đà Nẵng.
+    // Hanoi with a Hạ Long cruise booked, Hội An, then Saigon. Hotels use local city names.
+    m({ id: 's_vn_out', confidence: 'structured', travelers: ['Mei Lin', 'David Lin'], kind: 'flight', title: 'VN99 SFO → HAN', flightNumber: 'VN99', provider: 'Vietnam Airlines', departure: A.SFO, arrival: A.HAN,
       start: { local: at(100, '23:50') }, end: { local: at(102, '05:30') }, confirmation: 'VNQ8TZ' }),
+    m({ id: 's_vn_sam_out', confidence: 'structured', travelers: ['Sam Park'], kind: 'flight', title: 'VN105 LAX → HAN', flightNumber: 'VN105', provider: 'Vietnam Airlines',
+      departure: pl('Los Angeles International', 33.9416, -118.4085, { code: 'LAX' }), arrival: A.HAN,
+      start: { local: at(101, '22:30') }, end: { local: at(103, '06:10') }, confirmation: 'VNR2KD' }),
     m({ id: 's_vn_han', kind: 'lodging', title: 'Old Quarter boutique hotel', place: pl('Old Quarter boutique hotel', 21.0335, 105.851, { address: 'Hàng Bè, Hoàn Kiếm', city: 'Hà Nội' }),
       start: { local: at(102, '14:00') }, end: { local: at(105, '12:00') }, confirmation: 'AG-55120', provider: 'Agoda' }),
     m({ id: 's_vn_halong', kind: 'activity', title: 'Halong Bay day cruise', place: pl('Hotel pickup, Old Quarter', 21.0335, 105.851), provider: 'Klook',
       start: { local: at(104, '08:00') }, end: { local: at(104, '19:30') }, confirmation: 'KL-9012' }),
-    m({ id: 's_vn_dad', kind: 'flight', title: 'VN163 HAN → DAD', flightNumber: 'VN163', departure: A.HAN, arrival: A.DAD,
+    m({ id: 's_vn_dad', confidence: 'structured', travelers: ['Mei Lin', 'David Lin', 'Sam Park'], kind: 'flight', title: 'VN163 HAN → DAD', flightNumber: 'VN163', departure: A.HAN, arrival: A.DAD,
       start: { local: at(105, '10:00') }, end: { local: at(105, '11:20') }, confirmation: 'VNQ8TZ' }),
     m({ id: 's_vn_hoi', kind: 'lodging', title: 'Riverside villa', place: pl('Riverside villa', 15.879, 108.324, { address: 'Cẩm Nam, Hội An', city: 'Hội An' }),
       start: { local: at(105, '14:00') }, end: { local: at(108, '11:00') }, confirmation: 'BK-77310', provider: 'Booking.com' }),
-    m({ id: 's_vn_sgn', kind: 'flight', title: 'VN135 DAD → SGN', flightNumber: 'VN135', departure: A.DAD, arrival: A.SGN,
+    m({ id: 's_vn_sam_home', confidence: 'structured', travelers: ['Sam Park'], kind: 'flight', title: 'KE464 DAD → ICN → LAX', flightNumber: 'KE464', provider: 'Korean Air',
+      departure: A.DAD, arrival: pl('Los Angeles International', 33.9416, -118.4085, { code: 'LAX' }),
+      start: { local: at(108, '09:40') }, end: { local: at(108, '20:15') }, confirmation: 'KE8HQ2' }),
+    m({ id: 's_vn_sgn', confidence: 'structured', travelers: ['Mei Lin', 'David Lin'], kind: 'flight', title: 'VN135 DAD → SGN', flightNumber: 'VN135', departure: A.DAD, arrival: A.SGN,
       start: { local: at(108, '13:00') }, end: { local: at(108, '14:25') }, confirmation: 'VNQ8TZ' }),
     m({ id: 's_vn_hcm', kind: 'lodging', title: 'District 1 hotel', place: pl('District 1 hotel', 10.776, 106.701, { address: 'Đồng Khởi, Quận 1', city: 'Thành phố Hồ Chí Minh' }),
       start: { local: at(108, '14:00') }, end: { local: at(110, '12:00') }, confirmation: 'AG-55388', provider: 'Agoda' }),
-    m({ id: 's_vn_home', kind: 'flight', title: 'VN98 SGN → SFO', flightNumber: 'VN98', departure: A.SGN, arrival: A.SFO,
+    m({ id: 's_vn_home', confidence: 'structured', travelers: ['Mei Lin', 'David Lin'], kind: 'flight', title: 'VN98 SGN → SFO', flightNumber: 'VN98', departure: A.SGN, arrival: A.SFO,
       start: { local: at(110, '23:30') }, end: { local: at(110, '21:00') }, confirmation: 'VNQ8TZ' }),
 
     m({ id: 's_tyo_out', kind: 'flight', title: 'UA837 SFO → HND', flightNumber: 'UA837', provider: 'United', seat: '31K', departure: A.SFO, arrival: A.HND,
@@ -129,16 +138,18 @@ function sampleTrips() {
 let S = { tab: 'timeline', tripId: null, mode: 'before', removed: [], names: {}, cleared: false, autoSync: true, editing: false,
   open: [], menu: false, done: {}, added: [], mapDay: null, mapSel: null, sheet: null,
   tour: null, story: [], guides: {}, speaking: null, writing: null, guideErr: null,
-  dismissed: [], skipSlots: [], hideIdeas: false, cityIdeas: {}, ideasLoading: null, ideasErr: null };
+  dismissed: [], skipSlots: [], hideIdeas: false, cityIdeas: {}, ideasLoading: null, ideasErr: null, who: {}, trav: {} };
 // Optional platform features: asking Claude (guides, area suggestions) and reading aloud.
 let sample = null, tts = null;
 let lastScrolled = null;
 
 const displayToday = () => (S.mode === 'during' ? L.addDays(realToday, 16) : realToday);
+const rawAll = () => [...L.demoReservations(realToday), ...sampleTrips(), ...S.added];
 function data() {
   if (S.cleared) return { all: [], trips: [] };
-  const all = [...L.demoReservations(realToday), ...sampleTrips(), ...S.added]
+  const all = rawAll()
     .filter((r) => !S.removed.includes(r.id))
+    .map((r) => (S.trav[r.id] ? { ...r, travelers: S.trav[r.id] } : r))
     .map((r) => (r.kind === 'sights' ? { ...r, sights: r.sights.map((s) => ({ ...s, done: S.done[`${r.id}:${s.id}`] ?? !!s.done, guide: s.guide ?? S.guides[gk(s.name)] })) } : r));
   return { all, trips: L.groupIntoTrips(all, S.names) };
 }
@@ -185,15 +196,12 @@ function ideaRow(sg) {
 }
 
 function ideasCard(c, ideas) {
-  if (S.hideIdeas) return `<button class="linkbtn" id="ideas-show">${icon('spark')}Show ideas for your free time</button>`;
+  const parts = [`<button class="ideastoggle" id="ideas-toggle" role="switch" aria-checked="${!S.hideIdeas}">
+    <span class="ico">${icon('spark')}</span><span class="txt"><b>Ideas for free time</b>
+    <span class="sec">${S.hideIdeas ? 'Hidden' : ideas.length ? `${plural(ideas.length, 'idea')} in the days below` : 'Your days are full'}</span></span>
+    <span class="switch" aria-hidden="true"></span></button>`];
+  if (S.hideIdeas) return parts.join('');
   const missing = citiesWithoutIdeas(c);
-  const parts = [];
-  if (ideas.length) {
-    parts.push(`<div class="card ideas"><div class="main"><div style="display:flex;gap:12px"><span class="ico">${icon('spark')}</span>
-      <div style="display:flex;flex-direction:column;gap:2px"><b>${plural(ideas.length, 'idea')} for your free time</b>
-      <span class="sec">Planned around your flights, trains and bookings. They’re marked in the days below.</span></div></div></div>
-      <div class="foot"><button class="btn sm" id="ideas-hide">Hide ideas</button><button class="btn sm primary" id="ideas-all">Add all ${ideas.length}</button></div></div>`);
-  }
   for (const city of missing) {
     parts.push(`<div class="card ideas"><div class="main"><b>No ideas for ${esc(city)} yet</b>
       <span class="sec">${sample ? 'Claude can put together areas to explore, with a guide for each sight. It runs once and is saved for this city.' : 'Ideas for this city aren’t available in the preview.'}</span>
@@ -256,7 +264,7 @@ function stayRow(day, last) {
   return '';
 }
 
-function details(r) {
+function details(r, people = []) {
   const rows = [['Confirmation', r.confirmation, 1], ['Provider', r.provider], ['Seat', r.seat, 1], ['Notes', r.notes], ['From email', r.source?.subject]].filter(([, v]) => v);
   let mapLink = '';
   if (r.kind === 'sights') {
@@ -270,7 +278,8 @@ function details(r) {
   return `<div class="details">
     ${r.confidence === 'heuristic' ? `<div class="note">Detected from email text without structured data. Double-check the details.</div>` : ''}
     ${rows.map(([k, v, m]) => `<div class="kv"><span class="sec">${k}</span><span class="${m ? 'mono' : ''}">${esc(v)}</span></div>`).join('')}
-    <div class="actions">${mapLink}<button class="btn sm danger" data-remove="${esc(r.id)}">Remove</button></div></div>`;
+    ${people.length > 1 ? `<div class="kv whofor"><span class="sec">Who’s on it</span><span class="chips">${people.map((p) => `<button class="chip" data-for="${esc(r.id)}|${esc(p)}" aria-pressed="${L.isFor(r, p)}">${esc(L.firstName(p))}</button>`).join('')}</span></div>` : ''}
+    <div class="actions">${mapLink}<button class="btn sm danger" data-remove="${esc(r.id)}">${icon('x')}Not relevant · remove</button></div></div>`;
 }
 
 function entryRow(e, r, ctx) {
@@ -294,22 +303,22 @@ function entryRow(e, r, ctx) {
     <span class="t${e.time ? '' : ' part'}">${when}</span>
     <span class="ico">${icon(e.kind)}</span>
     <span class="body">
-      <span class="lab">${esc(e.label)}${e.progress ? `<span class="progress">· ${e.progress} done</span>` : ''}${r?.confidence === 'heuristic' ? '<span class="review">Review</span>' : ''}</span>
+      <span class="lab">${esc(e.label)}${r?.travelers?.length && ctx.people.length > 1 ? `<span class="who">${esc(L.peopleLabel(r.travelers, ctx.people))}</span>` : ''}${e.progress ? `<span class="progress">· ${e.progress} done</span>` : ''}${r?.confidence === 'heuristic' ? '<span class="review">Review</span>' : ''}</span>
       <span class="name">${esc(e.title)}</span>
       ${!isSights && e.subtitle ? `<span class="sec">${esc(e.subtitle)}</span>` : ''}
       ${extra}
-      ${open && r ? details(r) : ''}
+      ${open && r ? details(r, ctx.people) : ''}
     </span></div>`;
 }
 
-function dayBlock(day, i, days, byId, ideas = []) {
+function dayBlock(day, i, days, byId, ideas = [], c = null) {
   const isToday = day.date === displayToday();
-  const ctx = { days, i, all: Object.values(byId) };
+  const ctx = { days, i, all: Object.values(byId), people: c?.people ?? [] };
   const rows = [
     ...day.entries.map((e) => [e.time ?? PART_START[e.part] ?? '00:00', 0, entryRow(e, byId[e.reservationId], ctx)]),
     ...ideas.map((sg) => [PART_START[sg.part], 1, ideaRow(sg)]),
   ].sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : a[1] - b[1])).map((x) => x[2]).join('');
-  return `<section class="day${isToday ? ' today' : ''}">
+  return `<section class="day${isToday ? ' today' : ''}" id="day-${i}">
     <div class="dayhead"><b>${L.formatDay(day.date)}${isToday ? '<span class="pill">Today</span>' : ''}</b><span class="mono sec">Day ${i + 1}</span></div>
     <div class="box">${stayRow(day, i === days.length - 1)}${rows || '<div class="free">Nothing scheduled</div>'}
       <button class="add" data-add="${i}">${icon('plus')}Add sights</button></div>
@@ -429,6 +438,47 @@ const SCENES = {
 let sceneN = 0;
 const scene = (region) => `<svg class="scene" viewBox="0 0 400 260" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${SCENES[region](`sc${sceneN++}`)}</svg>`;
 
+/* ---------- quick navigation + things to sort out ---------- */
+const shortDay = (date) => new Date(`${date}T12:00`).toLocaleDateString('en-US', { weekday: 'short', day: 'numeric' });
+const flagged = (checks, i, date) => checks.some((k) => k.dayIndex === i || (k.kind === 'no-stay' && k.dates.includes(date)));
+
+function jumpBar(days, checks) {
+  const today = displayToday();
+  return `<div class="jump" role="navigation" aria-label="Jump to a day">${days.map((d, i) => {
+    const where = d.stay ? d.stay.place.city ?? d.stay.title : d.missingStay ? 'No hotel' : d.overnightTransit ? 'In transit' : i === days.length - 1 ? 'Home' : cityFor(days, i) ?? '';
+    return `<button class="jd${d.date === today ? ' today' : ''}${flagged(checks, i, d.date) ? ' flag' : ''}${d.missingStay ? ' nostay' : ''}" data-jump="${i}">
+      <span>${esc(shortDay(d.date))}</span><b>${esc(where)}</b></button>`;
+  }).join('')}</div>`;
+}
+
+function checkText(k, days) {
+  if (k.kind === 'no-stay') {
+    const n = k.dates.length;
+    return [k.city ? `Nowhere to stay in ${k.city}` : 'Nowhere to stay',
+      `${n > 1 ? `${L.formatRange(k.dates[0], k.dates[n - 1])} · ${n} nights` : `${L.formatDay(k.dates[0])} night`} · no hotel or overnight journey booked`, 'lodging'];
+  }
+  if (k.kind === 'no-transfer') return [`How are you getting to ${k.to}?`, `${L.formatDay(k.date)} · from ${k.from}, with no flight, train or car booked`, 'car'];
+  if (k.kind === 'no-flight') return [`No flight for ${L.firstName(k.person)} yet`, `Everyone else has a way there. Forward ${L.firstName(k.person)}’s confirmation, or check it was imported.`, 'flight'];
+  return [`Check ${k.title}`, `${L.formatDay(days[k.dayIndex].date)} · read from an email Phantom wasn’t sure about`, 'alert'];
+}
+
+function checksCard(days, checks) {
+  if (!checks.length) return `<div class="allset">${icon('check')}<span>A bed every night and a way between every city.</span></div>`;
+  return `<section class="todo" aria-label="Things to sort out"><div class="todohead"><b>${checks.length === 1 ? '1 thing' : `${checks.length} things`} to sort out</b></div>
+    ${checks.map((k) => { const [title, sub, ic] = checkText(k, days);
+      return `<button class="todorow" data-jump="${k.dayIndex}"><span class="ico">${icon(ic)}</span><span class="txt"><b>${esc(title)}</b><span class="sec">${esc(sub)}</span></span><span class="go">${icon('next')}</span></button>`; }).join('')}
+  </section>`;
+}
+
+function jumpTo(i) {
+  const screen = $('screen'), el = $(`day-${i}`), bar = screen.querySelector('.jump');
+  if (!el) return;
+  screen.scrollTop += el.getBoundingClientRect().top - screen.getBoundingClientRect().top - (bar ? bar.offsetHeight : 0) - 4;
+  el.querySelector('.box')?.animate?.([{ boxShadow: '0 0 0 3px var(--accent)' }, { boxShadow: '0 0 0 0 transparent' }], { duration: 900 });
+  const chip = screen.querySelector(`.jd[data-jump="${i}"]`);
+  if (chip) { chip.parentElement.scrollLeft = chip.offsetLeft - 16; screen.querySelectorAll('.jd').forEach((b) => b.classList.toggle('on', b === chip)); }
+}
+
 function whenBadge(t) {
   const today = displayToday(), until = L.daysBetween(today, t.startDate);
   if (until > 1) return `<span class="badge">In ${until} days</span>`;
@@ -441,8 +491,38 @@ function tripContext() {
   const trip = selected(trips);
   if (!trip) return null;
   const byId = Object.fromEntries(all.map((r) => [r.id, r]));
-  const items = trip.reservationIds.map((id) => byId[id]);
-  return { all, trips, trip, byId, items, days: L.buildTimeline(trip, all) };
+  const people = L.tripPeople(trip.reservationIds.map((id) => byId[id]));
+  const who = people.find((p) => p === S.who[trip.id]) ?? null;
+  // One person's view: only their bookings (and shared ones), over the days they're there.
+  let view = trip;
+  if (who) {
+    // Their own flights bound their stay when there are any (a friend leaving early skips the shared last hotel).
+    let ids = trip.reservationIds.filter((id) => L.isFor(byId[id], who));
+    const span = (list) => list.flatMap((id) => [byId[id].start.local, (byId[id].end ?? byId[id].start).local].map(L.datePart)).sort();
+    const legs = ids.filter((id) => ['flight', 'train'].includes(byId[id].kind) && byId[id].travelers?.length);
+    const d = span(legs.length >= 2 ? legs : ids), from = d[0], to = d[d.length - 1];
+    const leave = legs.length >= 2 ? legs.map((id) => L.datePart(byId[id].start.local)).sort().pop() : '9999';
+    ids = ids.filter((id) => { const r = byId[id], a = L.datePart(r.start.local);
+      return a <= to && L.datePart((r.end ?? r.start).local) >= from && !(r.kind === 'lodging' && a >= leave); });
+    if (ids.length) view = { ...trip, reservationIds: ids, startDate: from, endDate: to };
+  }
+  const items = view.reservationIds.map((id) => byId[id]);
+  return { all, trips, trip, view, byId, items, people, who, days: L.buildTimeline(view, all) };
+}
+
+function whoBar(c) {
+  if (c.people.length < 2) return '';
+  const chip = (p, label) => `<button class="chip" data-who="${esc(p ?? '')}" aria-pressed="${c.who === p}">${esc(label)}</button>`;
+  return `<div class="whobar" role="group" aria-label="Show the itinerary for"><span class="sec">${icon('people')}</span>
+    ${chip(null, 'Everyone')}${c.people.map((p) => chip(p, L.firstName(p))).join('')}</div>`;
+}
+
+function removedList(c) {
+  const t = c.trip, gone = rawAll().filter((r) => S.removed.includes(r.id) && L.datePart(r.start.local) >= L.addDays(t.startDate, -1) && L.datePart(r.start.local) <= L.addDays(t.endDate, 1));
+  if (!gone.length) return '';
+  return `<details class="removed"><summary>${plural(gone.length, 'item')} removed from this trip</summary>
+    ${gone.map((r) => `<div><span class="txt"><b>${esc(r.title)}</b><span class="sec">${esc(L.formatDay(L.datePart(r.start.local)))}</span></span><button class="btn sm" data-restore="${esc(r.id)}">Restore</button></div>`).join('')}
+    <p class="faint">Removed items stay off the trip and your calendar, even when Gmail is scanned again.</p></details>`;
 }
 
 function timelineView() {
@@ -452,20 +532,21 @@ function timelineView() {
   const ideas = S.hideIdeas ? [] : suggestionsFor(c);
   const region = regionFor(trip, byId);
   const nights = L.daysBetween(trip.startDate, trip.endDate);
-  const sights = items.filter((r) => r.kind === 'sights').flatMap((r) => r.sights);
-  const stats = [['Nights', nights], ['Flights', items.filter((r) => r.kind === 'flight').length], ['Stays', items.filter((r) => r.kind === 'lodging').length],
-    ['Sights', sights.length ? `${sights.filter((s) => s.done).length}<span class="faint" style="font-weight:400">/${sights.length}</span>` : 0]];
+  const checks = L.tripChecks(days, c.all);
   return `
     <div class="hero">${scene(region)}${REGIONS[region].label ? `<span class="place">${esc(REGIONS[region].label)}</span>` : ''}
       <div class="cap">
       ${whenBadge(trip)}
       ${S.editing ? `<input class="title-input" id="rename" value="${esc(trip.name)}" aria-label="Trip name">`
         : `<button class="title-btn" id="title" title="Rename trip"><h1>${esc(trip.name)}</h1></button>`}
-      <span class="when">${L.formatRange(trip.startDate, trip.endDate)}</span>
+      <span class="when">${L.formatRange(trip.startDate, trip.endDate)} · ${plural(nights, 'night')}${c.people.length > 1 ? ` · ${c.people.length} travellers` : ''}</span>
     </div></div>
-    <div class="stats">${stats.map(([k, v]) => `<div><b>${v}</b><span>${k}</span></div>`).join('')}</div>
+    ${whoBar(c)}
+    ${jumpBar(days, checks)}
+    ${checksCard(days, checks)}
     ${ideasCard(c, ideas)}
-    ${days.map((d, i) => dayBlock(d, i, days, byId, ideas.filter((sg) => sg.dayIndex === i))).join('')}`;
+    ${days.map((d, i) => dayBlock(d, i, days, byId, ideas.filter((sg) => sg.dayIndex === i), c)).join('')}
+    ${removedList(c)}`;
 }
 
 function emptyView() {
@@ -958,7 +1039,7 @@ function render() {
   if (S.editing) { const i = $('rename'); i.focus(); i.select(); }
   const todayEl = screen.querySelector('.day.today');
   const key = S.mode + S.tripId;
-  if (S.tab === 'timeline' && !S.tour && todayEl && lastScrolled !== key) { lastScrolled = key; screen.scrollTop = todayEl.offsetTop - 16; }
+  if (S.tab === 'timeline' && !S.tour && todayEl && lastScrolled !== key) { lastScrolled = key; jumpTo(+todayEl.id.slice(4)); }
   window.claude?.hot?.snapshot?.(snap);
 }
 
@@ -1020,8 +1101,17 @@ document.addEventListener('click', (e) => {
   const nx = t.closest('[data-next]'); if (nx) return set({ dismissed: [...S.dismissed, nx.dataset.next] });
   const sk = t.closest('[data-skip]'); if (sk) return set({ skipSlots: [...S.skipSlots, sk.dataset.skip] });
   if (t.closest('#ideas-all')) return acceptIdeas(suggestionsFor(tripContext()).map((sg) => sg.key));
-  if (t.closest('#ideas-hide')) return set({ hideIdeas: true });
-  if (t.closest('#ideas-show')) return set({ hideIdeas: false });
+  if (t.closest('#ideas-toggle')) return set({ hideIdeas: !S.hideIdeas });
+  const whoB = t.closest('[data-who]'); if (whoB) { const tr = tripContext().trip; return set({ who: { ...S.who, [tr.id]: whoB.dataset.who || null } }); }
+  const fb = t.closest('[data-for]');
+  if (fb) {
+    const [id, p] = fb.dataset.for.split('|'), c = tripContext(), r = c.byId[id];
+    const cur = c.people.filter((x) => L.isFor(r, x)), next = cur.includes(p) ? cur.filter((x) => x !== p) : [...cur, p];
+    if (!next.length) return; // someone has to be on it; use Remove instead
+    return set({ trav: { ...S.trav, [id]: next.length === c.people.length ? [] : c.people.filter((x) => next.includes(x)) } });
+  }
+  const rs = t.closest('[data-restore]'); if (rs) return set({ removed: S.removed.filter((x) => x !== rs.dataset.restore) });
+  const jb = t.closest('[data-jump]'); if (jb) return jumpTo(+jb.dataset.jump);
   const ci = t.closest('[data-city-ideas]'); if (ci) return getCityIdeas(ci.dataset.cityIdeas);
   const tb = t.closest('[data-tour]'); if (tb) return set({ tour: { plan: tb.dataset.tour, day: +tb.dataset.day }, story: [] });
   const sb = t.closest('[data-story]'); if (sb) { const k = sb.dataset.story; return set({ story: S.story.includes(k) ? S.story.filter((x) => x !== k) : [...S.story, k] }); }
@@ -1044,7 +1134,7 @@ document.addEventListener('click', (e) => {
   const rm = t.closest('[data-remove]');
   if (rm) {
     const r = data().all.find((x) => x.id === rm.dataset.remove);
-    return dialog('Remove from trip?', `“${r?.title}” will be removed from this trip and your calendar.`, [{ text: 'Cancel' }, { text: 'Remove', cls: 'danger', run: () => set({ removed: [...S.removed, rm.dataset.remove] }) }]);
+    return dialog('Remove from trip?', `“${r?.title}” comes off this trip and your calendar, and stays off when Gmail is scanned again. You can restore it from the bottom of the trip.`, [{ text: 'Cancel' }, { text: 'Remove', cls: 'danger', run: () => set({ removed: [...S.removed, rm.dataset.remove] }) }]);
   }
   if (t.closest('a, .details')) return;
   const row = t.closest('[data-entry]');

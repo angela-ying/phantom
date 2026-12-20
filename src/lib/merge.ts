@@ -1,3 +1,4 @@
+import { mergePeople } from '@/lib/people';
 import type { Reservation } from '@/lib/types';
 
 /**
@@ -27,8 +28,13 @@ export function mergeReservations(
     if (prev.confidence === 'structured' && r.confidence === 'heuristic') continue;
     const prevAt = prev.source?.receivedAt ?? '';
     const newAt = r.source?.receivedAt ?? '';
+    // Airlines often send one email per passenger for the same booking: keep everyone.
+    const travelers = prev.travelers?.length && r.travelers?.length ? mergePeople(prev.travelers, r.travelers) : undefined;
     if (newAt >= prevAt || (prev.confidence === 'heuristic' && r.confidence === 'structured')) {
-      next[r.id] = r;
+      next[r.id] = travelers ? { ...r, travelers } : r;
+      updated++;
+    } else if (travelers && travelers.length > prev.travelers!.length) {
+      next[r.id] = { ...prev, travelers };
       updated++;
     }
   }
