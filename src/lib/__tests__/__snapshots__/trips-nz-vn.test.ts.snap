@@ -1,0 +1,29 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`New Zealand plans every city around the flights and the booked Milford tour 1`] = `
+[
+  "2027-02-03 afternoon Auckland: Waterfront & Sky Tower",
+  "2027-02-04 full-day Auckland: Waiheke Island day trip",
+  "2027-02-05 morning Auckland: Auckland Museum & Parnell",
+  "2027-02-05 evening Rotorua: The Redwoods",
+  "2027-02-06 full-day Rotorua: Hobbiton day trip",
+  "2027-02-07 evening Queenstown: Sunset on Queenstown Bay",
+  "2027-02-09 morning Queenstown: Skyline & the lakefront",
+  "2027-02-09 afternoon Queenstown: Arrowtown",
+]
+`;
+
+exports[`Vietnam plans each city and skips the booked Hạ Long cruise 1`] = `
+[
+  "2027-03-03 afternoon Hanoi: Hoàn Kiếm Lake & the Old Quarter",
+  "2027-03-04 full-day Hanoi: Ninh Bình day trip",
+  "2027-03-06 afternoon Hoi An: Hội An Ancient Town",
+  "2027-03-06 evening Hoi An: Lanterns on the Thu Bồn",
+  "2027-03-07 morning Hoi An: Villages & An Bàng Beach by bike",
+  "2027-03-08 morning Hoi An: Mỹ Sơn Sanctuary",
+  "2027-03-09 evening Ho Chi Minh City: Saigon after dark",
+  "2027-03-10 full-day Ho Chi Minh City: Mekong Delta day trip",
+  "2027-03-11 morning Ho Chi Minh City: Colonial Saigon",
+  "2027-03-11 afternoon Ho Chi Minh City: War Remnants Museum & Bến Thành",
+]
+`;

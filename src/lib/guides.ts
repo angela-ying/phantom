@@ -3,9 +3,11 @@
  * Sights not covered here can get a guide written for them on demand.
  */
 
+import { NZ_GUIDES } from '@/lib/content/nz';
+import { VN_GUIDES } from '@/lib/content/vietnam';
 import type { Sight, SightGuide } from '@/lib/types';
 
-const GUIDES: Record<string, SightGuide> = {
+const BASE_GUIDES: Record<string, SightGuide> = {
   /* ---------- Lisbon ---------- */
   'Miradouro de Santa Luzia': {
     blurb: 'A tiled terrace looking down over the rooftops of Alfama to the river.',
@@ -654,6 +656,8 @@ const GUIDES: Record<string, SightGuide> = {
     visitMinutes: 30,
   },
 };
+
+const GUIDES: Record<string, SightGuide> = { ...BASE_GUIDES, ...NZ_GUIDES, ...VN_GUIDES };
 
 /** Names are matched without accents, case or punctuation. */
 export const nameKey = (name: string) =>

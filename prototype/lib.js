@@ -26,6 +26,7 @@ var PhantomLib = (() => {
     addDays: () => addDays,
     bestOrder: () => bestOrder,
     buildTimeline: () => buildTimeline,
+    cityKey: () => cityKey,
     currentOrNextTrip: () => currentOrNextTrip,
     datePart: () => datePart,
     dayStops: () => dayStops,
@@ -337,14 +338,14 @@ var PhantomLib = (() => {
     const day = days[index];
     const byId = new Map(reservations.map((r) => [r.id, r]));
     const out = [];
-    const push = (s2, p) => {
+    const push = (s4, p) => {
       if (!located(p)) return;
       const prev = out[out.length - 1];
       if (prev && distanceKm(prev, p) < 0.05) {
-        if (s2.time && !prev.time) prev.time = s2.time;
+        if (s4.time && !prev.time) prev.time = s4.time;
         return;
       }
-      out.push({ ...s2, lat: p.lat, lng: p.lng });
+      out.push({ ...s4, lat: p.lat, lng: p.lng });
     };
     const lastNight = index > 0 ? days[index - 1].stay : void 0;
     if (lastNight) {
@@ -375,7 +376,7 @@ var PhantomLib = (() => {
           push({ ...base, name: r.title }, e.key.endsWith(":end") ? r.dropoff ?? r.pickup : r.pickup);
           break;
         case "sights":
-          r.sights.forEach((s2, i) => push({ ...base, key: `${r.id}:${s2.id}`, time: i === 0 ? e.time : void 0, name: s2.name }, s2.place));
+          r.sights.forEach((s4, i) => push({ ...base, key: `${r.id}:${s4.id}`, time: i === 0 ? e.time : void 0, name: s4.name }, s4.place));
           break;
         default:
           push({ ...base, name: r.title }, r.place);
@@ -401,7 +402,7 @@ var PhantomLib = (() => {
   }
   function directionsUrl(stops) {
     if (stops.length < 2) return void 0;
-    return `https://www.google.com/maps/dir/${stops.map((s2) => `${s2.lat.toFixed(5)},${s2.lng.toFixed(5)}`).join("/")}`;
+    return `https://www.google.com/maps/dir/${stops.map((s4) => `${s4.lat.toFixed(5)},${s4.lng.toFixed(5)}`).join("/")}`;
   }
 
   // src/lib/sights.ts
@@ -700,8 +701,1223 @@ var PhantomLib = (() => {
     });
   }
 
+  // src/lib/content/nz.ts
+  var s = (name, lat, lng) => ({ name, lat, lng });
+  var NZ_AREAS = [
+    /* Auckland */
+    {
+      id: "akl-waterfront",
+      city: "Auckland",
+      name: "Waterfront & Sky Tower",
+      hours: 3,
+      parts: ["afternoon", "morning"],
+      blurb: "Up the Sky Tower, then along the harbour from Britomart to Wynyard Quarter.",
+      sights: [s("Sky Tower", -36.8485, 174.7621), s("Britomart", -36.8442, 174.7682), s("Viaduct Harbour", -36.8433, 174.759), s("Wynyard Quarter", -36.8402, 174.7568)]
+    },
+    {
+      id: "akl-domain",
+      city: "Auckland",
+      name: "Auckland Museum & Parnell",
+      hours: 3,
+      parts: ["morning", "afternoon"],
+      blurb: "The best M\u0101ori and Pacific collection anywhere, the Domain glasshouses and Parnell\u2019s villas.",
+      sights: [s("Auckland War Memorial Museum", -36.8604, 174.7778), s("Auckland Domain Wintergardens", -36.8615, 174.774), s("Parnell", -36.856, 174.779)]
+    },
+    {
+      id: "akl-volcanoes",
+      city: "Auckland",
+      name: "Mount Eden & One Tree Hill",
+      hours: 3,
+      parts: ["afternoon", "morning"],
+      blurb: "Two of Auckland\u2019s volcanic cones, with views over the whole isthmus.",
+      sights: [s("Maungawhau / Mount Eden", -36.8767, 174.764), s("Cornwall Park", -36.896, 174.784), s("Maungakiekie / One Tree Hill", -36.9003, 174.783)]
+    },
+    {
+      id: "akl-waiheke",
+      city: "Auckland",
+      name: "Waiheke Island day trip",
+      hours: 8,
+      parts: ["morning"],
+      fullDay: true,
+      skipIfBooked: ["waiheke"],
+      blurb: "A 40-minute ferry to beaches, vineyards and a relaxed island village.",
+      sights: [s("Matiatia Wharf", -36.7795, 174.9905), s("Oneroa", -36.786, 175.009), s("Onetangi Beach", -36.787, 175.071)]
+    },
+    {
+      id: "akl-waitomo",
+      city: "Auckland",
+      name: "Waitomo Glowworm Caves day trip",
+      hours: 9,
+      parts: ["morning"],
+      fullDay: true,
+      skipIfBooked: ["waitomo"],
+      blurb: "A boat ride under a ceiling of glowworms, two and a half hours south of the city.",
+      sights: [s("Waitomo Glowworm Caves", -38.261, 175.104), s("Ruakuri Cave", -38.269, 175.083)]
+    },
+    /* Rotorua */
+    {
+      id: "rot-tepuia",
+      city: "Rotorua",
+      name: "Te Puia & Whakarewarewa",
+      hours: 3,
+      parts: ["morning", "afternoon"],
+      blurb: "Geysers, boiling mud and a M\u0101ori village where people still cook in the hot pools.",
+      sights: [s("Te Puia", -38.163, 176.25), s("Whakarewarewa Living M\u0101ori Village", -38.162, 176.256)]
+    },
+    {
+      id: "rot-lakefront",
+      city: "Rotorua",
+      name: "Lakefront & Government Gardens",
+      hours: 2,
+      parts: ["afternoon", "morning"],
+      blurb: "The Tudor-style bath house, free steaming mud pools and a lakeside M\u0101ori village.",
+      sights: [s("Kuirau Park", -38.1335, 176.2425), s("\u014Chinemutu", -38.13, 176.248), s("Government Gardens", -38.1395, 176.258)]
+    },
+    {
+      id: "rot-redwoods",
+      city: "Rotorua",
+      name: "The Redwoods",
+      hours: 2,
+      parts: ["morning", "afternoon", "evening"],
+      blurb: "A forest of giant Californian redwoods with a lantern-lit walkway in the treetops.",
+      sights: [s("The Redwoods", -38.158, 176.274), s("Redwoods Treewalk", -38.1586, 176.2745)]
+    },
+    {
+      id: "rot-evening",
+      city: "Rotorua",
+      name: "Hot pools & Eat Streat",
+      hours: 3,
+      parts: ["evening"],
+      blurb: "A soak in lakeside mineral pools, then dinner on the town\u2019s restaurant street.",
+      sights: [s("Polynesian Spa", -38.137, 176.259), s("Eat Streat", -38.137, 176.253)]
+    },
+    {
+      id: "rot-hobbiton",
+      city: "Rotorua",
+      name: "Hobbiton day trip",
+      hours: 6,
+      parts: ["morning"],
+      fullDay: true,
+      skipIfBooked: ["hobbiton"],
+      blurb: "The Shire from the Lord of the Rings films, on a working farm an hour away.",
+      sights: [s("Hobbiton Movie Set", -37.8721, 175.6828), s("The Green Dragon Inn", -37.8718, 175.6833)]
+    },
+    {
+      id: "rot-taupo",
+      city: "Rotorua",
+      name: "Wai-O-Tapu & Taup\u014D day trip",
+      hours: 8,
+      parts: ["morning"],
+      fullDay: true,
+      skipIfBooked: ["wai-o-tapu", "waiotapu"],
+      blurb: "Technicolour thermal pools, then the roaring Huka Falls and New Zealand\u2019s biggest lake.",
+      sights: [s("Wai-O-Tapu", -38.356, 176.37), s("Huka Falls", -38.649, 176.089), s("Lake Taup\u014D", -38.6857, 176.0702)]
+    },
+    /* Taupō */
+    {
+      id: "tpo-falls",
+      city: "Taup\u014D",
+      name: "Huka Falls & the lakefront",
+      hours: 3,
+      parts: ["morning", "afternoon"],
+      blurb: "The Waikato River forced through a narrow gorge, and the lake that fills a volcano.",
+      sights: [s("Huka Falls", -38.649, 176.089), s("Lake Taup\u014D", -38.6857, 176.0702)]
+    },
+    /* Wellington */
+    {
+      id: "wlg-tepapa",
+      city: "Wellington",
+      name: "Te Papa & the waterfront",
+      hours: 3,
+      parts: ["morning", "afternoon"],
+      blurb: "The national museum, then the harbour walk round to Oriental Bay.",
+      sights: [s("Te Papa", -41.2905, 174.782), s("Oriental Bay", -41.292, 174.791)]
+    },
+    {
+      id: "wlg-cablecar",
+      city: "Wellington",
+      name: "Cable car, Botanic Garden & Parliament",
+      hours: 3,
+      parts: ["afternoon", "morning"],
+      blurb: "Ride up to the gardens, walk down through the roses, finish at the Beehive.",
+      sights: [s("Wellington Cable Car", -41.2852, 174.7761), s("Wellington Botanic Garden", -41.282, 174.768), s("The Beehive", -41.2785, 174.7762)]
+    },
+    {
+      id: "wlg-evening",
+      city: "Wellington",
+      name: "Mount Victoria & Cuba Street",
+      hours: 3,
+      parts: ["evening"],
+      blurb: "Sunset over the harbour from the lookout, then dinner on the city\u2019s liveliest street.",
+      sights: [s("Mount Victoria Lookout", -41.2963, 174.7943), s("Cuba Street", -41.295, 174.7745)]
+    },
+    /* Christchurch */
+    {
+      id: "chc-centre",
+      city: "Christchurch",
+      name: "The rebuilt city centre",
+      hours: 3,
+      parts: ["morning", "afternoon"],
+      blurb: "How the city came back after the 2011 earthquake, from the cathedral to the river.",
+      sights: [s("ChristChurch Cathedral", -43.531, 172.637), s("Cardboard Cathedral", -43.5335, 172.643), s("New Regent Street", -43.529, 172.639), s("Riverside Market", -43.532, 172.634)]
+    },
+    {
+      id: "chc-gardens",
+      city: "Christchurch",
+      name: "Botanic Gardens & the Avon",
+      hours: 2,
+      parts: ["afternoon", "morning"],
+      blurb: "A punt down the river past one of the finest gardens in the country.",
+      sights: [s("Christchurch Botanic Gardens", -43.5305, 172.621), s("Antigua Boat Sheds", -43.535, 172.624)]
+    },
+    {
+      id: "chc-akaroa",
+      city: "Christchurch",
+      name: "Akaroa day trip",
+      hours: 8,
+      parts: ["morning"],
+      fullDay: true,
+      skipIfBooked: ["akaroa"],
+      blurb: "A French-flavoured harbour village in an old volcano, with dolphins in the bay.",
+      sights: [s("Akaroa", -43.8037, 172.968), s("Akaroa Harbour", -43.83, 172.95)]
+    },
+    /* Queenstown */
+    {
+      id: "zqn-town",
+      city: "Queenstown",
+      name: "Skyline & the lakefront",
+      hours: 3,
+      parts: ["afternoon", "morning"],
+      blurb: "Up the gondola for the view, then the gardens and the old steamship on the lake.",
+      sights: [s("Skyline Queenstown", -45.031, 168.657), s("Queenstown Gardens", -45.037, 168.662), s("TSS Earnslaw", -45.033, 168.659)]
+    },
+    {
+      id: "zqn-arrowtown",
+      city: "Queenstown",
+      name: "Arrowtown",
+      hours: 3,
+      parts: ["morning", "afternoon"],
+      blurb: "A gold-rush town 20 minutes away, with the restored huts of its Chinese miners.",
+      sights: [s("Arrowtown", -44.941, 168.832), s("Arrowtown Chinese Settlement", -44.94, 168.829), s("Lakes District Museum", -44.9415, 168.833)]
+    },
+    {
+      id: "zqn-evening",
+      city: "Queenstown",
+      name: "Sunset on Queenstown Bay",
+      hours: 2,
+      parts: ["evening"],
+      blurb: "The bay beach at golden hour, then the town\u2019s famous burger.",
+      sights: [s("Queenstown Bay", -45.033, 168.661), s("Fergburger", -45.0322, 168.6585)]
+    },
+    {
+      id: "zqn-milford",
+      city: "Queenstown",
+      name: "Milford Sound day trip",
+      hours: 12,
+      parts: ["morning"],
+      fullDay: true,
+      skipIfBooked: ["milford"],
+      blurb: "A long, spectacular drive through Fiordland to the most famous fiord in the country.",
+      sights: [s("Mirror Lakes", -45.038, 168.045), s("Homer Tunnel", -44.767, 168.079), s("Milford Sound", -44.6414, 167.8974)]
+    },
+    /* Wānaka */
+    {
+      id: "wka-lake",
+      city: "Wanaka",
+      name: "Lake W\u0101naka & the famous tree",
+      hours: 3,
+      parts: ["morning", "afternoon", "evening"],
+      blurb: "The lakefront, the willow that grows in the water, and a house of optical illusions.",
+      sights: [s("That Wanaka Tree", -44.699, 169.118), s("W\u0101naka lakefront", -44.697, 169.137), s("Puzzling World", -44.699, 169.16)]
+    },
+    /* Takapō / Lake Tekapo */
+    {
+      id: "tek-stars",
+      city: "Lake Tekapo",
+      name: "Church of the Good Shepherd & the stars",
+      hours: 3,
+      parts: ["evening", "afternoon"],
+      blurb: "A stone chapel on a turquoise lake, and some of the darkest skies on Earth.",
+      sights: [s("Church of the Good Shepherd", -44.005, 170.485), s("Mount John Observatory", -43.986, 170.465)]
+    },
+    {
+      id: "tek-aoraki",
+      city: "Lake Tekapo",
+      name: "Aoraki / Mount Cook day trip",
+      hours: 8,
+      parts: ["morning"],
+      fullDay: true,
+      blurb: "A flat walk to a glacier lake beneath New Zealand\u2019s highest mountain.",
+      sights: [s("Hooker Valley Track", -43.718, 170.093), s("Tasman Glacier viewpoint", -43.69, 170.165)]
+    }
+  ];
+  var NZ_GUIDES = {
+    "Sky Tower": {
+      blurb: "Auckland\u2019s 328-metre needle, with a glass floor and a view of the whole region.",
+      story: ["Opened in 1997, the tower was for years the tallest freestanding structure in the Southern Hemisphere. From the main deck you can see the harbour, the islands of the Hauraki Gulf and the volcanic cones that dot the city."],
+      lookFor: ["The glass floor panels on the main observation level", "People leaping off the SkyJump, a cable-controlled base jump"],
+      tip: "Go just before sunset to see the city by day and by night.",
+      visitMinutes: 60
+    },
+    Britomart: {
+      blurb: "A few blocks of restored Victorian and Edwardian warehouses around the old Chief Post Office.",
+      story: ["Britomart grew up on land reclaimed from the harbour in the 19th century. Its brick warehouses were restored from the 2000s into shops, bars and restaurants, and the 1912 Chief Post Office became the entrance to the city\u2019s main train station."],
+      visitMinutes: 30
+    },
+    "Viaduct Harbour": {
+      blurb: "The marina rebuilt for Auckland\u2019s first America\u2019s Cup defence.",
+      story: ["The old commercial basin was transformed in the late 1990s to host the America\u2019s Cup in 2000, which New Zealand had won in 1995. Superyachts, bars and the New Zealand Maritime Museum now line the water."],
+      lookFor: ["The New Zealand Maritime Museum on the eastern side"],
+      visitMinutes: 30
+    },
+    "Wynyard Quarter": {
+      blurb: "A former industrial wharf turned into Auckland\u2019s waterfront playground.",
+      story: ["Fuel tanks and fishing sheds once filled this wharf. Since 2011 it has opened up to the public, with old silos kept as landmarks, a lifting bridge and restaurants by the fish market."],
+      lookFor: ["Silo Park, where old cement silos host outdoor films in summer"],
+      visitMinutes: 40
+    },
+    "Auckland War Memorial Museum": {
+      blurb: "A neoclassical war memorial on a hilltop, holding the world\u2019s finest M\u0101ori and Pacific collections.",
+      story: [
+        "The museum opened in its current building in 1929 as a memorial to Aucklanders who died in the First World War. Its halls of remembrance list the names of the fallen.",
+        "Downstairs, the M\u0101ori court holds Hotunui, a fully carved meeting house from the 1870s, and Te Toki a Tapiri, a war canoe carved from a single t\u014Dtara tree."
+      ],
+      lookFor: ["Hotunui, the carved meeting house", "The daily M\u0101ori cultural performance"],
+      visitMinutes: 120
+    },
+    "Auckland Domain Wintergardens": {
+      blurb: "Two early 20th-century glasshouses, one tropical and one temperate, around a courtyard pool.",
+      story: ["The Domain is Auckland\u2019s oldest park, built around an old volcanic crater. The Wintergardens\u2019 Victorian-style glasshouses face each other across a sunken courtyard and fernery."],
+      visitMinutes: 30
+    },
+    Parnell: {
+      blurb: "One of Auckland\u2019s oldest suburbs, full of wooden villas, caf\xE9s and boutiques.",
+      story: ["Parnell was settled from the 1840s. Its main street keeps many colonial-era buildings, and nearby are the Holy Trinity Cathedral and the Parnell Rose Gardens."],
+      tip: "The rose gardens are at their best from November to March.",
+      visitMinutes: 45
+    },
+    "Maungawhau / Mount Eden": {
+      blurb: "Auckland\u2019s highest volcanic cone, with a deep grassy crater and 360\xB0 views.",
+      story: ["Maungawhau is one of about 50 volcanoes in the Auckland volcanic field. Its slopes still show the terraces of a M\u0101ori p\u0101 (fortified village). The crater is sacred, so walk around its rim, not into it."],
+      tip: "Cars are no longer allowed to the top; walk up from the base in about 20 minutes.",
+      visitMinutes: 45
+    },
+    "Cornwall Park": {
+      blurb: "A farm park in the middle of the city, with sheep grazing under the trees.",
+      story: ["Sir John Logan Campbell, often called the father of Auckland, gave the park to the people of New Zealand in 1901. It is still a working farm."],
+      visitMinutes: 30
+    },
+    "Maungakiekie / One Tree Hill": {
+      blurb: "The largest p\u0101 site in New Zealand, crowned by an obelisk.",
+      story: ["Before Europeans arrived, thousands of people lived on the terraced slopes of this cone. The lone pine that gave it its English name was attacked by protesters and removed in 2000; native trees were planted at the summit in 2016."],
+      lookFor: ["The grave of Sir John Logan Campbell beside the obelisk"],
+      visitMinutes: 45
+    },
+    "Matiatia Wharf": {
+      blurb: "Where the ferry from downtown Auckland lands on Waiheke.",
+      story: ["Waiheke is the second-largest island in the Hauraki Gulf. From the wharf, buses and taxis run to the village of Oneroa and the vineyards."],
+      tip: "An island bus pass is the easiest way to get around.",
+      visitMinutes: 10
+    },
+    Oneroa: {
+      blurb: "Waiheke\u2019s main village, on a ridge above a sheltered beach.",
+      story: ["Oneroa has caf\xE9s, galleries and a beach a short walk below the main street. Many of the island\u2019s wineries are a few minutes away by bus."],
+      visitMinutes: 60
+    },
+    "Onetangi Beach": {
+      blurb: "A long sandy beach on the island\u2019s north side.",
+      story: ["Onetangi is the island\u2019s longest beach, with beachfront restaurants and calm water in summer."],
+      visitMinutes: 60
+    },
+    "Waitomo Glowworm Caves": {
+      blurb: "Limestone caves where thousands of glowworms light the ceiling like stars.",
+      story: [
+        "The caves were first explored in 1887 by the M\u0101ori chief Tane Tinorau and the English surveyor Fred Mace, who floated in on a raft. Descendants of Tinorau still work here.",
+        "The glowworms are the larvae of a native fungus gnat. They hang sticky threads to catch insects drawn to their light."
+      ],
+      tip: "Photos aren\u2019t allowed in the glowworm grotto. Tours are timed; book ahead.",
+      visitMinutes: 60
+    },
+    "Ruakuri Cave": {
+      blurb: "A cave entered by a spiral ramp, with glowworms and limestone formations.",
+      story: ["Ruakuri means \u201Cden of dogs\u201D, after wild dogs that once lived at the entrance. A walkway winds through its chambers, which you can visit on a longer guided tour."],
+      visitMinutes: 120
+    },
+    "Te Puia": {
+      blurb: "A geothermal valley with the Southern Hemisphere\u2019s biggest active geyser.",
+      story: [
+        "P\u014Dhutu geyser erupts once or twice an hour, sometimes up to 30 metres high. Around it are boiling mud pools and silica terraces.",
+        "Te Puia is also home to the national schools of M\u0101ori carving and weaving, where you can watch students at work."
+      ],
+      lookFor: ["P\u014Dhutu erupting", "The carving school", "The kiwi house"],
+      visitMinutes: 120
+    },
+    "Whakarewarewa Living M\u0101ori Village": {
+      blurb: "A village where the T\u016Bhourangi Ng\u0101ti W\u0101hiao people live and cook with geothermal heat.",
+      story: ["Families have lived among these hot springs for generations. Residents guide visitors through the village and show how food is cooked in steam boxes and boiling pools."],
+      tip: "Try corn cooked in the hot pool.",
+      visitMinutes: 75
+    },
+    "Kuirau Park": {
+      blurb: "A free public park with steaming lakes and bubbling mud pools.",
+      story: ["Thermal activity here is so lively that a hydrothermal eruption in 2001 threw mud and rocks across the park. Paths wind between fenced pools, and there are free hot foot baths."],
+      visitMinutes: 30
+    },
+    "\u014Chinemutu": {
+      blurb: "A lakeside M\u0101ori village with steam rising between the houses.",
+      story: ["\u014Chinemutu is the home of Ng\u0101ti Whakaue. St Faith\u2019s Church, built in 1914, has a window where a figure of Christ in a M\u0101ori cloak seems to walk on the lake outside."],
+      lookFor: ["The etched window in St Faith\u2019s Church", "The carved meeting house Tama-te-Kapua"],
+      tip: "This is a living village: be respectful and don\u2019t enter the marae without an invitation.",
+      visitMinutes: 30
+    },
+    "Government Gardens": {
+      blurb: "Formal gardens around Rotorua\u2019s Tudor-style bath house.",
+      story: ["Ng\u0101ti Whakaue gifted the land in the 1880s. The Bath House, opened in 1908 as a spa, became the Rotorua Museum; it has been closed for earthquake strengthening since 2016 but is still the town\u2019s most photographed building."],
+      visitMinutes: 30
+    },
+    "The Redwoods": {
+      blurb: "Giant Californian redwoods planted as an experiment over a century ago.",
+      story: ["The trees were planted from 1901 to test which timbers would grow well in New Zealand. The redwoods thrived and now tower over walking and biking trails."],
+      visitMinutes: 60
+    },
+    "Redwoods Treewalk": {
+      blurb: "A walkway of suspension bridges strung between the redwoods.",
+      story: ["The walkway runs about 20 metres above the forest floor. At night it is lit by lanterns designed by the New Zealand designer David Trubridge."],
+      tip: "Go after dark for the lanterns.",
+      visitMinutes: 45
+    },
+    "Polynesian Spa": {
+      blurb: "Mineral hot pools on the edge of Lake Rotorua.",
+      story: ["People have bathed in the springs here since the 1870s, when a priest said the water eased his arthritis. Today there are acidic and alkaline pools looking over the lake."],
+      visitMinutes: 90
+    },
+    "Eat Streat": {
+      blurb: "A covered street of restaurants at the lake end of Tutanekai Street.",
+      story: ["Rotorua\u2019s main dining strip, with everything from M\u0101ori-inspired dishes to pizza."],
+      visitMinutes: 75
+    },
+    "Hobbiton Movie Set": {
+      blurb: "The Shire, built on a sheep farm for the Lord of the Rings and The Hobbit.",
+      story: ["Peter Jackson\u2019s location scouts spotted the Alexander family farm in 1998. The set was rebuilt to last for The Hobbit films, with 44 hobbit holes, gardens and the Mill."],
+      tip: "Visits are by guided tour only; book well ahead.",
+      visitMinutes: 120
+    },
+    "The Green Dragon Inn": {
+      blurb: "The Shire\u2019s pub, where tours end with a drink.",
+      story: ["Built as a full working inn for the films, it serves ales and ginger beer brewed for the set."],
+      visitMinutes: 20
+    },
+    "Wai-O-Tapu": {
+      blurb: "The most colourful thermal area in New Zealand.",
+      story: [
+        "Wai-O-Tapu means \u201Csacred waters\u201D. The Champagne Pool, about 65 metres across and around 74\xB0C, is rimmed in orange from mineral deposits, and the Devil\u2019s Bath is a startling lime green.",
+        "The Lady Knox Geyser is set off every morning at 10:15 with soap, a trick said to have been discovered by prisoners washing their clothes in it in the early 1900s."
+      ],
+      tip: "Arrive by 10 am to see Lady Knox, which is a short drive from the main entrance.",
+      visitMinutes: 90
+    },
+    "Huka Falls": {
+      blurb: "The Waikato River forced through a narrow gorge in a torrent of blue-white water.",
+      story: ["The country\u2019s longest river narrows here from about 100 metres to around 15, pushing more than 200,000 litres a second over the falls."],
+      tip: "The footbridge over the gorge is the best view.",
+      visitMinutes: 30
+    },
+    "Lake Taup\u014D": {
+      blurb: "New Zealand\u2019s largest lake, filling the crater of a supervolcano.",
+      story: ["The lake fills a caldera formed by enormous eruptions; the most recent big one, around 1,800 years ago, was among the most violent in the world in the last 5,000 years."],
+      lookFor: ["The Ng\u0101toroirangi rock carvings at Mine Bay, reached by boat"],
+      visitMinutes: 45
+    },
+    "Te Papa": {
+      blurb: "New Zealand\u2019s national museum, free and endlessly varied.",
+      story: ["Te Papa Tongarewa opened on the waterfront in 1998. It covers the country\u2019s nature, history and art, and includes a working marae."],
+      lookFor: ["The Gallipoli exhibition, with giant figures made by Weta Workshop", "The colossal squid"],
+      visitMinutes: 120
+    },
+    "Oriental Bay": {
+      blurb: "Wellington\u2019s city beach and promenade.",
+      story: ["A short walk from the centre, the bay has a sandy beach, swimming platforms and pastel houses on the hill behind."],
+      visitMinutes: 30
+    },
+    "Wellington Cable Car": {
+      blurb: "A red funicular running up from Lambton Quay since 1902.",
+      story: ["The cable car climbs to the suburb of Kelburn in about five minutes. At the top are a lookout and a small museum of its history."],
+      visitMinutes: 30
+    },
+    "Wellington Botanic Garden": {
+      blurb: "Hillside gardens with native forest and a formal rose garden.",
+      story: ["Founded in 1868, the garden mixes protected native bush with exotic trees. Walk down from the cable car to the Lady Norwood Rose Garden."],
+      visitMinutes: 60
+    },
+    "The Beehive": {
+      blurb: "The round executive wing of New Zealand\u2019s Parliament.",
+      story: ["Designed by the British architect Sir Basil Spence and built between 1969 and 1981, the Beehive houses the Prime Minister\u2019s and ministers\u2019 offices."],
+      tip: "Free guided tours of Parliament leave from the visitor centre.",
+      visitMinutes: 45
+    },
+    "Mount Victoria Lookout": {
+      blurb: "A hilltop lookout over the city, harbour and airport.",
+      story: ["The town belt forest on Mount Victoria was used for scenes in the first Lord of the Rings film, including the hobbits hiding from a Black Rider."],
+      visitMinutes: 40
+    },
+    "Cuba Street": {
+      blurb: "Wellington\u2019s bohemian street of caf\xE9s, bars and secondhand shops.",
+      story: ["The pedestrian mall is famous for its Bucket Fountain, installed in 1969, which tips water unpredictably onto passers-by."],
+      visitMinutes: 60
+    },
+    "ChristChurch Cathedral": {
+      blurb: "The Gothic Revival cathedral at the city\u2019s heart, being rebuilt after the 2011 earthquake.",
+      story: ["Designed by George Gilbert Scott and completed in 1904, the cathedral lost its spire in the February 2011 earthquake that killed 185 people. After years of debate it is being reinstated."],
+      visitMinutes: 20
+    },
+    "Cardboard Cathedral": {
+      blurb: "A temporary cathedral built from cardboard tubes by Shigeru Ban.",
+      story: ["The Japanese architect, known for disaster-relief buildings, designed this A-frame church, which opened in 2013. Its triangular stained-glass end wall uses images from the old cathedral\u2019s rose window."],
+      visitMinutes: 20
+    },
+    "New Regent Street": {
+      blurb: "A pastel row of Spanish Mission-style shops from the 1930s, with a heritage tram running through.",
+      story: ["Built in 1932 as one of the country\u2019s first pedestrian shopping streets, it was restored after the earthquakes."],
+      visitMinutes: 20
+    },
+    "Riverside Market": {
+      blurb: "An indoor food market by the Avon River.",
+      story: ["Opened in 2019 as part of the rebuild, it gathers produce stalls, bakeries and eateries under one roof."],
+      visitMinutes: 45
+    },
+    "Christchurch Botanic Gardens": {
+      blurb: "One of the great gardens of New Zealand, wrapped in a bend of the Avon.",
+      story: ["The gardens were founded in 1863 with the planting of an English oak to mark the marriage of Britain\u2019s Prince of Wales. Their conservatories, rose garden and huge old trees sit beside Hagley Park."],
+      visitMinutes: 60
+    },
+    "Antigua Boat Sheds": {
+      blurb: "Boat sheds from 1882 where punts set off down the Avon.",
+      story: ["Punters in Edwardian dress pole flat-bottomed boats along the river past the Botanic Gardens, a nod to Christchurch\u2019s English roots."],
+      visitMinutes: 45
+    },
+    Akaroa: {
+      blurb: "A harbour village with French street names, settled in 1840.",
+      story: ["French settlers arrived here in 1840, just after Britain claimed sovereignty. The village keeps French street names and colonial cottages inside the crater of an ancient volcano."],
+      visitMinutes: 90
+    },
+    "Akaroa Harbour": {
+      blurb: "A sheltered harbour where you can see the rare Hector\u2019s dolphin.",
+      story: ["Hector\u2019s dolphins, among the smallest in the world, are found only in New Zealand. Harbour cruises often spot them."],
+      visitMinutes: 120
+    },
+    "Skyline Queenstown": {
+      blurb: "A gondola up Bob\u2019s Peak for the classic view over Lake Wakatipu.",
+      story: ["The gondola rises about 450 metres above town. At the top are restaurants, a luge track and the view over the lake to The Remarkables."],
+      visitMinutes: 90
+    },
+    "Queenstown Gardens": {
+      blurb: "A peninsula park jutting into the lake beside town.",
+      story: ["The gardens were set aside in the 1860s, soon after the gold rush began. They have lake views, a rose garden and a disc golf course."],
+      visitMinutes: 40
+    },
+    "TSS Earnslaw": {
+      blurb: "A coal-fired steamship that has sailed Lake Wakatipu since 1912.",
+      story: ["Built to carry sheep, supplies and passengers to remote stations around the lake, the \u201CLady of the Lake\u201D now takes visitors to Walter Peak farm."],
+      tip: "Watch the stokers in the engine room on the trip across.",
+      visitMinutes: 120
+    },
+    Arrowtown: {
+      blurb: "A gold-rush town of stone cottages and old trees, glorious in autumn.",
+      story: ["Gold was found in the Arrow River in 1862, and a town sprang up almost overnight. Its main street keeps many of its original buildings."],
+      tip: "Visit in April or early May for autumn colours.",
+      visitMinutes: 60
+    },
+    "Arrowtown Chinese Settlement": {
+      blurb: "Restored huts of the Chinese miners who came for the gold.",
+      story: ["Chinese miners were invited to Otago from 1866 to rework the goldfields. They faced harsh prejudice; the restored huts and Ah Lum\u2019s store tell their story."],
+      visitMinutes: 30
+    },
+    "Lakes District Museum": {
+      blurb: "A small museum of the region\u2019s gold-rush history.",
+      story: ["Housed in the old Bank of New Zealand building, it covers the miners, the Chinese settlement and early farming."],
+      visitMinutes: 45
+    },
+    "Queenstown Bay": {
+      blurb: "The town beach on Lake Wakatipu, busy and beautiful at sunset.",
+      story: ["M\u0101ori legend says Lake Wakatipu fills the hollow left by a sleeping giant who was burned; the lake\u2019s level rises and falls by a few centimetres roughly every half hour, like a heartbeat."],
+      visitMinutes: 30
+    },
+    Fergburger: {
+      blurb: "Queenstown\u2019s famous burger joint.",
+      story: ["Open almost around the clock, it has grown from a small shop into a pilgrimage stop for visitors."],
+      tip: "Call ahead or order online to skip the queue.",
+      visitMinutes: 30
+    },
+    "Mirror Lakes": {
+      blurb: "Small lakes on the Milford Road that reflect the mountains on still mornings.",
+      story: ["A short boardwalk beside the road; on a calm day the Earl Mountains appear upside down in the water."],
+      visitMinutes: 15
+    },
+    "Homer Tunnel": {
+      blurb: "A rough-hewn tunnel through the mountains on the way to Milford Sound.",
+      story: ["Work began in the 1930s and the tunnel finally opened in the 1950s, linking Milford Sound to the rest of the country by road."],
+      lookFor: ["Kea, cheeky mountain parrots, often waiting at the tunnel entrance"],
+      visitMinutes: 15
+    },
+    "Milford Sound": {
+      blurb: "A glacier-carved fiord of sheer cliffs and waterfalls.",
+      story: ["Piopiotahi was carved by glaciers and is technically a fiord. Mitre Peak rises nearly 1,700 metres straight from the water, and after rain hundreds of temporary waterfalls pour down the cliffs."],
+      tip: "Rain makes it more dramatic, not less. A cruise takes about two hours.",
+      visitMinutes: 150
+    },
+    "That Wanaka Tree": {
+      blurb: "A lone willow growing out of the lake, one of the most photographed trees in the world.",
+      story: ["The tree is believed to have sprouted from a fence post decades ago. It stands a few metres offshore, with the mountains behind."],
+      tip: "Please don\u2019t climb it; it was vandalised in 2020.",
+      visitMinutes: 20
+    },
+    "W\u0101naka lakefront": {
+      blurb: "A relaxed lakeside strip of caf\xE9s and beaches.",
+      story: ["W\u0101naka is quieter than Queenstown, with easy walks along the shore and views to the mountains of Mount Aspiring National Park."],
+      visitMinutes: 45
+    },
+    "Puzzling World": {
+      blurb: "A leaning tower, a giant maze and rooms of optical illusions.",
+      story: ["Opened in 1973, it began with the great maze and grew into a museum of illusions, including a room where water seems to flow uphill."],
+      visitMinutes: 75
+    },
+    "Church of the Good Shepherd": {
+      blurb: "A small stone church whose altar window frames the lake and mountains.",
+      story: ["Built in 1935 for the Mackenzie Country\u2019s pioneer families, the church has a plain window behind the altar looking straight out to Lake Takap\u014D. Nearby is a bronze statue honouring the region\u2019s sheepdogs."],
+      tip: "It\u2019s a working church; check opening times, and come back at night for the stars.",
+      visitMinutes: 20
+    },
+    "Mount John Observatory": {
+      blurb: "A hilltop observatory in one of the world\u2019s largest dark-sky reserves.",
+      story: ["The University of Canterbury runs telescopes here. The Aoraki Mackenzie International Dark Sky Reserve was created in 2012 to protect the night sky from light pollution."],
+      tip: "Book a night stargazing tour; bring warm clothes even in summer.",
+      visitMinutes: 90
+    },
+    "Hooker Valley Track": {
+      blurb: "A mostly flat walk over swing bridges to a lake below Aoraki / Mount Cook.",
+      story: ["Aoraki, at about 3,724 metres, is New Zealand\u2019s highest mountain. The track ends at Hooker Lake, often dotted with icebergs from the glacier."],
+      tip: "Allow about three hours return.",
+      visitMinutes: 180
+    },
+    "Tasman Glacier viewpoint": {
+      blurb: "A short climb to a view of New Zealand\u2019s longest glacier.",
+      story: ["The Tasman Glacier has retreated quickly in recent decades, leaving a lake at its foot where icebergs calve."],
+      visitMinutes: 45
+    }
+  };
+
+  // src/lib/content/vietnam.ts
+  var s2 = (name, lat, lng) => ({ name, lat, lng });
+  var VN_AREAS = [
+    /* Hanoi */
+    {
+      id: "han-oldquarter",
+      city: "Hanoi",
+      name: "Ho\xE0n Ki\u1EBFm Lake & the Old Quarter",
+      hours: 3,
+      parts: ["morning", "afternoon"],
+      blurb: "The legendary lake, its island temple and the guild streets of the old merchant city.",
+      sights: [s2("Ho\xE0n Ki\u1EBFm Lake", 21.0287, 105.8524), s2("Ng\u1ECDc S\u01A1n Temple", 21.0307, 105.8525), s2("Hanoi Old Quarter", 21.035, 105.85), s2("\u0110\u1ED3ng Xu\xE2n Market", 21.0383, 105.8494)]
+    },
+    {
+      id: "han-badinh",
+      city: "Hanoi",
+      name: "Ba \u0110\xECnh & the Temple of Literature",
+      hours: 4,
+      parts: ["morning"],
+      blurb: "Ho Chi Minh\u2019s mausoleum, a thousand-year-old pagoda and Vietnam\u2019s first university.",
+      sights: [s2("Ho Chi Minh Mausoleum", 21.0368, 105.8346), s2("One Pillar Pagoda", 21.0359, 105.8336), s2("Imperial Citadel of Th\u0103ng Long", 21.034, 105.84), s2("Temple of Literature", 21.0294, 105.8355)]
+    },
+    {
+      id: "han-westlake",
+      city: "Hanoi",
+      name: "West Lake temples",
+      hours: 2,
+      parts: ["afternoon", "morning"],
+      blurb: "Hanoi\u2019s oldest pagoda on an islet, and a Taoist temple guarding the north of the city.",
+      sights: [s2("Qu\xE1n Th\xE1nh Temple", 21.043, 105.837), s2("Tr\u1EA5n Qu\u1ED1c Pagoda", 21.0479, 105.8368)]
+    },
+    {
+      id: "han-evening",
+      city: "Hanoi",
+      name: "Water puppets & the Old Quarter at night",
+      hours: 3,
+      parts: ["evening"],
+      blurb: "A water puppet show, then fresh beer on plastic stools.",
+      sights: [s2("Th\u0103ng Long Water Puppet Theatre", 21.0318, 105.8533), s2("Hanoi Night Market", 21.034, 105.851), s2("T\u1EA1 Hi\u1EC7n Street", 21.0352, 105.852)]
+    },
+    {
+      id: "han-halong",
+      city: "Hanoi",
+      name: "H\u1EA1 Long Bay day trip",
+      hours: 11,
+      parts: ["morning"],
+      fullDay: true,
+      skipIfBooked: ["ha long", "halong", "lan ha"],
+      blurb: "A cruise among thousands of limestone islands, about two and a half hours from Hanoi.",
+      sights: [s2("H\u1EA1 Long Bay", 20.9101, 107.1839), s2("S\u1EEDng S\u1ED1t Cave", 20.845, 107.087), s2("Ti T\u1ED1p Island", 20.858, 107.089)]
+    },
+    {
+      id: "han-ninhbinh",
+      city: "Hanoi",
+      name: "Ninh B\xECnh day trip",
+      hours: 10,
+      parts: ["morning"],
+      fullDay: true,
+      skipIfBooked: ["ninh binh", "trang an", "tam coc"],
+      blurb: "Rowing boats through caves and rice fields between limestone peaks.",
+      sights: [s2("Hoa L\u01B0 Ancient Capital", 20.286, 105.906), s2("Tr\xE0ng An", 20.253, 105.896), s2("M\xFAa Cave", 20.235, 105.935)]
+    },
+    /* Huế */
+    {
+      id: "hue-citadel",
+      city: "Hue",
+      name: "The Imperial City",
+      hours: 3,
+      parts: ["morning", "afternoon"],
+      blurb: "The walled palace city of Vietnam\u2019s last emperors.",
+      sights: [s2("Hu\u1EBF Flag Tower", 16.466, 107.579), s2("Hu\u1EBF Imperial City", 16.4698, 107.5786), s2("Th\xE1i H\xF2a Palace", 16.4683, 107.5779), s2("\u0110\xF4ng Ba Market", 16.472, 107.588)]
+    },
+    {
+      id: "hue-tombs",
+      city: "Hue",
+      name: "Thi\xEAn M\u1EE5 Pagoda & the royal tombs",
+      hours: 4,
+      parts: ["afternoon", "morning"],
+      blurb: "The riverside pagoda, then the emperors\u2019 tombs in the hills (best by taxi or motorbike).",
+      sights: [s2("Thi\xEAn M\u1EE5 Pagoda", 16.4532, 107.5446), s2("Tomb of T\u1EF1 \u0110\u1EE9c", 16.4334, 107.5653), s2("Tomb of Minh M\u1EA1ng", 16.387, 107.57), s2("Tomb of Kh\u1EA3i \u0110\u1ECBnh", 16.399, 107.5904)]
+    },
+    {
+      id: "hue-evening",
+      city: "Hue",
+      name: "The Perfume River at night",
+      hours: 2,
+      parts: ["evening"],
+      blurb: "The lit-up bridge, a boat on the river and the walking street.",
+      sights: [s2("Tr\u01B0\u1EDDng Ti\u1EC1n Bridge", 16.468, 107.59), s2("Perfume River", 16.4675, 107.5875), s2("Hu\u1EBF Walking Street", 16.469, 107.593)]
+    },
+    /* Hội An */
+    {
+      id: "hoi-oldtown",
+      city: "Hoi An",
+      name: "H\u1ED9i An Ancient Town",
+      hours: 3,
+      parts: ["morning", "afternoon"],
+      blurb: "A perfectly preserved trading port of merchant houses, temples and the Japanese Bridge.",
+      sights: [s2("Japanese Covered Bridge", 15.8771, 108.326), s2("T\u1EA5n K\xFD Old House", 15.8768, 108.3285), s2("Ph\xFAc Ki\u1EBFn Assembly Hall", 15.878, 108.33), s2("H\u1ED9i An Central Market", 15.8768, 108.332)]
+    },
+    {
+      id: "hoi-evening",
+      city: "Hoi An",
+      name: "Lanterns on the Thu B\u1ED3n",
+      hours: 2,
+      parts: ["evening"],
+      blurb: "Lantern-lit streets, a candle on the river and the night market.",
+      sights: [s2("Thu B\u1ED3n River", 15.8762, 108.328), s2("An H\u1ED9i Night Market", 15.876, 108.326)]
+    },
+    {
+      id: "hoi-countryside",
+      city: "Hoi An",
+      name: "Villages & An B\xE0ng Beach by bike",
+      hours: 3,
+      parts: ["morning", "afternoon"],
+      blurb: "Cycle through herb gardens and rice paddies to the beach.",
+      sights: [s2("Thanh H\xE0 Pottery Village", 15.879, 108.306), s2("Tr\xE0 Qu\u1EBF Vegetable Village", 15.9, 108.333), s2("An B\xE0ng Beach", 15.914, 108.342)]
+    },
+    {
+      id: "hoi-myson",
+      city: "Hoi An",
+      name: "M\u1EF9 S\u01A1n Sanctuary",
+      hours: 4,
+      parts: ["morning"],
+      skipIfBooked: ["my son"],
+      blurb: "Jungle-covered Cham temple towers, an hour inland. Go early, before the heat.",
+      sights: [s2("M\u1EF9 S\u01A1n Sanctuary", 15.764, 108.124)]
+    },
+    /* Đà Nẵng */
+    {
+      id: "dad-marble",
+      city: "Da Nang",
+      name: "Marble Mountains & the beach",
+      hours: 3,
+      parts: ["morning"],
+      blurb: "Cave shrines inside marble hills, then the long sweep of My Khe Beach.",
+      sights: [s2("Marble Mountains", 16.004, 108.263), s2("My Khe Beach", 16.06, 108.247)]
+    },
+    {
+      id: "dad-sontra",
+      city: "Da Nang",
+      name: "S\u01A1n Tr\xE0 Peninsula & Lady Buddha",
+      hours: 3,
+      parts: ["afternoon"],
+      blurb: "A giant white statue above the sea and a forest home to rare monkeys.",
+      sights: [s2("Lady Buddha", 16.1, 108.278), s2("S\u01A1n Tr\xE0 Peninsula", 16.115, 108.265)]
+    },
+    {
+      id: "dad-evening",
+      city: "Da Nang",
+      name: "Dragon Bridge & the H\xE0n River",
+      hours: 2,
+      parts: ["evening"],
+      blurb: "The riverfront at night, and on weekends a bridge that breathes fire.",
+      sights: [s2("H\xE0n Market", 16.068, 108.224), s2("H\xE0n River Bridge", 16.072, 108.226), s2("Dragon Bridge", 16.0612, 108.227)]
+    },
+    {
+      id: "dad-bana",
+      city: "Da Nang",
+      name: "B\xE0 N\xE0 Hills & the Golden Bridge",
+      hours: 8,
+      parts: ["morning"],
+      fullDay: true,
+      skipIfBooked: ["ba na", "golden bridge"],
+      blurb: "A cable car to a French hill station and the bridge held up by giant hands.",
+      sights: [s2("Golden Bridge", 15.995, 107.996), s2("B\xE0 N\xE0 Hills French Village", 15.997, 107.988)]
+    },
+    /* Hồ Chí Minh City */
+    {
+      id: "sgn-colonial",
+      city: "Ho Chi Minh City",
+      name: "Colonial Saigon",
+      hours: 3,
+      parts: ["morning", "afternoon"],
+      blurb: "The cathedral, the post office and the palace where the war ended.",
+      sights: [s2("Independence Palace", 10.777, 106.6953), s2("Notre-Dame Cathedral Basilica of Saigon", 10.7798, 106.699), s2("Saigon Central Post Office", 10.7799, 106.7), s2("Saigon Opera House", 10.7766, 106.7031)]
+    },
+    {
+      id: "sgn-market",
+      city: "Ho Chi Minh City",
+      name: "War Remnants Museum & B\u1EBFn Th\xE0nh",
+      hours: 3,
+      parts: ["afternoon", "morning"],
+      blurb: "A sobering museum, the city\u2019s landmark market and the view from the skydeck.",
+      sights: [s2("War Remnants Museum", 10.7795, 106.692), s2("B\u1EBFn Th\xE0nh Market", 10.7725, 106.698), s2("Bitexco Financial Tower", 10.7716, 106.7044)]
+    },
+    {
+      id: "sgn-evening",
+      city: "Ho Chi Minh City",
+      name: "Saigon after dark",
+      hours: 3,
+      parts: ["evening"],
+      blurb: "The pedestrian boulevard at dusk, then the city\u2019s loudest street.",
+      sights: [s2("Nguy\u1EC5n Hu\u1EC7 Walking Street", 10.774, 106.704), s2("B\xF9i Vi\u1EC7n Street", 10.767, 106.693)]
+    },
+    {
+      id: "sgn-cholon",
+      city: "Ho Chi Minh City",
+      name: "Ch\u1EE3 L\u1EDBn (Chinatown)",
+      hours: 3,
+      parts: ["morning"],
+      blurb: "Incense-filled temples and the great wholesale market of the Chinese quarter.",
+      sights: [s2("Thi\xEAn H\u1EADu Temple", 10.753, 106.661), s2("Cha Tam Church", 10.752, 106.654), s2("B\xECnh T\xE2y Market", 10.75, 106.651)]
+    },
+    {
+      id: "sgn-cuchi",
+      city: "Ho Chi Minh City",
+      name: "C\u1EE7 Chi Tunnels",
+      hours: 5,
+      parts: ["morning"],
+      skipIfBooked: ["cu chi"],
+      blurb: "The tunnel network used by guerrilla fighters, about 90 minutes from the city.",
+      sights: [s2("C\u1EE7 Chi Tunnels (B\u1EBFn \u0110\xECnh)", 11.062, 106.526)]
+    },
+    {
+      id: "sgn-mekong",
+      city: "Ho Chi Minh City",
+      name: "Mekong Delta day trip",
+      hours: 9,
+      parts: ["morning"],
+      fullDay: true,
+      skipIfBooked: ["mekong"],
+      blurb: "Boats through palm-lined canals, orchards and coconut workshops.",
+      sights: [s2("V\u0129nh Tr\xE0ng Pagoda", 10.352, 106.383), s2("M\u1EF9 Tho", 10.36, 106.36), s2("B\u1EBFn Tre coconut canals", 10.243, 106.375)]
+    }
+  ];
+  var VN_GUIDES = {
+    "Ho\xE0n Ki\u1EBFm Lake": {
+      blurb: "The \u201CLake of the Returned Sword\u201D at the heart of Hanoi.",
+      story: [
+        "Legend says that in the 15th century the emperor L\xEA L\u1EE3i was given a magic sword to drive out the Ming Chinese. After his victory, a golden turtle rose from this lake and took the sword back to its divine owner, giving the lake its name.",
+        "The little Turtle Tower on an islet in the middle is a symbol of the city."
+      ],
+      tip: "On weekend evenings the streets around the lake close to traffic and fill with families.",
+      visitMinutes: 30
+    },
+    "Ng\u1ECDc S\u01A1n Temple": {
+      blurb: "The Temple of the Jade Mountain, on an island reached by a red wooden bridge.",
+      story: ["The temple honours the scholar V\u0103n X\u01B0\u01A1ng, the god of literature, and Tr\u1EA7n H\u01B0ng \u0110\u1EA1o, the 13th-century general who defeated the Mongol invasions. You reach it over the arched red Th\xEA H\xFAc (\u201CMorning Sunlight\u201D) Bridge."],
+      lookFor: ["The preserved body of one of the lake\u2019s giant turtles, displayed inside"],
+      visitMinutes: 30
+    },
+    "Hanoi Old Quarter": {
+      blurb: "A maze of streets each once named after the trade it specialised in.",
+      story: [
+        "Craft guilds settled here from the 13th century, each street selling one thing: H\xE0ng B\u1EA1c for silver, H\xE0ng Gai for hemp, H\xE0ng M\xE3 for paper offerings. Many streets still keep their trade.",
+        "The narrow, deep \u201Ctube houses\u201D are said to be shaped that way because shops were once taxed by the width of their frontage."
+      ],
+      lookFor: ["H\xE0ng M\xE3 street, full of paper lanterns and votive offerings"],
+      visitMinutes: 60
+    },
+    "\u0110\u1ED3ng Xu\xE2n Market": {
+      blurb: "Hanoi\u2019s largest covered market, in a building first put up by the French.",
+      story: ["The market opened in 1889. A fire in 1994 destroyed most of it, but the original fa\xE7ade was kept when it was rebuilt. Inside are three floors of everything from fabric to dried fruit."],
+      visitMinutes: 40
+    },
+    "Ho Chi Minh Mausoleum": {
+      blurb: "The granite tomb where Ho Chi Minh\u2019s embalmed body lies in state.",
+      story: ["Ho Chi Minh died in 1969; he had asked to be cremated, but his body was preserved and the mausoleum, inspired by Lenin\u2019s in Moscow, was finished in 1975 on the square where he had declared independence in 1945."],
+      tip: "Open mornings only and closed some weekdays; it also closes for a few months most years. Dress modestly, no shorts, and expect a quiet, guarded line.",
+      visitMinutes: 60
+    },
+    "One Pillar Pagoda": {
+      blurb: "A tiny wooden pagoda balanced on a single stone pillar, like a lotus on water.",
+      story: ["Emperor L\xFD Th\xE1i T\xF4ng is said to have built it in 1049 after dreaming of the goddess of mercy seated on a lotus. The French destroyed it in 1954 as they left, and it was rebuilt soon after."],
+      visitMinutes: 15
+    },
+    "Imperial Citadel of Th\u0103ng Long": {
+      blurb: "The seat of Vietnamese power for over a thousand years.",
+      story: ["Emperors ruled from here from the 11th century, and the site was later a military headquarters during the war with the United States. It became a UNESCO World Heritage site in 2010."],
+      lookFor: ["The underground bunker where commanders directed the war", "Excavations of earlier palaces across the road"],
+      visitMinutes: 60
+    },
+    "Temple of Literature": {
+      blurb: "A Confucian temple from 1070 that became Vietnam\u2019s first university.",
+      story: [
+        "The temple was dedicated to Confucius in 1070, and the Imperial Academy opened here in 1076 to educate the sons of the elite.",
+        "In its courtyards stand 82 stone stelae on the backs of stone turtles, carved with the names of scholars who passed the royal exams between 1442 and 1779."
+      ],
+      lookFor: ["The doctors\u2019 stelae on their turtles", "Students in graduation gowns taking photos"],
+      tip: "Students rub the turtles\u2019 heads for luck; it\u2019s now discouraged to protect them.",
+      visitMinutes: 45
+    },
+    "Qu\xE1n Th\xE1nh Temple": {
+      blurb: "A Taoist temple that has guarded Hanoi\u2019s northern gate since the 11th century.",
+      story: ["It is one of four temples built to protect the city from evil spirits. Inside sits a huge bronze statue of the guardian god Tr\u1EA5n V\u0169, cast in 1677."],
+      visitMinutes: 20
+    },
+    "Tr\u1EA5n Qu\u1ED1c Pagoda": {
+      blurb: "Hanoi\u2019s oldest pagoda, on a little island in West Lake.",
+      story: ["Founded around 1,500 years ago on the banks of the Red River, the pagoda was moved to its islet in the 17th century. Its tall red stupa has a Buddha statue in each of its many windows."],
+      tip: "Lovely at sunset; dress modestly.",
+      visitMinutes: 20
+    },
+    "Th\u0103ng Long Water Puppet Theatre": {
+      blurb: "A show of puppets dancing across water, an art born in the rice paddies.",
+      story: ["Water puppetry dates back around a thousand years in the villages of the Red River Delta, where puppeteers performed in flooded fields. Here they stand waist-deep behind a bamboo screen, to live traditional music."],
+      tip: "Shows are under an hour; book a few hours ahead.",
+      visitMinutes: 60
+    },
+    "Hanoi Night Market": {
+      blurb: "A weekend night market running north from the lake.",
+      story: ["On Friday, Saturday and Sunday evenings, H\xE0ng \u0110\xE0o street and its neighbours close to traffic and fill with stalls selling clothes, souvenirs and snacks."],
+      visitMinutes: 45
+    },
+    "T\u1EA1 Hi\u1EC7n Street": {
+      blurb: "The Old Quarter\u2019s busiest corner for bia h\u01A1i, cheap fresh beer.",
+      story: ["Bia h\u01A1i is light draught beer brewed daily and drunk the same day, served on tiny plastic stools spilling onto the pavement."],
+      visitMinutes: 45
+    },
+    "H\u1EA1 Long Bay": {
+      blurb: "Thousands of limestone islands rising from emerald water.",
+      story: ["The name means \u201Cdescending dragon\u201D: legend says dragons sent to protect Vietnam spat out jewels that became these islands, walling the coast against invaders. The bay became a UNESCO World Heritage site in 1994."],
+      tip: "Lan H\u1EA1 Bay, next door, is quieter if you have the choice.",
+      visitMinutes: 240
+    },
+    "S\u1EEDng S\u1ED1t Cave": {
+      blurb: "The \u201CSurprise Cave\u201D, one of the largest in H\u1EA1 Long Bay.",
+      story: ["Its huge chambers are filled with stalactites and stalagmites; the name comes from the surprise of finding such a vast space behind a small entrance."],
+      visitMinutes: 45
+    },
+    "Ti T\u1ED1p Island": {
+      blurb: "A small island with a beach and a viewpoint over the bay.",
+      story: ["It is named after the Soviet cosmonaut Gherman Titov, who visited with Ho Chi Minh in 1962. A climb of about 400 steps leads to the lookout."],
+      visitMinutes: 60
+    },
+    "Hoa L\u01B0 Ancient Capital": {
+      blurb: "Vietnam\u2019s capital in the 10th century, tucked among limestone peaks.",
+      story: ["Hoa L\u01B0 was the capital of the \u0110inh and early L\xEA dynasties, from 968 until the court moved to Hanoi in 1010. Temples to two of its emperors remain."],
+      visitMinutes: 45
+    },
+    "Tr\xE0ng An": {
+      blurb: "A rowing-boat ride through caves and flooded valleys between karst towers.",
+      story: ["Tr\xE0ng An became a UNESCO World Heritage site in 2014 for both its landscape and its archaeology. Its scenery appeared in the 2017 film Kong: Skull Island."],
+      tip: "The boat ride takes two to three hours; bring a hat and water.",
+      visitMinutes: 150
+    },
+    "M\xFAa Cave": {
+      blurb: "A climb of about 500 steps to a dragon-topped viewpoint over rice fields.",
+      story: ["From the top you look over the river and paddies of Tam C\u1ED1c, the landscape often called \u201CH\u1EA1 Long Bay on land\u201D."],
+      tip: "Go late afternoon for the light, or early to avoid the heat.",
+      visitMinutes: 60
+    },
+    "Hu\u1EBF Flag Tower": {
+      blurb: "The tall flagpole on the citadel\u2019s southern ramparts.",
+      story: ["The tower has stood since the early 19th century; it was where North Vietnamese forces raised their flag during the 1968 Battle of Hu\u1EBF."],
+      visitMinutes: 10
+    },
+    "Hu\u1EBF Imperial City": {
+      blurb: "The palace city of the Nguy\u1EC5n emperors, Vietnam\u2019s last dynasty.",
+      story: [
+        "Emperor Gia Long began building it in 1804 after uniting the country, and the Nguy\u1EC5n ruled from here until 1945. Moats and thick walls enclose palaces, temples and the Forbidden Purple City, once reserved for the emperor\u2019s family.",
+        "Much was destroyed in the 1968 Battle of Hu\u1EBF. It became a UNESCO site in 1993 and restoration continues."
+      ],
+      tip: "Allow at least two hours; there is little shade, so go early.",
+      visitMinutes: 120
+    },
+    "Th\xE1i H\xF2a Palace": {
+      blurb: "The Hall of Supreme Harmony, the emperors\u2019 throne room.",
+      story: ["Coronations and great court ceremonies were held here, with mandarins lined up in ranks in the courtyard in front."],
+      visitMinutes: 20
+    },
+    "\u0110\xF4ng Ba Market": {
+      blurb: "Hu\u1EBF\u2019s biggest market, on the river by the old town.",
+      story: ["A busy market since the 19th century, good for conical hats and local food like b\xFAn b\xF2 Hu\u1EBF, the city\u2019s spicy beef noodle soup."],
+      visitMinutes: 40
+    },
+    "Thi\xEAn M\u1EE5 Pagoda": {
+      blurb: "A seven-storey pagoda tower on a hill above the Perfume River.",
+      story: [
+        "The pagoda was founded in 1601; its octagonal tower was added in 1844. It is still an active monastery.",
+        "It keeps the car that carried the monk Th\xEDch Qu\u1EA3ng \u0110\u1EE9c to Saigon in 1963, where he burned himself to death in protest against the government\u2019s treatment of Buddhists."
+      ],
+      visitMinutes: 30
+    },
+    "Tomb of T\u1EF1 \u0110\u1EE9c": {
+      blurb: "A tranquil complex of lakes and pavilions the emperor used as a retreat while he lived.",
+      story: ["Built in the 1860s, it served as a palace where T\u1EF1 \u0110\u1EE9c wrote poetry. He was not actually buried here; his body lies in a secret place to protect it from grave robbers."],
+      visitMinutes: 45
+    },
+    "Tomb of Minh M\u1EA1ng": {
+      blurb: "A perfectly symmetrical tomb among lakes and pines.",
+      story: ["Completed in the early 1840s, it lines up its gates, courtyards and temples along a single axis, surrounded by water and forest."],
+      visitMinutes: 45
+    },
+    "Tomb of Kh\u1EA3i \u0110\u1ECBnh": {
+      blurb: "An ornate hillside tomb mixing Vietnamese and European styles.",
+      story: ["Built from 1920 to 1931 in concrete, it looks very different from the earlier tombs. The interior is covered in mosaics of glass and porcelain fragments."],
+      visitMinutes: 40
+    },
+    "Tr\u01B0\u1EDDng Ti\u1EC1n Bridge": {
+      blurb: "The French-built steel bridge across the Perfume River, lit in colours at night.",
+      story: ["Built in 1899 and rebuilt after war damage, it is the symbol of Hu\u1EBF."],
+      visitMinutes: 15
+    },
+    "Perfume River": {
+      blurb: "The river that flows through Hu\u1EBF, said to be scented by flowers upstream.",
+      story: ["The name is said to come from the fragrance of flowers falling into the water upriver. Dragon boats take visitors out at night to release candle lanterns."],
+      visitMinutes: 60
+    },
+    "Hu\u1EBF Walking Street": {
+      blurb: "A riverside pedestrian area with food stalls in the evening.",
+      story: ["The streets by the river close to traffic in the evenings for street food and music."],
+      visitMinutes: 45
+    },
+    "Japanese Covered Bridge": {
+      blurb: "A small roofed bridge from the 1590s, the symbol of H\u1ED9i An.",
+      story: [
+        "H\u1ED9i An was a busy international port from the 15th to 19th centuries, trading with Japanese, Chinese and European merchants. The Japanese community is said to have built this bridge to connect their quarter with the Chinese one.",
+        "A tiny temple is built into its side. It appears on the 20,000-\u0111\u1ED3ng banknote."
+      ],
+      lookFor: ["Statues of a dog at one end and a monkey at the other"],
+      visitMinutes: 15
+    },
+    "T\u1EA5n K\xFD Old House": {
+      blurb: "A merchant\u2019s house lived in by the same family for seven generations.",
+      story: ["The house, about two centuries old, blends Vietnamese, Chinese and Japanese building styles. Marks on its walls show how high the river has flooded over the years."],
+      visitMinutes: 20
+    },
+    "Ph\xFAc Ki\u1EBFn Assembly Hall": {
+      blurb: "A temple and meeting hall built by traders from Fujian.",
+      story: ["Chinese merchants built assembly halls to meet and worship; this one honours Thi\xEAn H\u1EADu, goddess of the sea, who protected sailors."],
+      lookFor: ["The giant hanging incense coils, which burn for weeks"],
+      visitMinutes: 20
+    },
+    "H\u1ED9i An Central Market": {
+      blurb: "The riverside market, best for breakfast and fresh food.",
+      story: ["The old town\u2019s market sells produce, fish and spices, with food stalls inside serving local dishes like cao l\u1EA7u noodles."],
+      tip: "Go before 9 am for the liveliest market.",
+      visitMinutes: 40
+    },
+    "Thu B\u1ED3n River": {
+      blurb: "The river through H\u1ED9i An, covered in floating lanterns at night.",
+      story: ["Silting of the river in the 19th century sent big ships to \u0110\xE0 N\u1EB5ng instead, which is why H\u1ED9i An\u2019s old town survived almost untouched. At night, boats take visitors out to float paper candle lanterns."],
+      tip: "On full-moon nights the town dims its lights and the lanterns take over.",
+      visitMinutes: 30
+    },
+    "An H\u1ED9i Night Market": {
+      blurb: "A lantern-lit night market across the river from the old town.",
+      story: ["Stalls of lanterns, snacks and souvenirs line the riverbank on An H\u1ED9i islet every evening."],
+      visitMinutes: 40
+    },
+    "Thanh H\xE0 Pottery Village": {
+      blurb: "A riverside village that has made pottery for centuries.",
+      story: ["Thanh H\xE0 supplied the bricks and tiles that built H\u1ED9i An\u2019s old town. Families still work clay by hand, and the Terracotta Park shows miniature world landmarks."],
+      visitMinutes: 45
+    },
+    "Tr\xE0 Qu\u1EBF Vegetable Village": {
+      blurb: "Herb and vegetable gardens farmed the same way for generations.",
+      story: ["Farmers here grow fragrant herbs for H\u1ED9i An\u2019s kitchens, fertilising with seaweed from the nearby lagoon. Several farms run cooking classes."],
+      visitMinutes: 45
+    },
+    "An B\xE0ng Beach": {
+      blurb: "A relaxed beach a short bike ride from town.",
+      story: ["Lined with beach bars and loungers, it is the easiest beach from H\u1ED9i An."],
+      visitMinutes: 90
+    },
+    "M\u1EF9 S\u01A1n Sanctuary": {
+      blurb: "Ruined Hindu temple towers of the Champa kingdom, in a jungle valley.",
+      story: [
+        "From the 4th to the 13th centuries, the kings of Champa built brick temples here to the god Shiva. Their bricks were laid so precisely that how they were bonded is still debated.",
+        "Many towers were destroyed by bombing in 1969. The site became a UNESCO World Heritage site in 1999."
+      ],
+      tip: "Go at opening time to beat the heat and the tour groups.",
+      visitMinutes: 120
+    },
+    "Marble Mountains": {
+      blurb: "Five marble and limestone hills full of caves and Buddhist shrines.",
+      story: ["The hills are named after the five elements: metal, wood, water, fire and earth. The largest, Th\u1EE7y S\u01A1n, hides pagodas and cave shrines, the most impressive being Huy\u1EC1n Kh\xF4ng Cave."],
+      tip: "There\u2019s a lift up Th\u1EE7y S\u01A1n; wear shoes with grip.",
+      visitMinutes: 90
+    },
+    "My Khe Beach": {
+      blurb: "A long city beach of fine sand.",
+      story: ["American soldiers knew this stretch as China Beach during the war, when it was used for rest and recreation."],
+      visitMinutes: 60
+    },
+    "Lady Buddha": {
+      blurb: "A towering white statue of the goddess of mercy facing the sea.",
+      story: ["The statue at Linh \u1EE8ng Pagoda stands about 67 metres tall and was completed in 2010, one of the tallest in Vietnam."],
+      visitMinutes: 40
+    },
+    "S\u01A1n Tr\xE0 Peninsula": {
+      blurb: "A forested mountain peninsula on the edge of the city.",
+      story: ["The forest is home to the red-shanked douc langur, a colourful endangered monkey sometimes called the \u201Cqueen of primates\u201D."],
+      tip: "Best explored by taxi or motorbike; the road is steep.",
+      visitMinutes: 90
+    },
+    "H\xE0n Market": {
+      blurb: "A busy central market near the river.",
+      story: ["Two floors of food, fabric and dried goods; good for local snacks."],
+      visitMinutes: 30
+    },
+    "H\xE0n River Bridge": {
+      blurb: "A swing bridge that rotates to let ships pass.",
+      story: ["Opened in 2000, it was the first swing bridge in Vietnam and a symbol of the city\u2019s growth."],
+      visitMinutes: 10
+    },
+    "Dragon Bridge": {
+      blurb: "A golden dragon-shaped bridge that breathes fire and water.",
+      story: ["Opened in 2013, the 666-metre bridge is lit up every night. On Saturday and Sunday nights at 9 pm the dragon\u2019s head breathes fire, then sprays water."],
+      tip: "Stand on the riverbank near the head; you may get splashed.",
+      visitMinutes: 30
+    },
+    "Golden Bridge": {
+      blurb: "A walkway held up by two giant stone hands, high in the mountains.",
+      story: ["Opened in 2018 at B\xE0 N\xE0 Hills, the 150-metre bridge quickly became one of the most photographed places in Vietnam."],
+      tip: "Go early; the cable cars get very busy by mid-morning.",
+      visitMinutes: 30
+    },
+    "B\xE0 N\xE0 Hills French Village": {
+      blurb: "A hill station the French founded in 1919, now a theme park.",
+      story: ["French colonists came here to escape the coastal heat. The modern resort recreates a French village, reached by one of the world\u2019s longest cable cars."],
+      visitMinutes: 180
+    },
+    "Independence Palace": {
+      blurb: "The palace where the Vietnam War ended, preserved as it was in 1975.",
+      story: [
+        "The modernist building, by the architect Ng\xF4 Vi\u1EBFt Th\u1EE5, was finished in 1966 as the residence of South Vietnam\u2019s president.",
+        "On 30 April 1975, a North Vietnamese tank crashed through its gates, marking the fall of Saigon. Its rooms, war room and basement bunker are kept unchanged."
+      ],
+      lookFor: ["The replica tanks on the lawn", "The basement command centre"],
+      tip: "Also called Reunification Palace. It closes for lunch.",
+      visitMinutes: 60
+    },
+    "Notre-Dame Cathedral Basilica of Saigon": {
+      blurb: "A red-brick cathedral built by the French with bricks shipped from Marseille.",
+      story: ["Construction ran from 1863 to 1880. The cathedral has been under a long restoration since 2017, so expect scaffolding."],
+      visitMinutes: 15
+    },
+    "Saigon Central Post Office": {
+      blurb: "A grand post office from the 1890s, still in use.",
+      story: ["Built when Saigon was the capital of French Cochinchina, its vaulted hall has painted maps of the region and a large portrait of Ho Chi Minh."],
+      tip: "You can still send a postcard from here.",
+      visitMinutes: 20
+    },
+    "Saigon Opera House": {
+      blurb: "A French colonial theatre from 1900.",
+      story: ["Built for the French colonial community, it later housed South Vietnam\u2019s legislature and is a theatre again today."],
+      tip: "The AO Show, a bamboo circus performance, is a good way to see inside.",
+      visitMinutes: 15
+    },
+    "War Remnants Museum": {
+      blurb: "A powerful, often harrowing museum about the war, told from the Vietnamese side.",
+      story: ["Opened in 1975, it displays American aircraft and tanks outside and photographs inside, including the work of war photographers and the effects of Agent Orange."],
+      tip: "Some galleries are very graphic. Allow time to sit afterwards.",
+      visitMinutes: 90
+    },
+    "B\u1EBFn Th\xE0nh Market": {
+      blurb: "The city\u2019s landmark market under a clock tower.",
+      story: ["The current building opened in 1914 and its clock tower is one of the symbols of Saigon. Inside are clothes, souvenirs and a food court."],
+      tip: "Prices start high; bargain politely.",
+      visitMinutes: 45
+    },
+    "Bitexco Financial Tower": {
+      blurb: "A lotus-bud-shaped skyscraper with a helipad and a skydeck.",
+      story: ["At 262 metres, it was the city\u2019s tallest building when it opened in 2010. The Saigon Skydeck on the 49th floor looks over the river and the city."],
+      visitMinutes: 45
+    },
+    "Nguy\u1EC5n Hu\u1EC7 Walking Street": {
+      blurb: "A broad pedestrian boulevard running from City Hall to the river.",
+      story: ["The boulevard was pedestrianised in 2015. At its head stands the ornate French-era City Hall with a statue of Ho Chi Minh in front; families gather here every evening."],
+      lookFor: ["The Caf\xE9 Apartments building, an old block filled with caf\xE9s"],
+      visitMinutes: 45
+    },
+    "B\xF9i Vi\u1EC7n Street": {
+      blurb: "Saigon\u2019s noisy backpacker street, packed with bars after dark.",
+      story: ["A pedestrian street at night, full of music, street food and plastic stools."],
+      tip: "Keep phones and bags close.",
+      visitMinutes: 45
+    },
+    "Thi\xEAn H\u1EADu Temple": {
+      blurb: "A Cantonese temple to the goddess of the sea, full of hanging incense.",
+      story: ["Built by Chinese immigrants in the 18th century, it honours Thi\xEAn H\u1EADu, protector of sailors. Its roof is crowded with ceramic figures from Chinese legends."],
+      lookFor: ["The huge incense coils hanging from the ceiling"],
+      visitMinutes: 30
+    },
+    "Cha Tam Church": {
+      blurb: "A small church with a dramatic place in South Vietnam\u2019s history.",
+      story: ["During the 1963 coup, President Ng\xF4 \u0110\xECnh Di\u1EC7m and his brother took refuge here before surrendering; they were killed soon after."],
+      visitMinutes: 15
+    },
+    "B\xECnh T\xE2y Market": {
+      blurb: "The great wholesale market of Chinatown.",
+      story: ["Built in 1928 with money from the Chinese merchant Qu\xE1ch \u0110\xE0m, it supplies shops across the south. Its courtyard has a statue of its founder."],
+      visitMinutes: 45
+    },
+    "C\u1EE7 Chi Tunnels (B\u1EBFn \u0110\xECnh)": {
+      blurb: "Part of a vast tunnel network dug by guerrilla fighters.",
+      story: ["The tunnels were begun in the 1940s against the French and greatly expanded during the war with the United States, eventually stretching for over 200 kilometres with kitchens, hospitals and meeting rooms underground."],
+      tip: "You can crawl through a short section widened for visitors. It is hot and tight.",
+      visitMinutes: 180
+    },
+    "V\u0129nh Tr\xE0ng Pagoda": {
+      blurb: "A 19th-century pagoda mixing Asian and European styles, with giant Buddha statues.",
+      story: ["Founded in the 19th century, it combines Vietnamese, Chinese, Khmer and French architecture, set among gardens and huge modern statues."],
+      visitMinutes: 30
+    },
+    "M\u1EF9 Tho": {
+      blurb: "The gateway town to the Mekong Delta.",
+      story: ["From M\u1EF9 Tho, boats cross the wide Mekong to islands of fruit orchards, honey farms and small canals."],
+      visitMinutes: 60
+    },
+    "B\u1EBFn Tre coconut canals": {
+      blurb: "Narrow canals under water-coconut palms, explored by rowing boat.",
+      story: ["B\u1EBFn Tre is famous for coconuts; workshops make coconut candy by hand, and small boats are paddled through the shaded canals."],
+      visitMinutes: 90
+    }
+  };
+
   // src/lib/guides.ts
-  var GUIDES = {
+  var BASE_GUIDES = {
     /* ---------- Lisbon ---------- */
     "Miradouro de Santa Luzia": {
       blurb: "A tiled terrace looking down over the rooftops of Alfama to the river.",
@@ -1344,6 +2560,7 @@ var PhantomLib = (() => {
       visitMinutes: 30
     }
   };
+  var GUIDES = { ...BASE_GUIDES, ...NZ_GUIDES, ...VN_GUIDES };
   var nameKey = (name) => name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
   var BY_KEY = new Map(Object.entries(GUIDES).map(([name, g]) => [nameKey(name), g]));
   var ALIASES = {
@@ -1382,11 +2599,11 @@ var PhantomLib = (() => {
     const plan = reservations.find((r) => r.id === planId);
     if (plan?.kind !== "sights") return void 0;
     const stops = dayStops(days, index, reservations);
-    const first = stops.findIndex((s2) => s2.reservationId === planId);
+    const first = stops.findIndex((s4) => s4.reservationId === planId);
     let last = first;
     while (first >= 0 && last + 1 < stops.length && stops[last + 1].reservationId === planId) last++;
     const ordered = first >= 0 ? stops.slice(first, last + 1) : [];
-    const byKey = new Map(plan.sights.map((s2) => [`${plan.id}:${s2.id}`, s2]));
+    const byKey = new Map(plan.sights.map((s4) => [`${plan.id}:${s4.id}`, s4]));
     const tourStops = [];
     let prev = first > 0 ? stops[first - 1] : void 0;
     for (const st of ordered) {
@@ -1402,7 +2619,7 @@ var PhantomLib = (() => {
     return {
       plan,
       stops: tourStops,
-      unplaced: plan.sights.filter((s2) => !placed.has(s2.id)),
+      unplaced: plan.sights.filter((s4) => !placed.has(s4.id)),
       from: first > 0 ? stops[first - 1] : void 0,
       to,
       legOut: to && prev ? leg(prev, to) : void 0,
@@ -1420,8 +2637,8 @@ var PhantomLib = (() => {
   }
 
   // src/lib/areas.ts
-  var s = (name, lat, lng) => ({ name, lat, lng });
-  var AREAS = [
+  var s3 = (name, lat, lng) => ({ name, lat, lng });
+  var EUROPE_JAPAN = [
     /* Lisbon */
     {
       id: "lis-alfama",
@@ -1430,7 +2647,7 @@ var PhantomLib = (() => {
       hours: 3,
       parts: ["morning", "afternoon"],
       blurb: "Lisbon\u2019s oldest quarter: castle walls, tiled viewpoints and the cathedral.",
-      sights: [s("S\xE3o Jorge Castle", 38.7139, -9.1335), s("Miradouro da Gra\xE7a", 38.7163, -9.1316), s("Miradouro de Santa Luzia", 38.7118, -9.1302), s("S\xE9 de Lisboa", 38.71, -9.1335)]
+      sights: [s3("S\xE3o Jorge Castle", 38.7139, -9.1335), s3("Miradouro da Gra\xE7a", 38.7163, -9.1316), s3("Miradouro de Santa Luzia", 38.7118, -9.1302), s3("S\xE9 de Lisboa", 38.71, -9.1335)]
     },
     {
       id: "lis-baixa",
@@ -1439,7 +2656,7 @@ var PhantomLib = (() => {
       hours: 3,
       parts: ["afternoon", "morning"],
       blurb: "The grand riverfront square, the iron lift and the elegant shopping streets above.",
-      sights: [s("Pra\xE7a do Com\xE9rcio", 38.7076, -9.1365), s("Elevador de Santa Justa", 38.7121, -9.1394), s("Carmo Convent", 38.712, -9.1406), s("Livraria Bertrand", 38.7108, -9.1418)]
+      sights: [s3("Pra\xE7a do Com\xE9rcio", 38.7076, -9.1365), s3("Elevador de Santa Justa", 38.7121, -9.1394), s3("Carmo Convent", 38.712, -9.1406), s3("Livraria Bertrand", 38.7108, -9.1418)]
     },
     {
       id: "lis-belem",
@@ -1448,7 +2665,7 @@ var PhantomLib = (() => {
       hours: 4,
       parts: ["morning", "afternoon"],
       blurb: "Monuments of the Age of Discovery, and the original custard tarts.",
-      sights: [s("Jer\xF3nimos Monastery", 38.6979, -9.2068), s("Past\xE9is de Bel\xE9m", 38.6975, -9.2032), s("Bel\xE9m Tower", 38.6916, -9.216), s("MAAT", 38.6958, -9.1945)]
+      sights: [s3("Jer\xF3nimos Monastery", 38.6979, -9.2068), s3("Past\xE9is de Bel\xE9m", 38.6975, -9.2032), s3("Bel\xE9m Tower", 38.6916, -9.216), s3("MAAT", 38.6958, -9.1945)]
     },
     {
       id: "lis-sunset",
@@ -1457,7 +2674,7 @@ var PhantomLib = (() => {
       hours: 3,
       parts: ["evening"],
       blurb: "Two of the best sunset viewpoints, then the bars and fado houses of the upper town.",
-      sights: [s("Miradouro de Santa Catarina", 38.7096, -9.1474), s("Miradouro de S\xE3o Pedro de Alc\xE2ntara", 38.7155, -9.1446), s("Bairro Alto", 38.713, -9.145)]
+      sights: [s3("Miradouro de Santa Catarina", 38.7096, -9.1474), s3("Miradouro de S\xE3o Pedro de Alc\xE2ntara", 38.7155, -9.1446), s3("Bairro Alto", 38.713, -9.145)]
     },
     {
       id: "lis-avenida",
@@ -1466,7 +2683,7 @@ var PhantomLib = (() => {
       hours: 3,
       parts: ["morning", "afternoon"],
       blurb: "A world-class private art collection, a hilltop park and Lisbon\u2019s grand boulevard.",
-      sights: [s("Calouste Gulbenkian Museum", 38.7372, -9.1545), s("Parque Eduardo VII", 38.7286, -9.1527), s("Avenida da Liberdade", 38.7197, -9.1453)]
+      sights: [s3("Calouste Gulbenkian Museum", 38.7372, -9.1545), s3("Parque Eduardo VII", 38.7286, -9.1527), s3("Avenida da Liberdade", 38.7197, -9.1453)]
     },
     {
       id: "lis-sintra",
@@ -1477,7 +2694,7 @@ var PhantomLib = (() => {
       fullDay: true,
       skipIfBooked: ["sintra"],
       blurb: "Fairy-tale palaces in the hills, 40 minutes by train from Rossio.",
-      sights: [s("Pena Palace", 38.7876, -9.3906), s("Moorish Castle", 38.7925, -9.3893), s("Sintra National Palace", 38.7976, -9.3906), s("Quinta da Regaleira", 38.7963, -9.3962)]
+      sights: [s3("Pena Palace", 38.7876, -9.3906), s3("Moorish Castle", 38.7925, -9.3893), s3("Sintra National Palace", 38.7976, -9.3906), s3("Quinta da Regaleira", 38.7963, -9.3962)]
     },
     /* Porto */
     {
@@ -1487,7 +2704,7 @@ var PhantomLib = (() => {
       hours: 3,
       parts: ["morning", "afternoon"],
       blurb: "Down through the medieval lanes from the cathedral to the river.",
-      sights: [s("S\xE9 do Porto", 41.1428, -8.6111), s("Igreja de S\xE3o Francisco", 41.1409, -8.6159), s("Pal\xE1cio da Bolsa", 41.1414, -8.6156), s("Ribeira", 41.1406, -8.6133)]
+      sights: [s3("S\xE9 do Porto", 41.1428, -8.6111), s3("Igreja de S\xE3o Francisco", 41.1409, -8.6159), s3("Pal\xE1cio da Bolsa", 41.1414, -8.6156), s3("Ribeira", 41.1406, -8.6133)]
     },
     {
       id: "opo-centre",
@@ -1496,7 +2713,7 @@ var PhantomLib = (() => {
       hours: 3,
       parts: ["morning", "afternoon"],
       blurb: "The tile-covered station, the famous bookshop and the baroque tower.",
-      sights: [s("S\xE3o Bento Station", 41.1456, -8.6105), s("Avenida dos Aliados", 41.1489, -8.611), s("Livraria Lello", 41.1468, -8.6149), s("Cl\xE9rigos Tower", 41.1457, -8.6142), s("Igreja do Carmo", 41.1474, -8.6165)]
+      sights: [s3("S\xE3o Bento Station", 41.1456, -8.6105), s3("Avenida dos Aliados", 41.1489, -8.611), s3("Livraria Lello", 41.1468, -8.6149), s3("Cl\xE9rigos Tower", 41.1457, -8.6142), s3("Igreja do Carmo", 41.1474, -8.6165)]
     },
     {
       id: "opo-bolhao",
@@ -1505,7 +2722,7 @@ var PhantomLib = (() => {
       hours: 2,
       parts: ["morning", "afternoon"],
       blurb: "The market, a tiled chapel and a Belle \xC9poque caf\xE9 on the main shopping street.",
-      sights: [s("Mercado do Bolh\xE3o", 41.149, -8.6064), s("Capela das Almas", 41.1494, -8.6062), s("Majestic Caf\xE9", 41.1468, -8.6066)]
+      sights: [s3("Mercado do Bolh\xE3o", 41.149, -8.6064), s3("Capela das Almas", 41.1494, -8.6062), s3("Majestic Caf\xE9", 41.1468, -8.6066)]
     },
     {
       id: "opo-gaia",
@@ -1515,7 +2732,7 @@ var PhantomLib = (() => {
       parts: ["afternoon"],
       skipIfBooked: ["port wine", "cellar"],
       blurb: "Across the bridge to the wine lodges along the riverfront.",
-      sights: [s("Dom Lu\xEDs I Bridge", 41.1399, -8.6094), s("Cais de Gaia", 41.1375, -8.613)]
+      sights: [s3("Dom Lu\xEDs I Bridge", 41.1399, -8.6094), s3("Cais de Gaia", 41.1375, -8.613)]
     },
     {
       id: "opo-sunset",
@@ -1524,7 +2741,7 @@ var PhantomLib = (() => {
       hours: 2,
       parts: ["evening"],
       blurb: "Across the top of the bridge to the terraces with the best view of the old town.",
-      sights: [s("Dom Lu\xEDs I Bridge", 41.1399, -8.6094), s("Jardim do Morro", 41.1383, -8.6091), s("Serra do Pilar Monastery", 41.1385, -8.6085)]
+      sights: [s3("Dom Lu\xEDs I Bridge", 41.1399, -8.6094), s3("Jardim do Morro", 41.1383, -8.6091), s3("Serra do Pilar Monastery", 41.1385, -8.6085)]
     },
     {
       id: "opo-west",
@@ -1533,7 +2750,7 @@ var PhantomLib = (() => {
       hours: 4,
       parts: ["afternoon"],
       blurb: "Hilltop gardens, then the historic tram out to where the river meets the sea.",
-      sights: [s("Jardins do Pal\xE1cio de Cristal", 41.1482, -8.6255), s("Foz do Douro", 41.1496, -8.6762), s("Serralves", 41.1596, -8.6597)]
+      sights: [s3("Jardins do Pal\xE1cio de Cristal", 41.1482, -8.6255), s3("Foz do Douro", 41.1496, -8.6762), s3("Serralves", 41.1596, -8.6597)]
     },
     /* Tokyo */
     {
@@ -1543,7 +2760,7 @@ var PhantomLib = (() => {
       hours: 3,
       parts: ["evening"],
       blurb: "A free observatory over the city, then tiny bars and smoky lanes.",
-      sights: [s("Tokyo Metropolitan Government Building", 35.6896, 139.6917), s("Omoide Yokocho", 35.693, 139.6995), s("Golden Gai", 35.6938, 139.7046)]
+      sights: [s3("Tokyo Metropolitan Government Building", 35.6896, 139.6917), s3("Omoide Yokocho", 35.693, 139.6995), s3("Golden Gai", 35.6938, 139.7046)]
     },
     {
       id: "tyo-tsukiji",
@@ -1552,7 +2769,7 @@ var PhantomLib = (() => {
       hours: 3,
       parts: ["morning"],
       blurb: "Breakfast at the outer market, a garden by the bay, and Ginza\u2019s department stores.",
-      sights: [s("Tsukiji Outer Market", 35.6654, 139.7707), s("Hama-rikyu Gardens", 35.66, 139.7631), s("Ginza", 35.6717, 139.765)]
+      sights: [s3("Tsukiji Outer Market", 35.6654, 139.7707), s3("Hama-rikyu Gardens", 35.66, 139.7631), s3("Ginza", 35.6717, 139.765)]
     },
     {
       id: "tyo-palace",
@@ -1561,7 +2778,7 @@ var PhantomLib = (() => {
       hours: 3,
       parts: ["afternoon", "morning"],
       blurb: "Castle moats and gardens in the middle of the business district.",
-      sights: [s("Imperial Palace East Gardens", 35.6852, 139.7528), s("Nijubashi Bridge", 35.6797, 139.75), s("Tokyo Station", 35.6812, 139.7671)]
+      sights: [s3("Imperial Palace East Gardens", 35.6852, 139.7528), s3("Nijubashi Bridge", 35.6797, 139.75), s3("Tokyo Station", 35.6812, 139.7671)]
     },
     {
       id: "tyo-asakusa",
@@ -1570,7 +2787,7 @@ var PhantomLib = (() => {
       hours: 4,
       parts: ["morning", "afternoon"],
       blurb: "Tokyo\u2019s oldest temple, its market street, and the museums of Ueno Park.",
-      sights: [s("Senso-ji", 35.7148, 139.7967), s("Nakamise-dori", 35.7118, 139.7964), s("Ueno Park", 35.7148, 139.7731), s("Tokyo National Museum", 35.7188, 139.7765)]
+      sights: [s3("Senso-ji", 35.7148, 139.7967), s3("Nakamise-dori", 35.7118, 139.7964), s3("Ueno Park", 35.7148, 139.7731), s3("Tokyo National Museum", 35.7188, 139.7765)]
     },
     {
       id: "tyo-kamakura",
@@ -1581,7 +2798,7 @@ var PhantomLib = (() => {
       fullDay: true,
       skipIfBooked: ["kamakura"],
       blurb: "The Great Buddha, seaside temples and the old shogun capital, an hour from Tokyo.",
-      sights: [s("Tsurugaoka Hachimangu", 35.3259, 139.5564), s("Komachi-dori", 35.321, 139.553), s("Hase-dera", 35.3127, 139.5334), s("Kotoku-in Great Buddha", 35.3168, 139.5357)]
+      sights: [s3("Tsurugaoka Hachimangu", 35.3259, 139.5564), s3("Komachi-dori", 35.321, 139.553), s3("Hase-dera", 35.3127, 139.5334), s3("Kotoku-in Great Buddha", 35.3168, 139.5357)]
     },
     /* Fujikawaguchiko */
     {
@@ -1591,7 +2808,7 @@ var PhantomLib = (() => {
       hours: 3,
       parts: ["morning"],
       blurb: "The classic view of Fuji behind a five-storey pagoda, best early in the day.",
-      sights: [s("Chureito Pagoda", 35.5011, 138.8016), s("Kachi Kachi Ropeway", 35.505, 138.7686), s("Oishi Park", 35.5225, 138.7536)]
+      sights: [s3("Chureito Pagoda", 35.5011, 138.8016), s3("Kachi Kachi Ropeway", 35.505, 138.7686), s3("Oishi Park", 35.5225, 138.7536)]
     },
     {
       id: "fuji-west",
@@ -1600,9 +2817,42 @@ var PhantomLib = (() => {
       hours: 4,
       parts: ["afternoon", "morning"],
       blurb: "A rebuilt thatched village and lava caves on the quieter western lakes.",
-      sights: [s("Saiko Iyashi no Sato Nenba", 35.4986, 138.6872), s("Fugaku Wind Cave", 35.4766, 138.667), s("Narusawa Ice Cave", 35.4704, 138.6732)]
+      sights: [s3("Saiko Iyashi no Sato Nenba", 35.4986, 138.6872), s3("Fugaku Wind Cave", 35.4766, 138.667), s3("Narusawa Ice Cave", 35.4704, 138.6732)]
     }
   ];
+  var AREAS = [...EUROPE_JAPAN, ...NZ_AREAS, ...VN_AREAS];
+  var CITY_ALIASES = {
+    "ha noi": "hanoi",
+    saigon: "ho chi minh city",
+    hcmc: "ho chi minh city",
+    "ho chi minh": "ho chi minh city",
+    "thanh pho ho chi minh": "ho chi minh city",
+    "tp ho chi minh": "ho chi minh city",
+    "tp hcm": "ho chi minh city",
+    "district 1": "ho chi minh city",
+    "quan 1": "ho chi minh city",
+    "hoian": "hoi an",
+    "hoi an city": "hoi an",
+    danang: "da nang",
+    "hue city": "hue",
+    "thua thien hue": "hue",
+    "auckland cbd": "auckland",
+    "auckland central": "auckland",
+    frankton: "queenstown",
+    tekapo: "lake tekapo",
+    takapo: "lake tekapo",
+    "christchurch central": "christchurch",
+    "te whanganui a tara": "wellington",
+    "lisboa": "lisbon",
+    "vila nova de gaia": "porto",
+    "shinjuku": "tokyo",
+    "shibuya": "tokyo",
+    "fuji kawaguchiko": "fujikawaguchiko"
+  };
+  function cityKey(name) {
+    const key = nameKey(name);
+    return CITY_ALIASES[key] ?? key;
+  }
 
   // src/lib/suggest.ts
   var WINDOWS = { morning: [540, 780], afternoon: [780, 1080], evening: [1080, 1290] };
@@ -1693,19 +2943,20 @@ var PhantomLib = (() => {
     const byId = new Map(reservations.map((r) => [r.id, r]));
     const tripIds = new Set(days.flatMap((d) => [...d.entries.map((e) => e.reservationId), d.stay?.id].filter(Boolean)));
     const tripItems = [...tripIds].map((id) => byId.get(id)).filter((r) => !!r);
-    const planned = new Set(tripItems.flatMap((r) => r.kind === "sights" ? r.sights.map((s2) => nameKey(s2.name)) : []));
+    const planned = new Set(tripItems.flatMap((r) => r.kind === "sights" ? r.sights.map((s4) => nameKey(s4.name)) : []));
     const booked = tripItems.filter((r) => r.kind !== "sights").map((r) => nameKey(`${r.title} ${r.notes ?? ""}`)).join(" | ");
     const dismissed = new Set(opts.dismissed ?? []);
     const ideas = [...opts.extraAreas ?? [], ...AREAS];
     const usedAreas = /* @__PURE__ */ new Set();
+    const dayTripCities = /* @__PURE__ */ new Set();
     const out = [];
     const pick = (city, date, part, free, fullDay) => {
       for (const area of ideas) {
-        if (nameKey(area.city) !== nameKey(city) || !!area.fullDay !== fullDay || usedAreas.has(area.id)) continue;
+        if (cityKey(area.city) !== cityKey(city) || !!area.fullDay !== fullDay || usedAreas.has(area.id)) continue;
         if (!fullDay && (!area.parts.includes(part) || area.hours * 60 > free + 30)) continue;
         if (dismissed.has(`${date}|${part}|${area.id}`)) continue;
         if (area.skipIfBooked?.some((w) => booked.includes(nameKey(w)))) continue;
-        const sights = area.sights.filter((s2) => !planned.has(nameKey(s2.name)));
+        const sights = area.sights.filter((s4) => !planned.has(nameKey(s4.name)));
         if (sights.length < Math.min(2, area.sights.length)) continue;
         return { area, sights };
       }
@@ -1725,7 +2976,13 @@ var PhantomLib = (() => {
         ...day.entries.filter((e) => ["flight", "train"].includes(e.kind) && e.key.endsWith(":start")).map((e) => minutes(e.time) ?? 1440),
         1440
       );
-      const cityAt = (min) => min < firstDeparture ? lastNight?.place.city ?? day.stay?.place.city : day.stay?.place.city ?? lastNight?.place.city;
+      const moving = !!lastNight?.place.city && !!day.stay?.place.city && cityKey(lastNight.place.city) !== cityKey(day.stay.place.city);
+      const driving = moving && firstDeparture === 1440;
+      const cityAt = (min) => {
+        if (driving) return min < 780 ? lastNight?.place.city : min >= 1080 ? day.stay?.place.city : void 0;
+        return min < firstDeparture ? lastNight?.place.city ?? day.stay?.place.city : day.stay?.place.city ?? lastNight?.place.city;
+      };
+      let budget = lastNight ? 2 : 1;
       const free = new Map(SLOTS.map((p) => [p, longestFree(busy, ...WINDOWS[p])]));
       const isFree = (p) => free.get(p).length >= MIN_FREE[p];
       const open = new Set(SLOTS.filter(isFree));
@@ -1739,27 +2996,30 @@ var PhantomLib = (() => {
         }
       }
       const push = (part, city2, found, reason) => {
+        budget -= part === "full-day" ? 2 : 1;
         usedAreas.add(found.area.id);
-        found.sights.forEach((s2) => planned.add(nameKey(s2.name)));
+        found.sights.forEach((s4) => planned.add(nameKey(s4.name)));
         out.push({ key: `${day.date}|${part}|${found.area.id}`, dayIndex: i, date: day.date, part, city: city2, ...found, reason });
       };
       const wholeDay = longestFree(busy, 540, 1080);
       const city = cityAt(540);
-      if (lastNight && day.stay && wholeDay.length >= 480 && open.has("morning") && open.has("afternoon") && city && cityAt(1080) === city) {
+      if (lastNight && day.stay && !moving && wholeDay.length >= 480 && open.has("morning") && open.has("afternoon") && city && !dayTripCities.has(cityKey(city))) {
         const found = pick(city, day.date, "full-day", wholeDay.length, true);
         if (found) {
-          push("full-day", city, found, reasonFor(wholeDay, "full-day"));
+          dayTripCities.add(cityKey(city));
+          push("full-day", found.area.city, found, reasonFor(wholeDay, "full-day"));
           open.delete("morning");
           open.delete("afternoon");
         }
       }
-      for (const p of SLOTS) {
+      for (const p of lastNight ? SLOTS : ["afternoon", "evening", "morning"]) {
+        if (budget <= 0) break;
         if (!open.has(p)) continue;
         const run = free.get(p);
         const c = cityAt(run.from);
         if (!c) continue;
         const found = pick(c, day.date, p, run.length, false);
-        if (found) push(p, c, found, reasonFor(run, p));
+        if (found) push(p, found.area.city, found, driving && p === "evening" ? `After the drive to ${found.area.city}` : reasonFor(run, p));
       }
     });
     return out;
@@ -1773,7 +3033,7 @@ var PhantomLib = (() => {
       part: sg.part,
       durationHours: full ? void 0 : sg.area.hours,
       start: { local: sg.date },
-      sights: sg.sights.map((s2, n) => ({ id: `${sg.area.id}-${n}`, name: s2.name, place: { name: s2.name, lat: s2.lat, lng: s2.lng } })),
+      sights: sg.sights.map((s4, n) => ({ id: `${sg.area.id}-${n}`, name: s4.name, place: { name: s4.name, lat: s4.lat, lng: s4.lng } })),
       confidence: "manual"
     };
   }

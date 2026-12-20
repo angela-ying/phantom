@@ -56,7 +56,9 @@ const sg = (id, name, lat, lng, done) => ({ id, name, done, place: pl(name, lat,
 function sampleTrips() {
   const m = (r) => ({ confidence: 'manual', ...r });
   const A = { EWR: pl('Newark Liberty International', 40.6895, -74.1745, { code: 'EWR' }), ORD: pl("Chicago O'Hare", 41.9742, -87.9073, { code: 'ORD' }),
-    SFO: pl('San Francisco International', 37.6213, -122.379, { code: 'SFO' }), HND: pl('Tokyo Haneda', 35.5494, 139.7798, { code: 'HND' }) };
+    SFO: pl('San Francisco International', 37.6213, -122.379, { code: 'SFO' }), HND: pl('Tokyo Haneda', 35.5494, 139.7798, { code: 'HND' }),
+    AKL: pl('Auckland Airport', -37.0082, 174.785, { code: 'AKL' }), ROT: pl('Rotorua Airport', -38.1092, 176.3172, { code: 'ROT' }), ZQN: pl('Queenstown Airport', -45.0211, 168.7392, { code: 'ZQN' }),
+    HAN: pl('Hanoi Nội Bài', 21.2212, 105.8072, { code: 'HAN' }), DAD: pl('Da Nang International', 16.0439, 108.1997, { code: 'DAD' }), SGN: pl('Tân Sơn Nhất', 10.8188, 106.6519, { code: 'SGN' }) };
   return [
     m({ id: 's_chi_out', kind: 'flight', title: 'AA1527 EWR → ORD', flightNumber: 'AA1527', provider: 'American', departure: A.EWR, arrival: A.ORD,
       start: { local: at(-40, '08:05') }, end: { local: at(-40, '09:55') }, confirmation: 'PLM4QZ' }),
@@ -66,6 +68,40 @@ function sampleTrips() {
       sights: [sg('millennium', 'Millennium Park', 41.8826, -87.6226, true), sg('art', 'Art Institute of Chicago', 41.8796, -87.6237, true), sg('river', 'Chicago Riverwalk', 41.8881, -87.6263, true)] }),
     m({ id: 's_chi_home', kind: 'flight', title: 'AA2310 ORD → EWR', flightNumber: 'AA2310', departure: A.ORD, arrival: A.EWR,
       start: { local: at(-38, '17:30') }, end: { local: at(-38, '20:45') }, confirmation: 'PLM4QZ' }),
+
+    // New Zealand (sample): Auckland, a drive to Rotorua, then Queenstown with a Milford Sound tour booked.
+    m({ id: 's_nz_out', kind: 'flight', title: 'NZ7 SFO → AKL', flightNumber: 'NZ7', provider: 'Air New Zealand', departure: A.SFO, arrival: A.AKL,
+      start: { local: at(30, '21:30') }, end: { local: at(32, '07:00') }, confirmation: 'NZK4P2' }),
+    m({ id: 's_nz_akl', kind: 'lodging', title: 'Auckland waterfront hotel', place: pl('Auckland waterfront hotel', -36.844, 174.763, { address: 'Quay St, Auckland', city: 'Auckland' }),
+      start: { local: at(32, '14:00') }, end: { local: at(34, '10:00') }, confirmation: 'AKL-2231' }),
+    m({ id: 's_nz_rot', kind: 'lodging', title: 'Rotorua lakeside lodge', place: pl('Rotorua lakeside lodge', -38.138, 176.252, { address: 'Lake Rd, Rotorua', city: 'Rotorua' }),
+      start: { local: at(34, '15:00') }, end: { local: at(36, '10:00') }, confirmation: 'RT-8812' }),
+    m({ id: 's_nz_fly', kind: 'flight', title: 'NZ5285 ROT → ZQN', flightNumber: 'NZ5285', departure: A.ROT, arrival: A.ZQN,
+      start: { local: at(36, '12:00') }, end: { local: at(36, '14:30') }, confirmation: 'NZK4P2' }),
+    m({ id: 's_nz_zqn', kind: 'lodging', title: 'Queenstown lakeview hotel', place: pl('Queenstown lakeview hotel', -45.031, 168.661, { address: 'Lake Esplanade, Queenstown', city: 'Queenstown' }),
+      start: { local: at(36, '15:00') }, end: { local: at(39, '10:00') }, confirmation: 'QT-4410' }),
+    m({ id: 's_nz_milford', kind: 'activity', title: 'Milford Sound coach & cruise', place: pl('Milford Sound tour pickup', -45.032, 168.659), provider: 'Viator',
+      start: { local: at(37, '07:00') }, end: { local: at(37, '20:00') }, confirmation: 'V-7781' }),
+    m({ id: 's_nz_home', kind: 'flight', title: 'NZ614 ZQN → AKL', flightNumber: 'NZ614', departure: A.ZQN, arrival: A.AKL,
+      start: { local: at(39, '15:00') }, end: { local: at(39, '16:50') }, confirmation: 'NZK4P2' }),
+
+    // Vietnam (sample): Hanoi with a Hạ Long cruise booked, Hội An, then Saigon. Hotels use local city names.
+    m({ id: 's_vn_out', kind: 'flight', title: 'VN99 SFO → HAN', flightNumber: 'VN99', provider: 'Vietnam Airlines', departure: A.SFO, arrival: A.HAN,
+      start: { local: at(100, '23:50') }, end: { local: at(102, '05:30') }, confirmation: 'VNQ8TZ' }),
+    m({ id: 's_vn_han', kind: 'lodging', title: 'Old Quarter boutique hotel', place: pl('Old Quarter boutique hotel', 21.0335, 105.851, { address: 'Hàng Bè, Hoàn Kiếm', city: 'Hà Nội' }),
+      start: { local: at(102, '14:00') }, end: { local: at(105, '12:00') }, confirmation: 'AG-55120', provider: 'Agoda' }),
+    m({ id: 's_vn_halong', kind: 'activity', title: 'Halong Bay day cruise', place: pl('Hotel pickup, Old Quarter', 21.0335, 105.851), provider: 'Klook',
+      start: { local: at(104, '08:00') }, end: { local: at(104, '19:30') }, confirmation: 'KL-9012' }),
+    m({ id: 's_vn_dad', kind: 'flight', title: 'VN163 HAN → DAD', flightNumber: 'VN163', departure: A.HAN, arrival: A.DAD,
+      start: { local: at(105, '10:00') }, end: { local: at(105, '11:20') }, confirmation: 'VNQ8TZ' }),
+    m({ id: 's_vn_hoi', kind: 'lodging', title: 'Riverside villa', place: pl('Riverside villa', 15.879, 108.324, { address: 'Cẩm Nam, Hội An', city: 'Hội An' }),
+      start: { local: at(105, '14:00') }, end: { local: at(108, '11:00') }, confirmation: 'BK-77310', provider: 'Booking.com' }),
+    m({ id: 's_vn_sgn', kind: 'flight', title: 'VN135 DAD → SGN', flightNumber: 'VN135', departure: A.DAD, arrival: A.SGN,
+      start: { local: at(108, '13:00') }, end: { local: at(108, '14:25') }, confirmation: 'VNQ8TZ' }),
+    m({ id: 's_vn_hcm', kind: 'lodging', title: 'District 1 hotel', place: pl('District 1 hotel', 10.776, 106.701, { address: 'Đồng Khởi, Quận 1', city: 'Thành phố Hồ Chí Minh' }),
+      start: { local: at(108, '14:00') }, end: { local: at(110, '12:00') }, confirmation: 'AG-55388', provider: 'Agoda' }),
+    m({ id: 's_vn_home', kind: 'flight', title: 'VN98 SGN → SFO', flightNumber: 'VN98', departure: A.SGN, arrival: A.SFO,
+      start: { local: at(110, '23:30') }, end: { local: at(110, '21:00') }, confirmation: 'VNQ8TZ' }),
 
     m({ id: 's_tyo_out', kind: 'flight', title: 'UA837 SFO → HND', flightNumber: 'UA837', provider: 'United', seat: '31K', departure: A.SFO, arrival: A.HND,
       start: { local: at(60, '11:25') }, end: { local: at(61, '15:05') }, confirmation: 'XB72LM' }),
@@ -121,7 +157,7 @@ function cityFor(days, i) {
 /* ---------- ideas (precomputed areas; Claude only for cities with none) ---------- */
 const PART_START = { morning: '09:00', afternoon: '13:00', evening: '18:00', 'full-day': '08:00', anytime: '08:00' };
 const extraAreas = () => Object.values(S.cityIdeas).flat();
-const cityAreas = (city) => (city ? [...extraAreas(), ...L.AREAS].filter((a) => gk(a.city) === gk(city)) : []);
+const cityAreas = (city) => (city ? [...extraAreas(), ...L.AREAS].filter((a) => L.cityKey(a.city) === L.cityKey(city)) : []);
 function suggestionsFor(c) {
   if (!c) return [];
   return L.suggestPlans(c.days, c.all, { today: displayToday(), dismissed: S.dismissed, extraAreas: extraAreas() })

@@ -4,7 +4,7 @@
  * you're in, and picks ready-made area ideas that fit and haven't been planned yet.
  */
 
-import { AREAS, type AreaIdea, type AreaSight, type SlotPart } from '@/lib/areas';
+import { AREAS, cityKey, type AreaIdea, type AreaSight, type SlotPart } from '@/lib/areas';
 import { datePart, formatTime, timePart } from '@/lib/dates';
 import { nameKey } from '@/lib/guides';
 import { DAY_PARTS, sightsHours } from '@/lib/sights';
@@ -127,8 +127,10 @@ function longestFree(busy: Busy[], start: number, end: number) {
   return { ...best, length: Math.max(0, best.to - best.from) };
 }
 
-function reasonFor(run: ReturnType<typeof longestFree>, part: DayPart): string {
-  const after = run.prev?.after;
+function reasonFor(run: ReturnType<typeof longestFree>, part: DayPart, busy: Busy[] = []): string {
+  // An arrival earlier in the day is worth mentioning even if it doesn't touch this slot.
+  const arrival = busy.filter((b) => b.after.startsWith('you arrive') && b.to <= run.from).pop();
+  const after = run.prev?.after ?? arrival?.after;
   const until = run.next?.until;
   if (after && until) return `Free after ${after}, until ${until}`;
   if (until) return `Free until ${until}`;
@@ -145,11 +147,12 @@ export function suggestPlans(days: TimelineDay[], reservations: Reservation[], o
   const dismissed = new Set(opts.dismissed ?? []);
   const ideas = [...(opts.extraAreas ?? []), ...AREAS];
   const usedAreas = new Set<string>();
+  const dayTripCities = new Set<string>();
   const out: Suggestion[] = [];
 
   const pick = (city: string, date: string, part: DayPart, free: number, fullDay: boolean) => {
     for (const area of ideas) {
-      if (nameKey(area.city) !== nameKey(city) || !!area.fullDay !== fullDay || usedAreas.has(area.id)) continue;
+      if (cityKey(area.city) !== cityKey(city) || !!area.fullDay !== fullDay || usedAreas.has(area.id)) continue;
       if (!fullDay && (!area.parts.includes(part as SlotPart) || area.hours * 60 > free + 30)) continue;
       if (dismissed.has(`${date}|${part}|${area.id}`)) continue;
       if (area.skipIfBooked?.some((w) => booked.includes(nameKey(w)))) continue;
@@ -177,8 +180,16 @@ export function suggestPlans(days: TimelineDay[], reservations: Reservation[], o
       ...day.entries.filter((e) => ['flight', 'train'].includes(e.kind) && e.key.endsWith(':start')).map((e) => minutes(e.time) ?? 1440),
       1440,
     );
-    const cityAt = (min: number) =>
-      (min < firstDeparture ? lastNight?.place.city ?? day.stay?.place.city : day.stay?.place.city ?? lastNight?.place.city);
+    // Moving between cities with no flight or train booked (a drive or transfer): morning in the
+    // old city, afternoon left for the journey, evening in the new one.
+    const moving = !!lastNight?.place.city && !!day.stay?.place.city && cityKey(lastNight.place.city) !== cityKey(day.stay.place.city);
+    const driving = moving && firstDeparture === 1440;
+    const cityAt = (min: number) => {
+      if (driving) return min < 780 ? lastNight?.place.city : min >= 1080 ? day.stay?.place.city : undefined;
+      return min < firstDeparture ? lastNight?.place.city ?? day.stay?.place.city : day.stay?.place.city ?? lastNight?.place.city;
+    };
+    // Pace: one easy outing on the day you fly in from home, otherwise at most two a day.
+    let budget = lastNight ? 2 : 1;
 
     const free = new Map(SLOTS.map((p) => [p, longestFree(busy, ...WINDOWS[p])] as const));
     const isFree = (p: SlotPart) => free.get(p)!.length >= MIN_FREE[p];
@@ -196,6 +207,7 @@ export function suggestPlans(days: TimelineDay[], reservations: Reservation[], o
     }
 
     const push = (part: DayPart, city: string, found: { area: AreaIdea; sights: AreaSight[] }, reason: string) => {
+      budget -= part === 'full-day' ? 2 : 1;
       usedAreas.add(found.area.id);
       found.sights.forEach((s) => planned.add(nameKey(s.name)));
       out.push({ key: `${day.date}|${part}|${found.area.id}`, dayIndex: i, date: day.date, part, city, ...found, reason });
@@ -204,22 +216,25 @@ export function suggestPlans(days: TimelineDay[], reservations: Reservation[], o
     // A whole free day in one city: try a day trip first.
     const wholeDay = longestFree(busy, 540, 1080);
     const city = cityAt(540);
-    if (lastNight && day.stay && wholeDay.length >= 480 && open.has('morning') && open.has('afternoon') && city && cityAt(1080) === city) {
+    if (lastNight && day.stay && !moving && wholeDay.length >= 480 && open.has('morning') && open.has('afternoon') && city && !dayTripCities.has(cityKey(city))) {
       const found = pick(city, day.date, 'full-day', wholeDay.length, true);
       if (found) {
-        push('full-day', city, found, reasonFor(wholeDay, 'full-day'));
+        dayTripCities.add(cityKey(city));
+        push('full-day', found.area.city, found, reasonFor(wholeDay, 'full-day', busy));
         open.delete('morning');
         open.delete('afternoon');
       }
     }
 
-    for (const p of SLOTS) {
+    // On arrival from home, prefer a gentle afternoon or evening over an early start.
+    for (const p of lastNight ? SLOTS : (['afternoon', 'evening', 'morning'] as SlotPart[])) {
+      if (budget <= 0) break;
       if (!open.has(p)) continue;
       const run = free.get(p)!;
       const c = cityAt(run.from);
       if (!c) continue;
       const found = pick(c, day.date, p, run.length, false);
-      if (found) push(p, c, found, reasonFor(run, p));
+      if (found) push(p, found.area.city, found, driving && p === 'evening' ? `After the drive to ${found.area.city}` : (lastNight ? reasonFor(run, p, busy) : `An easy first outing, ${reasonFor(run, p, busy).replace(/^Free a/, 'a')}`));
     }
   });
   return out;

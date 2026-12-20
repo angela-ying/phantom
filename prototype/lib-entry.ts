@@ -10,3 +10,4 @@ export { guideFor } from '@/lib/guides';
 export { leg, tourFor, walkingUrl } from '@/lib/walk';
 export { AREAS } from '@/lib/areas';
 export { planFromSuggestion, suggestPlans } from '@/lib/suggest';
+export { cityKey } from '@/lib/areas';

@@ -3,6 +3,10 @@
  * Coordinates are approximate. Cities without ideas here can get some written on demand.
  */
 
+import { NZ_AREAS } from '@/lib/content/nz';
+import { VN_AREAS } from '@/lib/content/vietnam';
+import { nameKey } from '@/lib/guides';
+
 export type SlotPart = 'morning' | 'afternoon' | 'evening';
 
 export interface AreaSight {
@@ -28,7 +32,7 @@ export interface AreaIdea {
 
 const s = (name: string, lat: number, lng: number): AreaSight => ({ name, lat, lng });
 
-export const AREAS: AreaIdea[] = [
+const EUROPE_JAPAN: AreaIdea[] = [
   /* Lisbon */
   {
     id: 'lis-alfama', city: 'Lisbon', name: 'Alfama & the castle', hours: 3, parts: ['morning', 'afternoon'],
@@ -132,3 +136,41 @@ export const AREAS: AreaIdea[] = [
     sights: [s('Saiko Iyashi no Sato Nenba', 35.4986, 138.6872), s('Fugaku Wind Cave', 35.4766, 138.667), s('Narusawa Ice Cave', 35.4704, 138.6732)],
   },
 ];
+
+export const AREAS: AreaIdea[] = [...EUROPE_JAPAN, ...NZ_AREAS, ...VN_AREAS];
+
+/** Other names hotels and emails use for the same place (compared without accents or case). */
+const CITY_ALIASES: Record<string, string> = {
+  'ha noi': 'hanoi',
+  saigon: 'ho chi minh city',
+  hcmc: 'ho chi minh city',
+  'ho chi minh': 'ho chi minh city',
+  'thanh pho ho chi minh': 'ho chi minh city',
+  'tp ho chi minh': 'ho chi minh city',
+  'tp hcm': 'ho chi minh city',
+  'district 1': 'ho chi minh city',
+  'quan 1': 'ho chi minh city',
+  'hoian': 'hoi an',
+  'hoi an city': 'hoi an',
+  danang: 'da nang',
+  'hue city': 'hue',
+  'thua thien hue': 'hue',
+  'auckland cbd': 'auckland',
+  'auckland central': 'auckland',
+  frankton: 'queenstown',
+  tekapo: 'lake tekapo',
+  takapo: 'lake tekapo',
+  'christchurch central': 'christchurch',
+  'te whanganui a tara': 'wellington',
+  'lisboa': 'lisbon',
+  'vila nova de gaia': 'porto',
+  'shinjuku': 'tokyo',
+  'shibuya': 'tokyo',
+  'fuji kawaguchiko': 'fujikawaguchiko',
+};
+
+/** A comparable key for a city name, so "Hà Nội", "Hanoi" and "HANOI" all match. */
+export function cityKey(name: string): string {
+  const key = nameKey(name);
+  return CITY_ALIASES[key] ?? key;
+}
