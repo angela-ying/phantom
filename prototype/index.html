@@ -4,110 +4,159 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Phantom app prototype</title>
-<meta name="claude:search" content="An interactive prototype of Phantom, a travel itinerary app in the style of TripIt. Tap through a day-by-day trip timeline that shows where you sleep each night, a list of trips, and a settings screen, inside a phone frame. Sample trips to Lisbon and Porto, Tokyo and Chicago are included, with a switch to preview the app before or during a trip.">
+<meta name="claude:search" content="An interactive prototype of Phantom, a travel itinerary app in the style of TripIt, with a minimal black-and-white interface. Tap through a day-by-day trip timeline that shows where you sleep each night, a list of trips and a settings screen, inside a phone frame. Sample trips to Lisbon and Porto, Tokyo and Chicago are included, with a switch to preview the app before or during a trip.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0..1,0&display=block">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap">
 <style>
 :root{color-scheme:light dark;
-  --page:light-dark(#e6e9ef,#0b0c0e);
-  --bg:light-dark(#fff,#000);--el:light-dark(#f0f0f3,#212225);--sel:light-dark(#e0e1e6,#2e3135);
-  --ink:light-dark(#000,#fff);--sec:light-dark(#60646c,#b0b4ba);
-  --accent:light-dark(#1f6feb,#5b9bff);--accent-soft:light-dark(#e3eeff,#14243d);
-  --warn:light-dark(#b45309,#fbbf24);--warn-soft:light-dark(#fef3c7,#3a2a0a);
-  --border:light-dark(#e4e5e9,#2e3135);--danger:#dc2626}
+  --page:light-dark(#fafafa,#000);
+  --bg:light-dark(#fff,#0a0a0a);--subtle:light-dark(#fafafa,#111);--hover:light-dark(#f2f2f2,#1a1a1a);
+  --ink:light-dark(#171717,#ededed);--sec:light-dark(#666,#a1a1a1);--faint:light-dark(#8f8f8f,#707070);
+  --line:light-dark(#eaeaea,#242424);--line2:light-dark(#d4d4d4,#333);
+  --blue:light-dark(#0068d6,#52a8ff);
+  --amber:light-dark(#a35200,#ffb224);--amber-bg:light-dark(#fff8eb,#1f1300);--amber-line:light-dark(#ffd390,#4a2f00);
+  --red:light-dark(#d1242f,#ff6166);
+  --mono:'Geist Mono',ui-monospace,monospace}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--page);color:var(--ink);font:16px/1.5 Roboto,system-ui,sans-serif;overflow-x:clip}
-button{font:inherit;color:inherit;cursor:pointer}
-button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.ms{font-family:'Material Symbols Rounded';font-size:24px;line-height:1;font-weight:normal;font-style:normal;display:inline-block;-webkit-font-feature-settings:'liga';font-feature-settings:'liga'}
+body{margin:0;background:var(--page);color:var(--ink);font:14px/1.5 Geist,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:0}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:6px}
+svg.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.mono{font-family:var(--mono);font-size:12px;letter-spacing:-.01em}
+.sec{color:var(--sec)}
 
 /* prototype chrome (not part of the app) */
-.proto{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:center;padding:12px 16px;font-size:14px;color:var(--sec)}
-.seg{display:inline-flex;background:var(--el);border-radius:999px;padding:3px}
-.seg button{border:0;background:none;border-radius:999px;padding:6px 14px;min-height:36px;font-size:14px;font-weight:500;color:var(--sec)}
-.seg button[aria-pressed=true]{background:var(--bg);color:var(--ink);box-shadow:0 1px 3px #0002}
+.proto{display:flex;gap:12px;align-items:center;justify-content:center;padding:14px 16px;color:var(--sec);font-size:13px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;padding:2px;background:var(--bg)}
+.seg button{border-radius:6px;padding:4px 10px;min-height:30px;font-size:13px;color:var(--sec)}
+.seg button[aria-pressed=true]{background:var(--hover);color:var(--ink);font-weight:500}
 
 /* device */
-.device{position:relative;margin:0 auto 32px;width:min(100%,400px);height:min(860px,calc(100dvh - 90px));min-height:600px;background:var(--bg);border-radius:40px;overflow:hidden;box-shadow:0 0 0 10px light-dark(#1b1c1f,#2a2b2f),0 30px 80px #0004;display:flex;flex-direction:column}
+.device{position:relative;margin:0 auto 32px;width:min(100%,400px);height:min(860px,calc(100dvh - 90px));min-height:600px;background:var(--bg);border:1px solid var(--line);border-radius:36px;overflow:hidden;box-shadow:0 0 0 8px light-dark(#fff,#0a0a0a),0 0 0 9px var(--line),0 24px 60px light-dark(#0000001a,#0000)}
+.device{display:flex;flex-direction:column}
 @media(max-width:480px){
   body{height:100dvh;display:flex;flex-direction:column;overflow:hidden}
-  .proto{flex:none;flex-wrap:nowrap;justify-content:space-between;padding:8px 12px;font-size:13px}
-  .proto .seg button{padding:4px 10px;min-height:32px;font-size:13px}
-  .device{flex:1 1 0;height:auto;min-height:0;border-radius:0;box-shadow:none;margin:0;width:100%}}
-.status{height:28px;flex:none;display:flex;justify-content:space-between;align-items:center;padding:0 24px;font-size:13px;font-weight:500}
-.screen{flex:1;overflow-y:auto;padding:12px 16px 24px;display:flex;flex-direction:column;gap:16px;scroll-behavior:smooth}
-@media(prefers-reduced-motion:reduce){.screen{scroll-behavior:auto}}
-nav{flex:none;display:grid;grid-template-columns:repeat(3,1fr);background:var(--bg);border-top:1px solid var(--border);padding:10px 0 14px}
-nav button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;font-weight:500;color:var(--sec);min-height:56px}
-nav .pill{width:64px;height:32px;border-radius:16px;display:grid;place-items:center}
+  .proto{flex:none;justify-content:space-between;padding:8px 12px}
+  .device{flex:1 1 0;height:auto;min-height:0;border-radius:0;border-width:1px 0 0;box-shadow:none;margin:0;width:100%}}
+.status{height:30px;flex:none;display:flex;justify-content:space-between;align-items:center;padding:0 24px;font-size:12px;font-weight:600;font-variant-numeric:tabular-nums}
+
+/* top bar */
+.bar{flex:none;height:52px;display:flex;align-items:center;gap:8px;padding:0 16px;border-bottom:1px solid var(--line)}
+.mark{width:22px;height:22px;border-radius:6px;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-weight:700;font-size:12px;flex:none}
+.slash{color:var(--line2);font-size:20px;font-weight:300;margin:0 2px}
+.crumb{display:flex;align-items:center;gap:6px;font-weight:500;padding:6px 8px;border-radius:6px;min-height:36px;white-space:nowrap;overflow:hidden}
+.crumb span{overflow:hidden;text-overflow:ellipsis}
+.crumb:hover,.crumb[aria-expanded=true]{background:var(--hover)}
+.menu{position:absolute;top:84px;left:12px;right:12px;background:var(--bg);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 30px light-dark(#0000001f,#0008);padding:6px;z-index:4;display:none}
+.menu.open{display:block}
+.menu .lbl{padding:8px 10px 4px;color:var(--faint);font-size:12px}
+.menu button{display:flex;width:100%;justify-content:space-between;align-items:center;gap:8px;padding:10px;border-radius:8px;min-height:44px;text-align:start}
+.menu button:hover{background:var(--hover)}
+
+.screen{flex:1;overflow-y:auto;padding:20px 16px 28px;display:flex;flex-direction:column;gap:20px}
+.screen > *{flex-shrink:0}
+
+nav{flex:none;display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line);padding:6px 0 12px;background:var(--bg)}
+nav button{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;font-weight:500;color:var(--faint);min-height:52px;justify-content:center}
+nav button svg.i{width:20px;height:20px}
 nav button[aria-current=page]{color:var(--ink)}
-nav button[aria-current=page] .pill{background:var(--accent-soft)}
-nav button[aria-current=page] .ms{font-variation-settings:'FILL' 1}
 
-/* shared app pieces */
-.caps{text-transform:uppercase;letter-spacing:.6px;font-size:12px;line-height:16px;font-weight:700}
-.sec{color:var(--sec)}
-.small{font-size:14px;line-height:20px}
-h1{font-size:32px;line-height:40px;font-weight:600;margin:0}
-.btn{border:0;border-radius:12px;min-height:48px;padding:12px 16px;font-size:16px;font-weight:600;background:var(--sel);width:100%}
-.btn.primary{background:var(--accent);color:#fff}
-.btn.danger{background:#dc262614;color:var(--danger)}
-.btn:disabled{opacity:.5;cursor:default}
-.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;flex:none}
-.chip{border:0;border-radius:999px;padding:8px 16px;background:var(--el);font-size:14px;font-weight:700;white-space:nowrap;min-height:40px}
-.chip[aria-pressed=true]{background:var(--accent);color:#fff}
-.when{color:var(--accent);font-size:14px;font-weight:700;letter-spacing:.3px}
-.title-btn{border:0;background:none;padding:0;text-align:start}
-.title-input{font:600 32px/40px Roboto,sans-serif;width:100%;border:0;border-bottom:1px solid var(--border);background:none;color:var(--ink);padding:2px 0}
-.counts{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--sec)}
+/* trip header */
+.badge{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:2px 10px;font-size:12px;font-weight:500;color:var(--sec);width:max-content}
+.badge.live{color:var(--ink)}
+.badge.live::before{content:'';width:6px;height:6px;border-radius:50%;background:#0ac76f}
+h1{font-size:28px;line-height:1.15;font-weight:600;letter-spacing:-.03em;margin:0}
+.title-btn{text-align:start}
+.title-input{font:600 28px/1.15 Geist,sans-serif;letter-spacing:-.03em;width:100%;border:0;border-bottom:1px solid var(--line2);background:none;color:var(--ink);padding:0 0 2px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.stats div{padding:10px 12px;border-left:1px solid var(--line);display:flex;flex-direction:column;gap:2px}
+.stats div:first-child{border-left:0}
+.stats b{font-size:18px;font-weight:600;letter-spacing:-.02em}
+.stats span{font-size:12px;color:var(--sec)}
 
-/* day card */
-.day{background:var(--el);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:16px;border:2px solid transparent}
-.day.today{border-color:var(--accent)}
-.dayhead{display:flex;justify-content:space-between;align-items:center;color:var(--sec)}
-.todaypill{background:var(--accent);color:#fff;border-radius:999px;padding:2px 8px;font-size:12px;font-weight:700}
-.tonight{border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:2px;text-decoration:none;color:inherit}
-.tonight b{font-size:20px;line-height:26px;font-weight:700}
-.free{font-size:14px;color:var(--sec);padding:0 4px}
-.row{display:grid;grid-template-columns:72px 36px 1fr;border:0;background:none;padding:0;text-align:start;width:100%}
-.row .t{padding-top:6px;font-size:14px;font-weight:700}
-.rail{display:flex;flex-direction:column;align-items:center}
-.dot{width:30px;height:30px;border-radius:50%;border:1.5px solid;display:grid;place-items:center;font-size:14px;flex:none}
-.line{flex:1;width:2px;background:var(--border);margin:2px 0;min-height:16px}
-.body{padding:0 0 16px 8px;display:flex;flex-direction:column;gap:1px}
-.body .name{font-weight:600}
-.details{margin-top:8px;padding-top:8px;border-top:1px solid var(--border);display:flex;flex-direction:column;gap:4px;font-size:14px}
-.details .kv{display:grid;grid-template-columns:96px 1fr;gap:8px}
-.actions{display:flex;gap:24px;margin-top:4px}
-.link{border:0;background:none;padding:6px 0;font-size:14px;color:var(--accent);text-decoration:none;font-weight:500}
-.link.red{color:var(--danger)}
+/* days */
+.day{display:flex;flex-direction:column;gap:8px}
+.dayhead{display:flex;justify-content:space-between;align-items:baseline;padding:0 2px}
+.dayhead b{font-weight:600;font-size:14px}
+.box{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--bg)}
+.day.today .box{border-color:var(--ink)}
+.pill{background:var(--ink);color:var(--bg);border-radius:999px;padding:1px 8px;font-size:11px;font-weight:600;margin-left:8px;vertical-align:1px}
+.stay{display:flex;gap:12px;padding:14px;background:var(--subtle);border-bottom:1px solid var(--line);text-decoration:none;color:inherit}
+.stay:last-child{border-bottom:0}
+.stay .txt{display:flex;flex-direction:column;gap:2px;flex:1}
+.stay .k{font-size:12px;color:var(--sec)}
+.stay b{font-size:16px;font-weight:600;letter-spacing:-.01em}
+.stay.warn{background:var(--amber-bg);color:var(--amber)}
+.stay.warn .k,.stay.warn .sec{color:var(--amber)}
+.ico{width:32px;height:32px;border-radius:8px;border:1px solid var(--line);background:var(--bg);display:grid;place-items:center;color:var(--ink);flex:none}
+.stay.warn .ico{border-color:var(--amber-line);color:var(--amber);background:transparent}
+.ext{color:var(--faint);align-self:center}
+.row{display:grid;grid-template-columns:64px 32px minmax(0,1fr);gap:12px;padding:12px 14px;border-top:1px solid var(--line);text-align:start;width:100%;align-items:start}
+.box > .row:first-child,.stay + .row{border-top:0}
+.row:hover{background:var(--subtle)}
+.row .t{padding-top:6px;color:var(--sec);font-variant-numeric:tabular-nums;font-size:13px;font-weight:500}
+.row .ico{color:var(--sec)}
+.body{display:flex;flex-direction:column;gap:1px;padding-top:1px}
+.body .lab{font-size:12px;color:var(--sec);display:flex;gap:6px;align-items:center}
+.body .name{font-weight:500}
+.review{color:var(--amber);display:inline-flex;align-items:center;gap:4px}
+.review::before{content:'';width:6px;height:6px;border-radius:50%;background:currentColor}
+.free{padding:12px 14px;color:var(--faint)}
+.details{margin-top:10px;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.details .kv{display:grid;grid-template-columns:104px minmax(0,1fr);gap:8px;padding:8px 10px;border-top:1px solid var(--line)}
+.details .kv:first-child{border-top:0}
+.details .note{padding:8px 10px;background:var(--amber-bg);color:var(--amber);font-size:13px}
+.actions{display:flex;gap:8px;padding:8px 10px;border-top:1px solid var(--line);background:var(--subtle)}
 
-/* trips + settings */
-.section{color:var(--sec);margin-top:8px}
-.card{background:var(--el);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:8px;border:2px solid transparent;text-align:start;width:100%}
-.card.sel{border-color:var(--accent)}
-.card .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.card .top b{font-size:20px;line-height:26px}
-.kinds{display:flex;gap:8px;align-items:center}
-.kv2{display:flex;justify-content:space-between;font-size:14px}
-.switchrow{display:flex;align-items:center;gap:16px}
-.switch{width:52px;height:32px;border-radius:16px;border:0;background:var(--sel);position:relative;flex:none}
-.switch::after{content:'';position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 2px #0004;transition:left .15s}
-.switch[aria-checked=true]{background:var(--accent)}
-.switch[aria-checked=true]::after{left:24px}
-.empty{flex:1;display:flex;flex-direction:column;justify-content:center;gap:16px;text-align:center}
-.empty .big{font-size:56px;line-height:64px}
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:6px;min-height:40px;padding:0 14px;font-weight:500;border:1px solid var(--line2);background:var(--bg);text-decoration:none;color:var(--ink)}
+.btn:hover{background:var(--hover)}
+.btn.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn.primary:hover{opacity:.88}
+.btn.danger{color:var(--red)}
+.btn.sm{min-height:32px;padding:0 10px;font-size:13px}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.block{width:100%}
+
+/* trips list */
+.list{border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.trow{display:flex;flex-direction:column;gap:6px;padding:14px;border-top:1px solid var(--line);width:100%;text-align:start}
+.trow:first-child{border-top:0}
+.trow:hover{background:var(--subtle)}
+.trow .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.trow b{font-weight:600;font-size:15px;letter-spacing:-.01em}
+.trow .kinds{display:flex;gap:10px;color:var(--faint)}
+.trow.sel b::after{content:'';display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--ink);margin-left:8px;vertical-align:2px}
+.label{font-size:13px;font-weight:500;color:var(--sec)}
+
+/* settings cards */
+.card{border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.card .main{padding:16px;display:flex;flex-direction:column;gap:10px}
+.card h2{font-size:16px;font-weight:600;letter-spacing:-.01em;margin:0}
+.card .foot{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 16px;border-top:1px solid var(--line);background:var(--subtle);color:var(--sec);font-size:13px}
+.card .foot.danger{background:light-dark(#fff5f5,#1f0a0b);border-color:light-dark(#ffd6d8,#3d1416)}
+.kvs{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:8px}
+.kvs div{display:flex;justify-content:space-between;padding:8px 10px;border-top:1px solid var(--line)}
+.kvs div:first-child{border-top:0}
+.switchrow{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.switch{width:40px;height:24px;border-radius:12px;background:var(--line2);position:relative;flex:none}
+.switch::after{content:'';position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 2px #0003;transition:left .15s}
+.switch[aria-checked=true]{background:var(--ink)}
+.switch[aria-checked=true]::after{left:19px;background:var(--bg)}
+@media(prefers-reduced-motion:reduce){.switch::after{transition:none}}
+
+.empty{flex:1;display:flex;flex-direction:column;justify-content:center;gap:14px}
+.empty .ico{width:44px;height:44px;border-radius:12px}
+.empty .ico svg.i{width:20px;height:20px}
 
 /* dialog */
-.scrim{position:absolute;inset:0;background:#0006;display:none;align-items:center;justify-content:center;padding:24px;z-index:5}
+.scrim{position:absolute;inset:0;background:light-dark(#0000004d,#000a);display:none;align-items:center;justify-content:center;padding:20px;z-index:5}
 .scrim.open{display:flex}
-.dialog{background:var(--bg);border-radius:24px;padding:24px;width:100%;max-width:320px;display:flex;flex-direction:column;gap:12px}
-.dialog h2{margin:0;font-size:20px;font-weight:600}
-.dialog .acts{display:flex;justify-content:flex-end;gap:8px;margin-top:8px}
-.dialog .acts button{border:0;background:none;padding:10px 12px;font-weight:600;color:var(--accent);border-radius:20px}
-.dialog .acts .red{color:var(--danger)}
+.dialog{background:var(--bg);border:1px solid var(--line);border-radius:12px;width:100%;max-width:340px;overflow:hidden}
+.dialog .main{padding:20px;display:flex;flex-direction:column;gap:6px}
+.dialog h2{margin:0;font-size:16px;font-weight:600}
+.dialog .acts{display:flex;justify-content:flex-end;gap:8px;padding:12px 20px;border-top:1px solid var(--line);background:var(--subtle)}
 </style>
 </head>
 <body>
@@ -120,15 +169,21 @@ h1{font-size:32px;line-height:40px;font-weight:600;margin:0}
 </div>
 
 <div class="device">
-  <div class="status"><span id="clock">9:41</span><span class="ms" style="font-size:16px">signal_cellular_alt</span></div>
+  <div class="status"><span id="clock">9:41</span><span>5G</span></div>
+  <header class="bar">
+    <span class="mark" aria-hidden="true">P</span>
+    <span class="slash" aria-hidden="true">/</span>
+    <button class="crumb" id="crumb" aria-haspopup="menu" aria-expanded="false"></button>
+  </header>
+  <div class="menu" id="menu" role="menu"></div>
   <main class="screen" id="screen"></main>
   <nav aria-label="Tabs">
-    <button data-tab="timeline"><span class="pill"><span class="ms">view_timeline</span></span>Timeline</button>
-    <button data-tab="trips"><span class="pill"><span class="ms">luggage</span></span>Trips</button>
-    <button data-tab="prefs"><span class="pill"><span class="ms">settings</span></span>Settings</button>
+    <button data-tab="timeline"></button>
+    <button data-tab="trips"></button>
+    <button data-tab="prefs"></button>
   </nav>
   <div class="scrim" id="scrim"><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dlg-t">
-    <h2 id="dlg-t"></h2><div class="small sec" id="dlg-b"></div>
+    <div class="main"><h2 id="dlg-t"></h2><div class="sec" id="dlg-b"></div></div>
     <div class="acts" id="dlg-a"></div>
   </div></div>
 </div>
@@ -137,15 +192,26 @@ h1{font-size:32px;line-height:40px;font-weight:600;margin:0}
 <script>
 {
 const L = PhantomLib;
-const KIND = {
-  flight: { icon: '✈️', color: '#1F6FEB', label: 'Flight' },
-  lodging: { icon: '🛏️', color: '#7C3AED', label: 'Stay' },
-  activity: { icon: '🎟️', color: '#059669', label: 'Activity' },
-  restaurant: { icon: '🍽️', color: '#DC2626', label: 'Dining' },
-  car: { icon: '🚗', color: '#D97706', label: 'Car' },
-  train: { icon: '🚆', color: '#0891B2', label: 'Train' },
-  other: { icon: '📌', color: '#6B7280', label: 'Other' },
+const P = {
+  flight: 'M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z',
+  lodging: 'M2 4v16M2 8h18a2 2 0 0 1 2 2v10M2 17h20M6 8v9',
+  train: 'M8 3.1V7a4 4 0 0 0 8 0V3.1M9 15l-1-1M15 15l1-1M9 19c-2.8 0-5-2.2-5-5v-4a8 8 0 0 1 16 0v4c0 2.8-2.2 5-5 5ZM8 19l-2 3M16 19l2 3',
+  car: 'M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2M9 17h6M5 17a2 2 0 1 0 4 0 2 2 0 1 0-4 0M15 17a2 2 0 1 0 4 0 2 2 0 1 0-4 0',
+  activity: 'M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2ZM13 5v2M13 17v2M13 11v2',
+  restaurant: 'M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2M7 2v20M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7',
+  other: 'M20 10c0 5-5.5 10.2-7.4 11.8a1 1 0 0 1-1.2 0C9.5 20.2 4 15 4 10a8 8 0 0 1 16 0M9 10a3 3 0 1 0 6 0 3 3 0 1 0-6 0',
+  alert: 'm21.7 18-8-14a2 2 0 0 0-3.5 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3M12 9v4M12 17h.01',
+  home: 'M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8M3 10a2 2 0 0 1 .7-1.5l7-6a2 2 0 0 1 2.6 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z',
+  moon: 'M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z',
+  list: 'M3 6h.01M3 12h.01M3 18h.01M8 6h13M8 12h13M8 18h13',
+  bag: 'M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16M4 6h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2Z',
+  sliders: 'M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4',
+  chev: 'm7 15 5 5 5-5M7 9l5-5 5 5',
+  arrow: 'M7 7h10v10M7 17 17 7',
+  check: 'M20 6 9 17l-5-5',
 };
+const icon = (k) => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${P[k] ?? P.other}"/></svg>`;
+const LABEL = { flight: 'Flight', lodging: 'Stay', train: 'Train', car: 'Car', activity: 'Activity', restaurant: 'Dining', other: 'Other' };
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const $ = (id) => document.getElementById(id);
 
@@ -177,7 +243,7 @@ function sampleTrips() {
   ];
 }
 
-let S = { tab: 'timeline', tripId: null, mode: 'before', removed: [], names: {}, cleared: false, autoSync: true, editing: false, open: [] };
+let S = { tab: 'timeline', tripId: null, mode: 'before', removed: [], names: {}, cleared: false, autoSync: true, editing: false, open: [], menu: false };
 let lastScrolled = null;
 
 const displayToday = () => (S.mode === 'during' ? L.addDays(realToday, 16) : realToday);
@@ -186,79 +252,75 @@ function data() {
   const all = [...L.demoReservations(realToday), ...sampleTrips()].filter((r) => !S.removed.includes(r.id));
   return { all, trips: L.groupIntoTrips(all, S.names) };
 }
-function selected(trips) {
-  return trips.find((t) => t.id === S.tripId) ?? L.currentOrNextTrip(trips, displayToday());
-}
-
-function placeOf(r) {
-  return r.kind === 'flight' || r.kind === 'train' ? r.departure : r.kind === 'car' ? r.pickup : r.place;
-}
+const selected = (trips) => trips.find((t) => t.id === S.tripId) ?? L.currentOrNextTrip(trips, displayToday());
+const placeOf = (r) => (r.kind === 'flight' || r.kind === 'train' ? r.departure : r.kind === 'car' ? r.pickup : r.place);
 function mapsUrl(p) {
   const q = p?.address || [p?.name, p?.city].filter(Boolean).join(', ') || p?.code;
   return q ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}` : null;
 }
+const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
 
-function tonight(day, last) {
+function stayRow(day, last) {
   if (day.stay) {
     const s = day.stay, a = L.datePart(s.start.local), b = L.datePart(s.end.local);
     const nights = Math.max(1, L.daysBetween(a, b)), n = L.daysBetween(a, day.date) + 1;
     const url = mapsUrl(s.place);
-    return `<a class="tonight" style="background:${KIND.lodging.color}1a" ${url ? `href="${esc(url)}" target="_blank" rel="noopener"` : ''}>
-      <span class="caps" style="color:${KIND.lodging.color}">🛏️ Tonight</span>
-      <b>${esc(s.title)}</b>
-      ${s.place.address || s.place.city ? `<span class="small sec">${esc(s.place.address || s.place.city)}</span>` : ''}
-      <span class="small sec">Night ${n} of ${nights}${s.confirmation ? ` · Conf. ${esc(s.confirmation)}` : ''}</span></a>`;
+    return `<a class="stay" ${url ? `href="${esc(url)}" target="_blank" rel="noopener"` : ''}>
+      <span class="ico">${icon('lodging')}</span>
+      <span class="txt"><span class="k">Tonight · night ${n} of ${nights}</span><b>${esc(s.title)}</b>
+        ${s.place.address || s.place.city ? `<span class="sec">${esc(s.place.address || s.place.city)}</span>` : ''}
+        ${s.confirmation ? `<span class="mono sec">Conf. ${esc(s.confirmation)}</span>` : ''}</span>
+      ${url ? `<span class="ext">${icon('arrow')}</span>` : ''}</a>`;
   }
   if (day.overnightTransit) {
-    const t = day.overnightTransit, k = KIND[t.kind];
-    return `<div class="tonight" style="background:${k.color}1a"><span class="caps" style="color:${k.color}">${k.icon} Overnight ${t.kind === 'flight' ? 'flight' : 'journey'}</span><b>${esc(t.title)}</b></div>`;
+    const t = day.overnightTransit;
+    return `<div class="stay"><span class="ico">${icon('moon')}</span><span class="txt"><span class="k">Tonight · overnight ${t.kind === 'flight' ? 'flight' : 'journey'}</span><b>${esc(t.title)}</b></span></div>`;
   }
   if (day.missingStay) {
-    return `<div class="tonight" style="background:var(--warn-soft)"><span class="caps" style="color:var(--warn)">⚠️ No lodging booked tonight</span>
-      <span class="small sec">If you have a booking, scan your inbox again or check that its confirmation arrived.</span></div>`;
+    return `<div class="stay warn"><span class="ico">${icon('alert')}</span><span class="txt"><span class="k">Tonight</span><b>No lodging booked</b>
+      <span class="sec">Have a booking? Scan your inbox again or check its confirmation arrived.</span></span></div>`;
   }
-  if (last) return `<div class="tonight" style="background:var(--bg)"><span class="caps sec">🏠 Heading home</span></div>`;
+  if (last) return `<div class="stay"><span class="ico">${icon('home')}</span><span class="txt"><span class="k">Tonight</span><b>Heading home</b></span></div>`;
   return '';
 }
 
 function details(r) {
-  const rows = [['Confirmation', r.confirmation], ['Provider', r.provider], ['Seat', r.seat], ['Notes', r.notes], ['From email', r.source?.subject]].filter(([, v]) => v);
+  const rows = [['Confirmation', r.confirmation, 1], ['Provider', r.provider], ['Seat', r.seat, 1], ['Notes', r.notes], ['From email', r.source?.subject]].filter(([, v]) => v);
   const url = mapsUrl(placeOf(r));
   return `<div class="details">
-    ${r.confidence === 'heuristic' ? `<span style="color:var(--warn)">Detected from email text without structured data — double-check the details.</span>` : ''}
-    ${rows.map(([k, v]) => `<div class="kv"><span class="sec">${k}</span><span>${esc(v)}</span></div>`).join('')}
+    ${r.confidence === 'heuristic' ? `<div class="note">Detected from email text without structured data. Double-check the details.</div>` : ''}
+    ${rows.map(([k, v, m]) => `<div class="kv"><span class="sec">${k}</span><span class="${m ? 'mono' : ''}">${esc(v)}</span></div>`).join('')}
     <div class="actions">
-      ${url ? `<a class="link" href="${esc(url)}" target="_blank" rel="noopener">Open in Maps</a>` : ''}
-      <button class="link red" data-remove="${esc(r.id)}">Remove</button>
+      ${url ? `<a class="btn sm" href="${esc(url)}" target="_blank" rel="noopener">Open in Maps ${icon('arrow')}</a>` : ''}
+      <button class="btn sm danger" data-remove="${esc(r.id)}">Remove</button>
     </div></div>`;
 }
 
-function dayCard(day, i, days, byId) {
+function dayBlock(day, i, days, byId) {
   const isToday = day.date === displayToday();
-  const entries = day.entries.map((e, j) => {
-    const k = KIND[e.kind], r = byId[e.reservationId], open = S.open.includes(e.key);
+  const rows = day.entries.map((e) => {
+    const r = byId[e.reservationId], open = S.open.includes(e.key);
     return `<div class="row" role="button" tabindex="0" data-entry="${esc(e.key)}" aria-expanded="${open}">
       <span class="t">${e.time ? L.formatTime(e.time) : ''}</span>
-      <span class="rail"><span class="dot" style="background:${k.color}22;border-color:${k.color}">${k.icon}</span>${j < day.entries.length - 1 ? '<span class="line"></span>' : ''}</span>
+      <span class="ico">${icon(e.kind)}</span>
       <span class="body">
-        <span class="caps" style="color:${k.color}">${esc(e.label)}${r?.confidence === 'heuristic' ? ' · needs review' : ''}</span>
+        <span class="lab">${esc(e.label)}${r?.confidence === 'heuristic' ? '<span class="review">Review</span>' : ''}</span>
         <span class="name">${esc(e.title)}</span>
-        ${e.subtitle ? `<span class="small sec">${esc(e.subtitle)}</span>` : ''}
+        ${e.subtitle ? `<span class="sec">${esc(e.subtitle)}</span>` : ''}
         ${open && r ? details(r) : ''}
       </span></div>`;
   }).join('');
-  return `<section class="day${isToday ? ' today' : ''}" data-date="${day.date}">
-    <div class="dayhead"><span class="caps">Day ${i + 1} · ${L.formatDay(day.date)}</span>${isToday ? '<span class="todaypill">TODAY</span>' : ''}</div>
-    ${tonight(day, i === days.length - 1)}
-    ${entries ? `<div>${entries}</div>` : '<div class="free">Nothing scheduled — a free day.</div>'}
+  return `<section class="day${isToday ? ' today' : ''}">
+    <div class="dayhead"><b>${L.formatDay(day.date)}${isToday ? '<span class="pill">Today</span>' : ''}</b><span class="mono sec">Day ${i + 1}</span></div>
+    <div class="box">${stayRow(day, i === days.length - 1)}${rows || '<div class="free">Nothing scheduled</div>'}</div>
   </section>`;
 }
 
-function whenLabel(t) {
+function whenBadge(t) {
   const today = displayToday(), until = L.daysBetween(today, t.startDate);
-  if (until > 1) return `In ${until} days`;
-  if (until === 1) return 'Tomorrow';
-  return today <= t.endDate ? 'Happening now' : 'Past trip';
+  if (until > 1) return `<span class="badge">In ${until} days</span>`;
+  if (until === 1) return `<span class="badge">Tomorrow</span>`;
+  return today <= t.endDate ? `<span class="badge live">In progress</span>` : `<span class="badge">Past trip</span>`;
 }
 
 function timelineView() {
@@ -269,28 +331,27 @@ function timelineView() {
   const items = trip.reservationIds.map((id) => byId[id]);
   const days = L.buildTimeline(trip, all);
   const nights = L.daysBetween(trip.startDate, trip.endDate);
-  const counts = ['flight', 'lodging', 'train', 'car', 'activity', 'restaurant']
-    .map((k) => [k, items.filter((r) => r.kind === k).length]).filter(([, n]) => n);
+  const n = (k) => items.filter((r) => k.includes(r.kind)).length;
+  const stats = [['Nights', nights], ['Flights', n(['flight'])], ['Stays', n(['lodging'])], ['Plans', n(['activity', 'restaurant', 'train', 'car', 'other'])]];
   return `
-    ${trips.length > 1 ? `<div class="chips">${trips.map((t) => `<button class="chip" data-trip="${esc(t.id)}" aria-pressed="${t.id === trip.id}">${esc(t.name)}</button>`).join('')}</div>` : ''}
-    <div style="display:flex;flex-direction:column;gap:4px">
-      <span class="when">${whenLabel(trip).toUpperCase()}</span>
+    <div style="display:flex;flex-direction:column;gap:10px">
+      ${whenBadge(trip)}
       ${S.editing ? `<input class="title-input" id="rename" value="${esc(trip.name)}" aria-label="Trip name">`
         : `<button class="title-btn" id="title" title="Rename trip"><h1>${esc(trip.name)}</h1></button>`}
-      <span class="sec">${L.formatRange(trip.startDate, trip.endDate)} · ${nights} ${nights === 1 ? 'night' : 'nights'}</span>
-      <div class="counts">${counts.map(([k, n]) => `<span>${KIND[k].icon} ${n}</span>`).join('')}</div>
+      <span class="sec">${L.formatRange(trip.startDate, trip.endDate)}</span>
     </div>
-    ${days.map((d, i) => dayCard(d, i, days, byId)).join('')}`;
+    <div class="stats">${stats.map(([k, v]) => `<div><b>${v}</b><span>${k}</span></div>`).join('')}</div>
+    ${days.map((d, i) => dayBlock(d, i, days, byId)).join('')}`;
 }
 
 function emptyView() {
   return `<div class="empty">
-    <div class="big">🧳</div><h1>No trips yet</h1>
-    <p class="sec" style="margin:0">Connect Gmail and Phantom will find your flight, hotel, car and restaurant confirmations and build a day-by-day timeline — synced to Google Calendar.</p>
-    <div style="display:flex;flex-direction:column;gap:8px;margin-top:24px">
-      <button class="btn primary" data-google>Connect Google account</button>
-      <button class="btn" id="demo">Try a demo trip</button>
-      <button class="btn" data-go="prefs">Settings</button>
+    <span class="ico">${icon('bag')}</span>
+    <h1>No trips yet</h1>
+    <p class="sec" style="margin:0;font-size:15px">Connect Gmail and Phantom finds your flight, hotel, car and restaurant confirmations, builds a day-by-day timeline and syncs it to Google Calendar.</p>
+    <div style="display:flex;flex-direction:column;gap:8px;margin-top:12px">
+      <button class="btn primary block" data-google>Connect Google account</button>
+      <button class="btn block" id="demo">Try a demo trip</button>
     </div></div>`;
 }
 
@@ -298,70 +359,83 @@ function tripsView() {
   const { all, trips } = data();
   const today = displayToday(), sel = selected(trips);
   const byId = Object.fromEntries(all.map((r) => [r.id, r]));
-  const card = (t) => {
+  const row = (t) => {
     const items = t.reservationIds.map((id) => byId[id]), nights = L.daysBetween(t.startDate, t.endDate);
     const until = L.daysBetween(today, t.startDate), ongoing = t.startDate <= today && today <= t.endDate;
     const kinds = [...new Set(items.map((r) => r.kind))];
-    return `<button class="card${t.id === sel?.id ? ' sel' : ''}" data-open-trip="${esc(t.id)}">
-      <span class="top"><b>${esc(t.name)}</b>${ongoing ? '<span class="small" style="color:var(--accent);font-weight:700">NOW</span>' : until > 0 ? `<span class="small sec">in ${until}d</span>` : ''}</span>
-      <span class="small sec">${L.formatRange(t.startDate, t.endDate)} · ${nights} ${nights === 1 ? 'night' : 'nights'} · ${items.length} items</span>
-      <span class="kinds">${kinds.map((k) => `<span>${KIND[k].icon}</span>`).join('')}${items.some((r) => r.confidence === 'heuristic') ? '<span class="small" style="color:var(--warn);margin-left:auto">Needs review</span>' : ''}</span>
+    return `<button class="trow${t.id === sel?.id ? ' sel' : ''}" data-open-trip="${esc(t.id)}">
+      <span class="top"><b>${esc(t.name)}</b>${ongoing ? '<span class="badge live">Now</span>' : until > 0 ? `<span class="mono sec">in ${until}d</span>` : ''}</span>
+      <span class="sec">${L.formatRange(t.startDate, t.endDate)} · ${plural(nights, 'night')}</span>
+      <span class="top"><span class="kinds">${kinds.map((k) => icon(k)).join('')}</span>${items.some((r) => r.confidence === 'heuristic') ? '<span class="review">Needs review</span>' : ''}</span>
     </button>`;
   };
   const up = trips.filter((t) => t.endDate >= today), past = trips.filter((t) => t.endDate < today).reverse();
   return `<h1>Trips</h1>
-    ${!trips.length ? `<p class="sec" style="margin:0">Trips appear here automatically once confirmations are imported from Gmail.</p><button class="btn" data-go="prefs">Go to settings</button>` : ''}
-    ${up.length ? `<div class="caps section">Upcoming</div>${up.map(card).join('')}` : ''}
-    ${past.length ? `<div class="caps section">Past</div>${past.map(card).join('')}` : ''}`;
+    ${!trips.length ? `<p class="sec" style="margin:0">Trips appear here automatically once confirmations are imported from Gmail.</p>` : ''}
+    ${up.length ? `<div class="label">Upcoming</div><div class="list">${up.map(row).join('')}</div>` : ''}
+    ${past.length ? `<div class="label">Past</div><div class="list">${past.map(row).join('')}</div>` : ''}`;
 }
 
 function prefsView() {
   const { all } = data();
-  const kv = (k, v) => `<div class="kv2"><span class="sec">${k}</span><span>${v}</span></div>`;
+  const kvs = (rows) => `<div class="kvs">${rows.map(([k, v]) => `<div><span class="sec">${k}</span><span class="mono">${v}</span></div>`).join('')}</div>`;
   return `<h1>Settings</h1>
-    <div class="card"><span class="caps sec">Google account</span>
-      <span class="small sec">Phantom reads confirmation emails (read-only) and writes only to its own “Trips (Phantom)” calendar. Your data stays on this device.</span>
-      <button class="btn primary" data-google>Connect Google account</button></div>
-    <div class="card"><span class="caps sec">Gmail import</span>
-      ${kv('Last scan', 'never')}${kv('Emails checked', '0')}${kv('Reservations', all.length)}
-      <button class="btn primary" disabled>Scan for new confirmations</button>
-      <button class="btn" disabled>Rescan the last year</button></div>
-    <div class="card"><span class="caps sec">Google Calendar</span>
-      <div class="switchrow"><div style="flex:1"><div>Sync automatically</div><div class="small sec">Keeps “Trips (Phantom)” up to date as reservations change.</div></div>
+    <div class="card"><div class="main"><h2>Google account</h2>
+      <span class="sec">Phantom reads confirmation emails (read-only) and writes only to its own “Trips (Phantom)” calendar. Your data stays on this device.</span></div>
+      <div class="foot"><span>Not connected</span><button class="btn sm primary" data-google>Connect</button></div></div>
+    <div class="card"><div class="main"><h2>Gmail import</h2>
+      ${kvs([['Last scan', 'never'], ['Emails checked', '0'], ['Reservations', all.length]])}</div>
+      <div class="foot"><span>Connect Google to scan</span><button class="btn sm" disabled>Scan now</button></div></div>
+    <div class="card"><div class="main"><h2>Google Calendar</h2>
+      <div class="switchrow"><span class="sec">Keep “Trips (Phantom)” in sync automatically as reservations change.</span>
         <button class="switch" role="switch" id="autosync" aria-checked="${S.autoSync}" aria-label="Sync automatically"></button></div>
-      ${kv('Last sync', 'never')}${kv('Events', '0')}
-      <button class="btn" disabled>Sync now</button></div>
-    <div class="card"><span class="caps sec">Data</span>
-      <button class="btn" id="demo">Add demo trip</button>
-      <button class="btn danger" id="clear">Clear all data</button></div>`;
+      ${kvs([['Last sync', 'never'], ['Events', '0']])}</div>
+      <div class="foot"><span>Connect Google to sync</span><button class="btn sm" disabled>Sync now</button></div></div>
+    <div class="card"><div class="main"><h2>Sample data</h2><span class="sec">Load example trips to explore the app.</span></div>
+      <div class="foot"><span></span><button class="btn sm" id="demo">Add demo trip</button></div></div>
+    <div class="card"><div class="main"><h2>Clear all data</h2><span class="sec">Removes every trip from this device. Calendar events already synced stay.</span></div>
+      <div class="foot danger"><span></span><button class="btn sm danger" id="clear">Clear data</button></div></div>`;
+}
+
+function chrome() {
+  const { trips } = data();
+  const trip = selected(trips);
+  const crumb = S.tab === 'trips' ? 'Trips' : S.tab === 'prefs' ? 'Settings' : trip?.name ?? 'Phantom';
+  const canSwitch = S.tab === 'timeline' && trips.length > 1;
+  $('crumb').innerHTML = `<span>${esc(crumb)}</span>${canSwitch ? icon('chev') : ''}`;
+  $('crumb').disabled = !canSwitch;
+  $('crumb').setAttribute('aria-expanded', S.menu && canSwitch);
+  $('menu').classList.toggle('open', S.menu && canSwitch);
+  $('menu').innerHTML = `<div class="lbl">Switch trip</div>` + trips.map((t) =>
+    `<button role="menuitem" data-trip="${esc(t.id)}"><span><span style="font-weight:500">${esc(t.name)}</span><br><span class="sec">${L.formatRange(t.startDate, t.endDate)}</span></span>${t.id === trip?.id ? icon('check') : ''}</button>`).join('');
+  const tabs = { timeline: ['list', 'Timeline'], trips: ['bag', 'Trips'], prefs: ['sliders', 'Settings'] };
+  document.querySelectorAll('nav button').forEach((b) => {
+    const [ic, name] = tabs[b.dataset.tab];
+    b.innerHTML = `${icon(ic)}${name}`;
+    b.dataset.tab === S.tab ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current');
+  });
+  $('m-before').setAttribute('aria-pressed', S.mode === 'before');
+  $('m-during').setAttribute('aria-pressed', S.mode === 'during');
 }
 
 function render() {
   const screen = $('screen');
-  const keepScroll = screen.dataset.tab === S.tab ? screen.scrollTop : 0;
+  const keep = screen.dataset.view === S.tab + S.tripId ? screen.scrollTop : 0;
   screen.innerHTML = S.tab === 'trips' ? tripsView() : S.tab === 'prefs' ? prefsView() : timelineView();
-  screen.dataset.tab = S.tab;
-  screen.style.scrollBehavior = 'auto';
-  screen.scrollTop = keepScroll;
-  screen.style.scrollBehavior = '';
-  document.querySelectorAll('nav button').forEach((b) => b.dataset.tab === S.tab ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
-  $('m-before').setAttribute('aria-pressed', S.mode === 'before');
-  $('m-during').setAttribute('aria-pressed', S.mode === 'during');
+  screen.dataset.view = S.tab + S.tripId;
+  screen.scrollTop = keep;
+  chrome();
   if (S.editing) { const i = $('rename'); i.focus(); i.select(); }
-  // While a trip is underway, jump to today once.
-  const todayCard = screen.querySelector('.day.today');
+  const todayEl = screen.querySelector('.day.today');
   const key = S.mode + S.tripId;
-  if (S.tab === 'timeline' && todayCard && lastScrolled !== key) {
-    lastScrolled = key;
-    screen.scrollTop = todayCard.offsetTop - 12;
-  }
-  window.claude?.hot?.snapshot?.(() => ({ ...S, editing: false }));
+  if (S.tab === 'timeline' && todayEl && lastScrolled !== key) { lastScrolled = key; screen.scrollTop = todayEl.offsetTop - 16; }
+  window.claude?.hot?.snapshot?.(() => ({ ...S, editing: false, menu: false }));
 }
 
 function dialog(title, body, actions) {
   $('dlg-t').textContent = title;
   $('dlg-b').textContent = body;
-  $('dlg-a').innerHTML = actions.map((a, i) => `<button data-i="${i}" class="${a.red ? 'red' : ''}">${esc(a.text)}</button>`).join('');
+  $('dlg-a').innerHTML = actions.map((a, i) => `<button data-i="${i}" class="btn sm ${a.cls ?? ''}">${esc(a.text)}</button>`).join('');
   $('dlg-a').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; $('scrim').classList.remove('open'); actions[b.dataset.i].run?.(); };
   $('scrim').classList.add('open');
   $('dlg-a').querySelector('button:last-child').focus();
@@ -371,27 +445,28 @@ function set(patch) { S = { ...S, ...patch }; render(); }
 
 function commitRename() {
   const i = $('rename'); if (!i) return;
-  const { trips } = data(); const trip = selected(trips); const v = i.value.trim();
+  const trip = selected(data().trips); const v = i.value.trim();
   set({ editing: false, names: v && trip && v !== trip.name ? { ...S.names, [trip.id]: v } : S.names });
 }
 
 document.addEventListener('click', (e) => {
   const t = e.target;
-  const tab = t.closest('nav button'); if (tab) return set({ tab: tab.dataset.tab, editing: false });
+  if (S.menu && !t.closest('#menu, #crumb')) return set({ menu: false });
+  if (t.closest('#crumb')) return set({ menu: !S.menu });
+  const tab = t.closest('nav button'); if (tab) return set({ tab: tab.dataset.tab, editing: false, menu: false });
   if (t.closest('#m-before')) return set({ mode: 'before', tripId: null });
   if (t.closest('#m-during')) return set({ mode: 'during', tripId: null, tab: 'timeline' });
-  const chip = t.closest('[data-trip]'); if (chip) return set({ tripId: chip.dataset.trip, open: [] });
+  const mi = t.closest('[data-trip]'); if (mi) return set({ tripId: mi.dataset.trip, open: [], menu: false });
   const ot = t.closest('[data-open-trip]'); if (ot) return set({ tripId: ot.dataset.openTrip, tab: 'timeline', open: [] });
   if (t.closest('#title')) return set({ editing: true });
-  const go = t.closest('[data-go]'); if (go) return set({ tab: go.dataset.go });
   if (t.closest('#demo')) return set({ cleared: false, removed: [], tab: 'timeline' });
   if (t.closest('#autosync')) return set({ autoSync: !S.autoSync });
-  if (t.closest('[data-google]')) return dialog('Not in the preview', 'Google sign-in works in the Android app once the Google Cloud setup is finished.', [{ text: 'OK' }]);
-  if (t.closest('#clear')) return dialog('Clear all data?', 'Removes every trip from this device. Calendar events already synced stay.', [{ text: 'Cancel' }, { text: 'Clear', red: true, run: () => set({ cleared: true, tripId: null }) }]);
+  if (t.closest('[data-google]')) return dialog('Not available in the preview', 'Google sign-in works in the Android app once the Google Cloud setup is finished.', [{ text: 'OK', cls: 'primary' }]);
+  if (t.closest('#clear')) return dialog('Clear all data?', 'Removes every trip from this device. Calendar events already synced stay.', [{ text: 'Cancel' }, { text: 'Clear data', cls: 'danger', run: () => set({ cleared: true, tripId: null }) }]);
   const rm = t.closest('[data-remove]');
   if (rm) {
-    const { all } = data(); const r = all.find((x) => x.id === rm.dataset.remove);
-    return dialog('Remove reservation?', `"${r?.title}" will be removed from this trip and your calendar.`, [{ text: 'Cancel' }, { text: 'Remove', red: true, run: () => set({ removed: [...S.removed, rm.dataset.remove] }) }]);
+    const r = data().all.find((x) => x.id === rm.dataset.remove);
+    return dialog('Remove reservation?', `“${r?.title}” will be removed from this trip and your calendar.`, [{ text: 'Cancel' }, { text: 'Remove', cls: 'danger', run: () => set({ removed: [...S.removed, rm.dataset.remove] }) }]);
   }
   if (t.closest('a, .details')) return;
   const row = t.closest('[data-entry]');
@@ -400,7 +475,7 @@ document.addEventListener('click', (e) => {
 document.addEventListener('keydown', (e) => {
   if (e.target.id === 'rename') { if (e.key === 'Enter') commitRename(); if (e.key === 'Escape') set({ editing: false }); return; }
   if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[data-entry]')) { e.preventDefault(); e.target.click(); }
-  if (e.key === 'Escape') $('scrim').classList.remove('open');
+  if (e.key === 'Escape') { $('scrim').classList.remove('open'); if (S.menu) set({ menu: false }); }
 });
 document.addEventListener('focusout', (e) => { if (e.target.id === 'rename') commitRename(); });
 $('scrim').addEventListener('click', (e) => { if (e.target.id === 'scrim') $('scrim').classList.remove('open'); });
@@ -408,7 +483,7 @@ $('scrim').addEventListener('click', (e) => { if (e.target.id === 'scrim') $('sc
 const now = new Date();
 $('clock').textContent = `${now.getHours() % 12 || 12}:${String(now.getMinutes()).padStart(2, '0')}`;
 
-const start = (saved) => { if (saved && saved.tab) S = { ...S, ...saved, editing: false }; render(); };
+const start = (saved) => { if (saved && saved.tab) S = { ...S, ...saved, editing: false, menu: false }; render(); };
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
 }
 </script>
