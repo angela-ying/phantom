@@ -14,6 +14,7 @@ export type ReservationKind =
   | 'restaurant'
   | 'car'
   | 'train'
+  | 'sights'
   | 'other';
 
 export interface Place {
@@ -22,6 +23,9 @@ export interface Place {
   city?: string;
   /** IATA code for airports. */
   code?: string;
+  /** Coordinates, when known, for the map view. */
+  lat?: number;
+  lng?: number;
 }
 
 export interface LocalTime {
@@ -83,6 +87,29 @@ export interface TrainReservation extends BaseReservation {
   trainNumber?: string;
 }
 
+/** Part of the day a flexible plan is scheduled for. */
+export type DayPart = 'morning' | 'afternoon' | 'evening' | 'full-day';
+
+export interface Sight {
+  id: string;
+  name: string;
+  place?: Place;
+  done?: boolean;
+  notes?: string;
+}
+
+/**
+ * One or more sights to see together. Either at a fixed time (`start.local`
+ * has a time) or loosely in a part of the day (`start.local` is a date and
+ * `part` is set), e.g. "Belém, full day" or "Old town, morning, ~3 h".
+ */
+export interface SightsPlan extends BaseReservation {
+  kind: 'sights';
+  part?: DayPart;
+  durationHours?: number;
+  sights: Sight[];
+}
+
 export interface GenericReservation extends BaseReservation {
   kind: 'activity' | 'restaurant' | 'other';
   place?: Place;
@@ -93,6 +120,7 @@ export type Reservation =
   | LodgingReservation
   | CarReservation
   | TrainReservation
+  | SightsPlan
   | GenericReservation;
 
 export interface Trip {
@@ -115,6 +143,8 @@ export interface TimelineEntry {
   /** "HH:mm", or undefined for all-day / unknown time. */
   time?: string;
   subtitle?: string;
+  /** For flexible sights plans: the part of the day they're planned for. */
+  part?: DayPart;
 }
 
 export interface TimelineDay {

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Phantom app prototype</title>
-<meta name="claude:search" content="An interactive prototype of Phantom, a travel itinerary app in the style of TripIt, with a minimal black-and-white interface. Tap through a day-by-day trip timeline that shows where you sleep each night, a list of trips and a settings screen, inside a phone frame. Sample trips to Lisbon and Porto, Tokyo and Chicago are included, with a switch to preview the app before or during a trip.">
+<meta name="claude:search" content="An interactive prototype of Phantom, a travel itinerary app in the style of TripIt, with a minimal black-and-white interface. Tap through a day-by-day timeline that shows where you sleep each night and sights to see at fixed times or loosely by morning, afternoon or full day, a day-by-day route map, a trips list and settings, inside a phone frame. Sample trips to Lisbon and Porto, Tokyo and Chicago are included.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap">
 <style>
@@ -13,28 +13,29 @@
   --bg:light-dark(#fff,#0a0a0a);--subtle:light-dark(#fafafa,#111);--hover:light-dark(#f2f2f2,#1a1a1a);
   --ink:light-dark(#171717,#ededed);--sec:light-dark(#666,#a1a1a1);--faint:light-dark(#8f8f8f,#707070);
   --line:light-dark(#eaeaea,#242424);--line2:light-dark(#d4d4d4,#333);
-  --blue:light-dark(#0068d6,#52a8ff);
+  --blue:light-dark(#0068d6,#52a8ff);--green:#0ac76f;
   --amber:light-dark(#a35200,#ffb224);--amber-bg:light-dark(#fff8eb,#1f1300);--amber-line:light-dark(#ffd390,#4a2f00);
   --red:light-dark(#d1242f,#ff6166);
   --mono:'Geist Mono',ui-monospace,monospace}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--page);color:var(--ink);font:14px/1.5 Geist,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
-button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:0}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0}
 :focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:6px}
 svg.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .mono{font-family:var(--mono);font-size:12px;letter-spacing:-.01em}
 .sec{color:var(--sec)}
+.faint{color:var(--faint)}
 
 /* prototype chrome (not part of the app) */
 .proto{display:flex;gap:12px;align-items:center;justify-content:center;padding:14px 16px;color:var(--sec);font-size:13px}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;padding:2px;background:var(--bg)}
-.seg button{border-radius:6px;padding:4px 10px;min-height:30px;font-size:13px;color:var(--sec)}
+.seg button{border-radius:6px;padding:4px 10px;min-height:30px;font-size:13px;color:var(--sec);white-space:nowrap}
 .seg button[aria-pressed=true]{background:var(--hover);color:var(--ink);font-weight:500}
 
 /* device */
-.device{position:relative;margin:0 auto 32px;width:min(100%,400px);height:min(860px,calc(100dvh - 90px));min-height:600px;background:var(--bg);border:1px solid var(--line);border-radius:36px;overflow:hidden;box-shadow:0 0 0 8px light-dark(#fff,#0a0a0a),0 0 0 9px var(--line),0 24px 60px light-dark(#0000001a,#0000)}
-.device{display:flex;flex-direction:column}
+.device{position:relative;margin:0 auto 32px;width:min(100%,400px);height:min(860px,calc(100dvh - 90px));min-height:600px;background:var(--bg);border:1px solid var(--line);border-radius:36px;overflow:hidden;box-shadow:0 0 0 8px light-dark(#fff,#0a0a0a),0 0 0 9px var(--line),0 24px 60px light-dark(#0000001a,#0000);display:flex;flex-direction:column}
 @media(max-width:480px){
   body{height:100dvh;display:flex;flex-direction:column;overflow:hidden}
   .proto{flex:none;justify-content:space-between;padding:8px 12px}
@@ -47,7 +48,8 @@ svg.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stro
 .slash{color:var(--line2);font-size:20px;font-weight:300;margin:0 2px}
 .crumb{display:flex;align-items:center;gap:6px;font-weight:500;padding:6px 8px;border-radius:6px;min-height:36px;white-space:nowrap;overflow:hidden}
 .crumb span{overflow:hidden;text-overflow:ellipsis}
-.crumb:hover,.crumb[aria-expanded=true]{background:var(--hover)}
+.crumb:not(:disabled):hover,.crumb[aria-expanded=true]{background:var(--hover)}
+.crumb:disabled{cursor:default}
 .menu{position:absolute;top:84px;left:12px;right:12px;background:var(--bg);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 30px light-dark(#0000001f,#0008);padding:6px;z-index:4;display:none}
 .menu.open{display:block}
 .menu .lbl{padding:8px 10px 4px;color:var(--faint);font-size:12px}
@@ -57,18 +59,18 @@ svg.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stro
 .screen{flex:1;overflow-y:auto;padding:20px 16px 28px;display:flex;flex-direction:column;gap:20px}
 .screen > *{flex-shrink:0}
 
-nav{flex:none;display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line);padding:6px 0 12px;background:var(--bg)}
+nav{flex:none;display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);padding:6px 0 12px;background:var(--bg)}
 nav button{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;font-weight:500;color:var(--faint);min-height:52px;justify-content:center}
 nav button svg.i{width:20px;height:20px}
 nav button[aria-current=page]{color:var(--ink)}
 
 /* trip header */
-.badge{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:2px 10px;font-size:12px;font-weight:500;color:var(--sec);width:max-content}
+.badge{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:2px 10px;font-size:12px;font-weight:500;color:var(--sec);width:max-content;white-space:nowrap}
 .badge.live{color:var(--ink)}
-.badge.live::before{content:'';width:6px;height:6px;border-radius:50%;background:#0ac76f}
+.badge.live::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--green)}
 h1{font-size:28px;line-height:1.15;font-weight:600;letter-spacing:-.03em;margin:0}
 .title-btn{text-align:start}
-.title-input{font:600 28px/1.15 Geist,sans-serif;letter-spacing:-.03em;width:100%;border:0;border-bottom:1px solid var(--line2);background:none;color:var(--ink);padding:0 0 2px}
+.title-input{font:600 28px/1.15 Geist,sans-serif;letter-spacing:-.03em;width:100%;border:0;border-bottom:1px solid var(--line2);background:none;padding:0 0 2px}
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--line);border-radius:12px;overflow:hidden}
 .stats div{padding:10px 12px;border-left:1px solid var(--line);display:flex;flex-direction:column;gap:2px}
 .stats div:first-child{border-left:0}
@@ -83,7 +85,6 @@ h1{font-size:28px;line-height:1.15;font-weight:600;letter-spacing:-.03em;margin:
 .day.today .box{border-color:var(--ink)}
 .pill{background:var(--ink);color:var(--bg);border-radius:999px;padding:1px 8px;font-size:11px;font-weight:600;margin-left:8px;vertical-align:1px}
 .stay{display:flex;gap:12px;padding:14px;background:var(--subtle);border-bottom:1px solid var(--line);text-decoration:none;color:inherit}
-.stay:last-child{border-bottom:0}
 .stay .txt{display:flex;flex-direction:column;gap:2px;flex:1}
 .stay .k{font-size:12px;color:var(--sec)}
 .stay b{font-size:16px;font-weight:600;letter-spacing:-.01em}
@@ -93,9 +94,10 @@ h1{font-size:28px;line-height:1.15;font-weight:600;letter-spacing:-.03em;margin:
 .stay.warn .ico{border-color:var(--amber-line);color:var(--amber);background:transparent}
 .ext{color:var(--faint);align-self:center}
 .row{display:grid;grid-template-columns:64px 32px minmax(0,1fr);gap:12px;padding:12px 14px;border-top:1px solid var(--line);text-align:start;width:100%;align-items:start}
-.box > .row:first-child,.stay + .row{border-top:0}
+.stay + .row,.box > .row:first-child{border-top:0}
 .row:hover{background:var(--subtle)}
 .row .t{padding-top:6px;color:var(--sec);font-variant-numeric:tabular-nums;font-size:13px;font-weight:500}
+.row .t.part{font-weight:400;color:var(--faint)}
 .row .ico{color:var(--sec)}
 .body{display:flex;flex-direction:column;gap:1px;padding-top:1px}
 .body .lab{font-size:12px;color:var(--sec);display:flex;gap:6px;align-items:center}
@@ -103,14 +105,24 @@ h1{font-size:28px;line-height:1.15;font-weight:600;letter-spacing:-.03em;margin:
 .review{color:var(--amber);display:inline-flex;align-items:center;gap:4px}
 .review::before{content:'';width:6px;height:6px;border-radius:50%;background:currentColor}
 .free{padding:12px 14px;color:var(--faint)}
+.checks{display:flex;flex-direction:column;margin-top:6px}
+.check{display:flex;align-items:center;gap:10px;padding:6px 0;min-height:36px;text-align:start;width:100%}
+.box-tick{width:18px;height:18px;border-radius:5px;border:1.5px solid var(--line2);display:grid;place-items:center;flex:none;color:var(--bg)}
+.box-tick svg.i{width:12px;height:12px;stroke-width:2.4}
+.check[aria-checked=true] .box-tick{background:var(--ink);border-color:var(--ink)}
+.check[aria-checked=true] .nm{color:var(--faint);text-decoration:line-through}
+.progress{font-size:12px;color:var(--faint)}
+.add{display:flex;align-items:center;gap:8px;padding:10px 14px;border-top:1px solid var(--line);width:100%;color:var(--sec);font-weight:500;min-height:44px}
+.add:hover{background:var(--subtle);color:var(--ink)}
 .details{margin-top:10px;border:1px solid var(--line);border-radius:8px;overflow:hidden}
 .details .kv{display:grid;grid-template-columns:104px minmax(0,1fr);gap:8px;padding:8px 10px;border-top:1px solid var(--line)}
 .details .kv:first-child{border-top:0}
 .details .note{padding:8px 10px;background:var(--amber-bg);color:var(--amber);font-size:13px}
-.actions{display:flex;gap:8px;padding:8px 10px;border-top:1px solid var(--line);background:var(--subtle)}
+.actions{display:flex;flex-wrap:wrap;gap:8px;padding:8px 10px;border-top:1px solid var(--line);background:var(--subtle)}
+.details > .actions:first-child{border-top:0}
 
 /* buttons */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:6px;min-height:40px;padding:0 14px;font-weight:500;border:1px solid var(--line2);background:var(--bg);text-decoration:none;color:var(--ink)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:6px;min-height:40px;padding:0 14px;font-weight:500;border:1px solid var(--line2);background:var(--bg);text-decoration:none;color:var(--ink);white-space:nowrap}
 .btn:hover{background:var(--hover)}
 .btn.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .btn.primary:hover{opacity:.88}
@@ -118,6 +130,38 @@ h1{font-size:28px;line-height:1.15;font-weight:600;letter-spacing:-.03em;margin:
 .btn.sm{min-height:32px;padding:0 10px;font-size:13px}
 .btn:disabled{opacity:.45;cursor:default}
 .btn.block{width:100%}
+
+/* map */
+.days{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px}
+.dbtn{flex:none;border:1px solid var(--line);border-radius:8px;padding:6px 10px;min-height:44px;display:flex;flex-direction:column;align-items:flex-start;line-height:1.25}
+.dbtn span{font-size:11px;color:var(--faint)}
+.dbtn b{font-size:13px;font-weight:500}
+.dbtn[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.dbtn[aria-pressed=true] span{color:inherit;opacity:.7}
+.mapbox{border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.map{display:block;width:100%;height:300px;background:var(--subtle)}
+.map .grid{fill:var(--line2)}
+.map .route{fill:none;stroke:var(--ink);stroke-width:1.75;stroke-dasharray:4 4}
+.map .leg-far{stroke:var(--faint)}
+.map .pin circle{fill:var(--bg);stroke:var(--ink);stroke-width:1.5}
+.map .pin text{fill:var(--ink);font:600 10px var(--mono);text-anchor:middle;dominant-baseline:central}
+.map .pin.stay rect{fill:var(--ink)}
+.map .pin.stay path{stroke:var(--bg);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.map .pin.sel circle{fill:var(--ink)}
+.map .pin.sel text{fill:var(--bg)}
+.map .lbl{font:500 11px Geist,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--subtle);stroke-width:3px}
+.map .scale line{stroke:var(--sec);stroke-width:1.5}
+.map .scale text{font:10px var(--mono);fill:var(--sec)}
+.mapfoot{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 14px;border-top:1px solid var(--line);background:var(--bg)}
+.stops{border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.stop{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 14px;border-top:1px solid var(--line);width:100%;text-align:start;min-height:52px}
+.stop:first-child{border-top:0}
+.stop:hover,.stop[aria-pressed=true]{background:var(--subtle)}
+.num{width:24px;height:24px;border-radius:50%;border:1.5px solid var(--ink);display:grid;place-items:center;font:600 10px var(--mono)}
+.num.stay{border-radius:6px;background:var(--ink);color:var(--bg)}
+.num.stay svg.i{width:13px;height:13px}
+.stop[aria-pressed=true] .num:not(.stay){background:var(--ink);color:var(--bg)}
+.unmapped{font-size:12px;color:var(--faint);padding:0 2px}
 
 /* trips list */
 .list{border:1px solid var(--line);border-radius:12px;overflow:hidden}
@@ -148,15 +192,39 @@ h1{font-size:28px;line-height:1.15;font-weight:600;letter-spacing:-.03em;margin:
 
 .empty{flex:1;display:flex;flex-direction:column;justify-content:center;gap:14px}
 .empty .ico{width:44px;height:44px;border-radius:12px}
-.empty .ico svg.i{width:20px;height:20px}
 
-/* dialog */
+/* dialog + sheet */
 .scrim{position:absolute;inset:0;background:light-dark(#0000004d,#000a);display:none;align-items:center;justify-content:center;padding:20px;z-index:5}
 .scrim.open{display:flex}
 .dialog{background:var(--bg);border:1px solid var(--line);border-radius:12px;width:100%;max-width:340px;overflow:hidden}
 .dialog .main{padding:20px;display:flex;flex-direction:column;gap:6px}
 .dialog h2{margin:0;font-size:16px;font-weight:600}
 .dialog .acts{display:flex;justify-content:flex-end;gap:8px;padding:12px 20px;border-top:1px solid var(--line);background:var(--subtle)}
+.sheetwrap{position:absolute;inset:0;background:light-dark(#0000004d,#000a);display:none;align-items:flex-end;z-index:6}
+.sheetwrap.open{display:flex}
+.sheet{background:var(--bg);border-top:1px solid var(--line);border-radius:16px 16px 0 0;width:100%;max-height:88%;display:flex;flex-direction:column}
+.sheet header{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid var(--line)}
+.sheet header h2{margin:0;font-size:16px;font-weight:600}
+.sheet .content{overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:16px}
+.sheet footer{display:flex;gap:8px;padding:12px 16px;border-top:1px solid var(--line);background:var(--subtle)}
+.sheet footer .btn{flex:1}
+.field{display:flex;flex-direction:column;gap:6px}
+.field > label,.field > .fl{font-size:13px;font-weight:500;color:var(--sec)}
+.input{border:1px solid var(--line2);border-radius:6px;background:var(--bg);min-height:40px;padding:0 10px;font-size:16px;width:100%}
+.input:focus{outline:none;border-color:var(--ink);box-shadow:0 0 0 3px light-dark(#0000000d,#ffffff14)}
+.segs{display:flex;flex-wrap:wrap;gap:6px}
+.segs button{border:1px solid var(--line2);border-radius:6px;padding:0 12px;min-height:36px;font-size:13px;font-weight:500}
+.segs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);border-radius:999px;padding:0 12px;min-height:34px;font-size:13px;display:inline-flex;align-items:center;gap:6px}
+.chip[aria-pressed=true]{border-color:var(--ink);background:var(--hover)}
+.chip svg.i{width:12px;height:12px}
+.row2{display:flex;gap:8px}
+.picked{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:8px}
+.picked div{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 6px 6px 12px;border-top:1px solid var(--line)}
+.picked div:first-child{border-top:0}
+.x{width:32px;height:32px;display:grid;place-items:center;border-radius:6px;color:var(--faint)}
+.x:hover{background:var(--hover);color:var(--ink)}
 </style>
 </head>
 <body>
@@ -179,9 +247,11 @@ h1{font-size:28px;line-height:1.15;font-weight:600;letter-spacing:-.03em;margin:
   <main class="screen" id="screen"></main>
   <nav aria-label="Tabs">
     <button data-tab="timeline"></button>
+    <button data-tab="map"></button>
     <button data-tab="trips"></button>
     <button data-tab="prefs"></button>
   </nav>
+  <div class="sheetwrap" id="sheetwrap"><div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-t"></div></div>
   <div class="scrim" id="scrim"><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dlg-t">
     <div class="main"><h2 id="dlg-t"></h2><div class="sec" id="dlg-b"></div></div>
     <div class="acts" id="dlg-a"></div>
@@ -189,303 +259,6 @@ h1{font-size:28px;line-height:1.15;font-weight:600;letter-spacing:-.03em;margin:
 </div>
 
 <script src="lib.js"></script>
-<script>
-{
-const L = PhantomLib;
-const P = {
-  flight: 'M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z',
-  lodging: 'M2 4v16M2 8h18a2 2 0 0 1 2 2v10M2 17h20M6 8v9',
-  train: 'M8 3.1V7a4 4 0 0 0 8 0V3.1M9 15l-1-1M15 15l1-1M9 19c-2.8 0-5-2.2-5-5v-4a8 8 0 0 1 16 0v4c0 2.8-2.2 5-5 5ZM8 19l-2 3M16 19l2 3',
-  car: 'M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2M9 17h6M5 17a2 2 0 1 0 4 0 2 2 0 1 0-4 0M15 17a2 2 0 1 0 4 0 2 2 0 1 0-4 0',
-  activity: 'M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2ZM13 5v2M13 17v2M13 11v2',
-  restaurant: 'M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2M7 2v20M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7',
-  other: 'M20 10c0 5-5.5 10.2-7.4 11.8a1 1 0 0 1-1.2 0C9.5 20.2 4 15 4 10a8 8 0 0 1 16 0M9 10a3 3 0 1 0 6 0 3 3 0 1 0-6 0',
-  alert: 'm21.7 18-8-14a2 2 0 0 0-3.5 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3M12 9v4M12 17h.01',
-  home: 'M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8M3 10a2 2 0 0 1 .7-1.5l7-6a2 2 0 0 1 2.6 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z',
-  moon: 'M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z',
-  list: 'M3 6h.01M3 12h.01M3 18h.01M8 6h13M8 12h13M8 18h13',
-  bag: 'M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16M4 6h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2Z',
-  sliders: 'M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4',
-  chev: 'm7 15 5 5 5-5M7 9l5-5 5 5',
-  arrow: 'M7 7h10v10M7 17 17 7',
-  check: 'M20 6 9 17l-5-5',
-};
-const icon = (k) => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${P[k] ?? P.other}"/></svg>`;
-const LABEL = { flight: 'Flight', lodging: 'Stay', train: 'Train', car: 'Car', activity: 'Activity', restaurant: 'Dining', other: 'Other' };
-const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-const $ = (id) => document.getElementById(id);
-
-const realToday = L.today();
-const at = (n, t) => `${L.addDays(realToday, n)}${t ? 'T' + t : ''}`;
-
-// Extra sample trips (the Lisbon & Porto one is the app's own demo data).
-function sampleTrips() {
-  const m = (r) => ({ confidence: 'manual', ...r });
-  return [
-    m({ id: 's_chi_out', kind: 'flight', title: 'AA1527 EWR → ORD', flightNumber: 'AA1527', provider: 'American',
-      departure: { code: 'EWR' }, arrival: { code: 'ORD' }, start: { local: at(-40, '08:05') }, end: { local: at(-40, '09:55') }, confirmation: 'PLM4QZ' }),
-    m({ id: 's_chi_hotel', kind: 'lodging', title: 'The Robey', place: { name: 'The Robey', address: '2018 W North Ave, Chicago', city: 'Chicago' },
-      start: { local: at(-40, '15:00') }, end: { local: at(-38, '11:00') }, confirmation: '88213' }),
-    m({ id: 's_chi_home', kind: 'flight', title: 'AA2310 ORD → EWR', flightNumber: 'AA2310', departure: { code: 'ORD' }, arrival: { code: 'EWR' },
-      start: { local: at(-38, '17:30') }, end: { local: at(-38, '20:45') }, confirmation: 'PLM4QZ' }),
-
-    m({ id: 's_tyo_out', kind: 'flight', title: 'UA837 SFO → HND', flightNumber: 'UA837', provider: 'United', seat: '31K',
-      departure: { code: 'SFO' }, arrival: { code: 'HND' }, start: { local: at(60, '11:25') }, end: { local: at(61, '15:05') }, confirmation: 'XB72LM' }),
-    m({ id: 's_tyo_hotel', kind: 'lodging', title: 'Hotel Gracery Shinjuku', place: { name: 'Hotel Gracery Shinjuku', address: '1-19-1 Kabukicho, Shinjuku, Tokyo', city: 'Tokyo' },
-      start: { local: at(61, '14:00') }, end: { local: at(64, '11:00') }, confirmation: 'GRC-55190', provider: 'Expedia' }),
-    m({ id: 's_tyo_teamlab', kind: 'activity', title: 'teamLab Planets', place: { name: 'teamLab Planets, Toyosu' }, start: { local: at(62, '10:00') } }),
-    m({ id: 's_tyo_sushi', kind: 'restaurant', title: 'Sushi Masuda', place: { name: 'Sushi Masuda', address: 'Minami-Aoyama, Tokyo' }, start: { local: at(63, '19:30') }, notes: 'Party of 2',
-      confidence: 'heuristic', source: { messageId: 'x', subject: 'Your reservation at Sushi Masuda' } }),
-    m({ id: 's_tyo_ryokan', kind: 'lodging', title: 'Hoshinoya Fuji', place: { name: 'Hoshinoya Fuji', address: 'Oishi 1408, Fujikawaguchiko', city: 'Fujikawaguchiko' },
-      start: { local: at(65, '15:00') }, end: { local: at(67, '12:00') }, confirmation: 'HF-2231' }),
-    m({ id: 's_tyo_home', kind: 'flight', title: 'UA838 HND → SFO', flightNumber: 'UA838', departure: { code: 'HND' }, arrival: { code: 'SFO' },
-      start: { local: at(67, '17:00') }, end: { local: at(67, '10:30') }, confirmation: 'XB72LM' }),
-  ];
-}
-
-let S = { tab: 'timeline', tripId: null, mode: 'before', removed: [], names: {}, cleared: false, autoSync: true, editing: false, open: [], menu: false };
-let lastScrolled = null;
-
-const displayToday = () => (S.mode === 'during' ? L.addDays(realToday, 16) : realToday);
-function data() {
-  if (S.cleared) return { all: [], trips: [] };
-  const all = [...L.demoReservations(realToday), ...sampleTrips()].filter((r) => !S.removed.includes(r.id));
-  return { all, trips: L.groupIntoTrips(all, S.names) };
-}
-const selected = (trips) => trips.find((t) => t.id === S.tripId) ?? L.currentOrNextTrip(trips, displayToday());
-const placeOf = (r) => (r.kind === 'flight' || r.kind === 'train' ? r.departure : r.kind === 'car' ? r.pickup : r.place);
-function mapsUrl(p) {
-  const q = p?.address || [p?.name, p?.city].filter(Boolean).join(', ') || p?.code;
-  return q ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}` : null;
-}
-const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
-
-function stayRow(day, last) {
-  if (day.stay) {
-    const s = day.stay, a = L.datePart(s.start.local), b = L.datePart(s.end.local);
-    const nights = Math.max(1, L.daysBetween(a, b)), n = L.daysBetween(a, day.date) + 1;
-    const url = mapsUrl(s.place);
-    return `<a class="stay" ${url ? `href="${esc(url)}" target="_blank" rel="noopener"` : ''}>
-      <span class="ico">${icon('lodging')}</span>
-      <span class="txt"><span class="k">Tonight · night ${n} of ${nights}</span><b>${esc(s.title)}</b>
-        ${s.place.address || s.place.city ? `<span class="sec">${esc(s.place.address || s.place.city)}</span>` : ''}
-        ${s.confirmation ? `<span class="mono sec">Conf. ${esc(s.confirmation)}</span>` : ''}</span>
-      ${url ? `<span class="ext">${icon('arrow')}</span>` : ''}</a>`;
-  }
-  if (day.overnightTransit) {
-    const t = day.overnightTransit;
-    return `<div class="stay"><span class="ico">${icon('moon')}</span><span class="txt"><span class="k">Tonight · overnight ${t.kind === 'flight' ? 'flight' : 'journey'}</span><b>${esc(t.title)}</b></span></div>`;
-  }
-  if (day.missingStay) {
-    return `<div class="stay warn"><span class="ico">${icon('alert')}</span><span class="txt"><span class="k">Tonight</span><b>No lodging booked</b>
-      <span class="sec">Have a booking? Scan your inbox again or check its confirmation arrived.</span></span></div>`;
-  }
-  if (last) return `<div class="stay"><span class="ico">${icon('home')}</span><span class="txt"><span class="k">Tonight</span><b>Heading home</b></span></div>`;
-  return '';
-}
-
-function details(r) {
-  const rows = [['Confirmation', r.confirmation, 1], ['Provider', r.provider], ['Seat', r.seat, 1], ['Notes', r.notes], ['From email', r.source?.subject]].filter(([, v]) => v);
-  const url = mapsUrl(placeOf(r));
-  return `<div class="details">
-    ${r.confidence === 'heuristic' ? `<div class="note">Detected from email text without structured data. Double-check the details.</div>` : ''}
-    ${rows.map(([k, v, m]) => `<div class="kv"><span class="sec">${k}</span><span class="${m ? 'mono' : ''}">${esc(v)}</span></div>`).join('')}
-    <div class="actions">
-      ${url ? `<a class="btn sm" href="${esc(url)}" target="_blank" rel="noopener">Open in Maps ${icon('arrow')}</a>` : ''}
-      <button class="btn sm danger" data-remove="${esc(r.id)}">Remove</button>
-    </div></div>`;
-}
-
-function dayBlock(day, i, days, byId) {
-  const isToday = day.date === displayToday();
-  const rows = day.entries.map((e) => {
-    const r = byId[e.reservationId], open = S.open.includes(e.key);
-    return `<div class="row" role="button" tabindex="0" data-entry="${esc(e.key)}" aria-expanded="${open}">
-      <span class="t">${e.time ? L.formatTime(e.time) : ''}</span>
-      <span class="ico">${icon(e.kind)}</span>
-      <span class="body">
-        <span class="lab">${esc(e.label)}${r?.confidence === 'heuristic' ? '<span class="review">Review</span>' : ''}</span>
-        <span class="name">${esc(e.title)}</span>
-        ${e.subtitle ? `<span class="sec">${esc(e.subtitle)}</span>` : ''}
-        ${open && r ? details(r) : ''}
-      </span></div>`;
-  }).join('');
-  return `<section class="day${isToday ? ' today' : ''}">
-    <div class="dayhead"><b>${L.formatDay(day.date)}${isToday ? '<span class="pill">Today</span>' : ''}</b><span class="mono sec">Day ${i + 1}</span></div>
-    <div class="box">${stayRow(day, i === days.length - 1)}${rows || '<div class="free">Nothing scheduled</div>'}</div>
-  </section>`;
-}
-
-function whenBadge(t) {
-  const today = displayToday(), until = L.daysBetween(today, t.startDate);
-  if (until > 1) return `<span class="badge">In ${until} days</span>`;
-  if (until === 1) return `<span class="badge">Tomorrow</span>`;
-  return today <= t.endDate ? `<span class="badge live">In progress</span>` : `<span class="badge">Past trip</span>`;
-}
-
-function timelineView() {
-  const { all, trips } = data();
-  const trip = selected(trips);
-  if (!trip) return emptyView();
-  const byId = Object.fromEntries(all.map((r) => [r.id, r]));
-  const items = trip.reservationIds.map((id) => byId[id]);
-  const days = L.buildTimeline(trip, all);
-  const nights = L.daysBetween(trip.startDate, trip.endDate);
-  const n = (k) => items.filter((r) => k.includes(r.kind)).length;
-  const stats = [['Nights', nights], ['Flights', n(['flight'])], ['Stays', n(['lodging'])], ['Plans', n(['activity', 'restaurant', 'train', 'car', 'other'])]];
-  return `
-    <div style="display:flex;flex-direction:column;gap:10px">
-      ${whenBadge(trip)}
-      ${S.editing ? `<input class="title-input" id="rename" value="${esc(trip.name)}" aria-label="Trip name">`
-        : `<button class="title-btn" id="title" title="Rename trip"><h1>${esc(trip.name)}</h1></button>`}
-      <span class="sec">${L.formatRange(trip.startDate, trip.endDate)}</span>
-    </div>
-    <div class="stats">${stats.map(([k, v]) => `<div><b>${v}</b><span>${k}</span></div>`).join('')}</div>
-    ${days.map((d, i) => dayBlock(d, i, days, byId)).join('')}`;
-}
-
-function emptyView() {
-  return `<div class="empty">
-    <span class="ico">${icon('bag')}</span>
-    <h1>No trips yet</h1>
-    <p class="sec" style="margin:0;font-size:15px">Connect Gmail and Phantom finds your flight, hotel, car and restaurant confirmations, builds a day-by-day timeline and syncs it to Google Calendar.</p>
-    <div style="display:flex;flex-direction:column;gap:8px;margin-top:12px">
-      <button class="btn primary block" data-google>Connect Google account</button>
-      <button class="btn block" id="demo">Try a demo trip</button>
-    </div></div>`;
-}
-
-function tripsView() {
-  const { all, trips } = data();
-  const today = displayToday(), sel = selected(trips);
-  const byId = Object.fromEntries(all.map((r) => [r.id, r]));
-  const row = (t) => {
-    const items = t.reservationIds.map((id) => byId[id]), nights = L.daysBetween(t.startDate, t.endDate);
-    const until = L.daysBetween(today, t.startDate), ongoing = t.startDate <= today && today <= t.endDate;
-    const kinds = [...new Set(items.map((r) => r.kind))];
-    return `<button class="trow${t.id === sel?.id ? ' sel' : ''}" data-open-trip="${esc(t.id)}">
-      <span class="top"><b>${esc(t.name)}</b>${ongoing ? '<span class="badge live">Now</span>' : until > 0 ? `<span class="mono sec">in ${until}d</span>` : ''}</span>
-      <span class="sec">${L.formatRange(t.startDate, t.endDate)} · ${plural(nights, 'night')}</span>
-      <span class="top"><span class="kinds">${kinds.map((k) => icon(k)).join('')}</span>${items.some((r) => r.confidence === 'heuristic') ? '<span class="review">Needs review</span>' : ''}</span>
-    </button>`;
-  };
-  const up = trips.filter((t) => t.endDate >= today), past = trips.filter((t) => t.endDate < today).reverse();
-  return `<h1>Trips</h1>
-    ${!trips.length ? `<p class="sec" style="margin:0">Trips appear here automatically once confirmations are imported from Gmail.</p>` : ''}
-    ${up.length ? `<div class="label">Upcoming</div><div class="list">${up.map(row).join('')}</div>` : ''}
-    ${past.length ? `<div class="label">Past</div><div class="list">${past.map(row).join('')}</div>` : ''}`;
-}
-
-function prefsView() {
-  const { all } = data();
-  const kvs = (rows) => `<div class="kvs">${rows.map(([k, v]) => `<div><span class="sec">${k}</span><span class="mono">${v}</span></div>`).join('')}</div>`;
-  return `<h1>Settings</h1>
-    <div class="card"><div class="main"><h2>Google account</h2>
-      <span class="sec">Phantom reads confirmation emails (read-only) and writes only to its own “Trips (Phantom)” calendar. Your data stays on this device.</span></div>
-      <div class="foot"><span>Not connected</span><button class="btn sm primary" data-google>Connect</button></div></div>
-    <div class="card"><div class="main"><h2>Gmail import</h2>
-      ${kvs([['Last scan', 'never'], ['Emails checked', '0'], ['Reservations', all.length]])}</div>
-      <div class="foot"><span>Connect Google to scan</span><button class="btn sm" disabled>Scan now</button></div></div>
-    <div class="card"><div class="main"><h2>Google Calendar</h2>
-      <div class="switchrow"><span class="sec">Keep “Trips (Phantom)” in sync automatically as reservations change.</span>
-        <button class="switch" role="switch" id="autosync" aria-checked="${S.autoSync}" aria-label="Sync automatically"></button></div>
-      ${kvs([['Last sync', 'never'], ['Events', '0']])}</div>
-      <div class="foot"><span>Connect Google to sync</span><button class="btn sm" disabled>Sync now</button></div></div>
-    <div class="card"><div class="main"><h2>Sample data</h2><span class="sec">Load example trips to explore the app.</span></div>
-      <div class="foot"><span></span><button class="btn sm" id="demo">Add demo trip</button></div></div>
-    <div class="card"><div class="main"><h2>Clear all data</h2><span class="sec">Removes every trip from this device. Calendar events already synced stay.</span></div>
-      <div class="foot danger"><span></span><button class="btn sm danger" id="clear">Clear data</button></div></div>`;
-}
-
-function chrome() {
-  const { trips } = data();
-  const trip = selected(trips);
-  const crumb = S.tab === 'trips' ? 'Trips' : S.tab === 'prefs' ? 'Settings' : trip?.name ?? 'Phantom';
-  const canSwitch = S.tab === 'timeline' && trips.length > 1;
-  $('crumb').innerHTML = `<span>${esc(crumb)}</span>${canSwitch ? icon('chev') : ''}`;
-  $('crumb').disabled = !canSwitch;
-  $('crumb').setAttribute('aria-expanded', S.menu && canSwitch);
-  $('menu').classList.toggle('open', S.menu && canSwitch);
-  $('menu').innerHTML = `<div class="lbl">Switch trip</div>` + trips.map((t) =>
-    `<button role="menuitem" data-trip="${esc(t.id)}"><span><span style="font-weight:500">${esc(t.name)}</span><br><span class="sec">${L.formatRange(t.startDate, t.endDate)}</span></span>${t.id === trip?.id ? icon('check') : ''}</button>`).join('');
-  const tabs = { timeline: ['list', 'Timeline'], trips: ['bag', 'Trips'], prefs: ['sliders', 'Settings'] };
-  document.querySelectorAll('nav button').forEach((b) => {
-    const [ic, name] = tabs[b.dataset.tab];
-    b.innerHTML = `${icon(ic)}${name}`;
-    b.dataset.tab === S.tab ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current');
-  });
-  $('m-before').setAttribute('aria-pressed', S.mode === 'before');
-  $('m-during').setAttribute('aria-pressed', S.mode === 'during');
-}
-
-function render() {
-  const screen = $('screen');
-  const keep = screen.dataset.view === S.tab + S.tripId ? screen.scrollTop : 0;
-  screen.innerHTML = S.tab === 'trips' ? tripsView() : S.tab === 'prefs' ? prefsView() : timelineView();
-  screen.dataset.view = S.tab + S.tripId;
-  screen.scrollTop = keep;
-  chrome();
-  if (S.editing) { const i = $('rename'); i.focus(); i.select(); }
-  const todayEl = screen.querySelector('.day.today');
-  const key = S.mode + S.tripId;
-  if (S.tab === 'timeline' && todayEl && lastScrolled !== key) { lastScrolled = key; screen.scrollTop = todayEl.offsetTop - 16; }
-  window.claude?.hot?.snapshot?.(() => ({ ...S, editing: false, menu: false }));
-}
-
-function dialog(title, body, actions) {
-  $('dlg-t').textContent = title;
-  $('dlg-b').textContent = body;
-  $('dlg-a').innerHTML = actions.map((a, i) => `<button data-i="${i}" class="btn sm ${a.cls ?? ''}">${esc(a.text)}</button>`).join('');
-  $('dlg-a').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; $('scrim').classList.remove('open'); actions[b.dataset.i].run?.(); };
-  $('scrim').classList.add('open');
-  $('dlg-a').querySelector('button:last-child').focus();
-}
-
-function set(patch) { S = { ...S, ...patch }; render(); }
-
-function commitRename() {
-  const i = $('rename'); if (!i) return;
-  const trip = selected(data().trips); const v = i.value.trim();
-  set({ editing: false, names: v && trip && v !== trip.name ? { ...S.names, [trip.id]: v } : S.names });
-}
-
-document.addEventListener('click', (e) => {
-  const t = e.target;
-  if (S.menu && !t.closest('#menu, #crumb')) return set({ menu: false });
-  if (t.closest('#crumb')) return set({ menu: !S.menu });
-  const tab = t.closest('nav button'); if (tab) return set({ tab: tab.dataset.tab, editing: false, menu: false });
-  if (t.closest('#m-before')) return set({ mode: 'before', tripId: null });
-  if (t.closest('#m-during')) return set({ mode: 'during', tripId: null, tab: 'timeline' });
-  const mi = t.closest('[data-trip]'); if (mi) return set({ tripId: mi.dataset.trip, open: [], menu: false });
-  const ot = t.closest('[data-open-trip]'); if (ot) return set({ tripId: ot.dataset.openTrip, tab: 'timeline', open: [] });
-  if (t.closest('#title')) return set({ editing: true });
-  if (t.closest('#demo')) return set({ cleared: false, removed: [], tab: 'timeline' });
-  if (t.closest('#autosync')) return set({ autoSync: !S.autoSync });
-  if (t.closest('[data-google]')) return dialog('Not available in the preview', 'Google sign-in works in the Android app once the Google Cloud setup is finished.', [{ text: 'OK', cls: 'primary' }]);
-  if (t.closest('#clear')) return dialog('Clear all data?', 'Removes every trip from this device. Calendar events already synced stay.', [{ text: 'Cancel' }, { text: 'Clear data', cls: 'danger', run: () => set({ cleared: true, tripId: null }) }]);
-  const rm = t.closest('[data-remove]');
-  if (rm) {
-    const r = data().all.find((x) => x.id === rm.dataset.remove);
-    return dialog('Remove reservation?', `“${r?.title}” will be removed from this trip and your calendar.`, [{ text: 'Cancel' }, { text: 'Remove', cls: 'danger', run: () => set({ removed: [...S.removed, rm.dataset.remove] }) }]);
-  }
-  if (t.closest('a, .details')) return;
-  const row = t.closest('[data-entry]');
-  if (row) { const k = row.dataset.entry; return set({ open: S.open.includes(k) ? S.open.filter((x) => x !== k) : [...S.open, k] }); }
-});
-document.addEventListener('keydown', (e) => {
-  if (e.target.id === 'rename') { if (e.key === 'Enter') commitRename(); if (e.key === 'Escape') set({ editing: false }); return; }
-  if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[data-entry]')) { e.preventDefault(); e.target.click(); }
-  if (e.key === 'Escape') { $('scrim').classList.remove('open'); if (S.menu) set({ menu: false }); }
-});
-document.addEventListener('focusout', (e) => { if (e.target.id === 'rename') commitRename(); });
-$('scrim').addEventListener('click', (e) => { if (e.target.id === 'scrim') $('scrim').classList.remove('open'); });
-
-const now = new Date();
-$('clock').textContent = `${now.getHours() % 12 || 12}:${String(now.getMinutes()).padStart(2, '0')}`;
-
-const start = (saved) => { if (saved && saved.tab) S = { ...S, ...saved, editing: false, menu: false }; render(); };
-window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
-}
-</script>
+<script src="app.js"></script>
 </body>
 </html>

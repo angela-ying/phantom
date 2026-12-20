@@ -82,5 +82,6 @@ export const KindStyle = {
   restaurant: { icon: '🍽️', color: '#DC2626', label: 'Dining' },
   car: { icon: '🚗', color: '#D97706', label: 'Car' },
   train: { icon: '🚆', color: '#0891B2', label: 'Train' },
+  sights: { icon: '📍', color: '#0F766E', label: 'Sights' },
   other: { icon: '📌', color: '#6B7280', label: 'Other' },
 } as const;

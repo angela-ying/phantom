@@ -1,7 +1,22 @@
 /** A sample trip, placed a couple of weeks from today, for trying the app without Google. */
 
 import { addDays, today } from '@/lib/dates';
-import type { Reservation } from '@/lib/types';
+import type { Place, Reservation } from '@/lib/types';
+
+const P = {
+  EWR: { code: 'EWR', name: 'Newark Liberty International', lat: 40.6895, lng: -74.1745 },
+  LIS: { code: 'LIS', name: 'Lisbon Humberto Delgado', lat: 38.7742, lng: -9.1342 },
+  OPO: { code: 'OPO', name: 'Porto Francisco Sá Carneiro', lat: 41.2421, lng: -8.6786 },
+  memmo: { name: 'Memmo Alfama', address: 'Travessa Merceeiras 27, Lisbon', city: 'Lisbon', lat: 38.7114, lng: -9.1306 },
+  lodge: { name: 'The Lodge Hotel', address: 'R. do Choupelo 250, Vila Nova de Gaia', city: 'Porto', lat: 41.1373, lng: -8.6145 },
+  oriente: { name: 'Lisboa Oriente', city: 'Lisbon', lat: 38.7678, lng: -9.099 },
+  campanha: { name: 'Porto Campanhã', city: 'Porto', lat: 41.1488, lng: -8.5856 },
+  comercio: { name: 'Meeting point: Praça do Comércio', lat: 38.7076, lng: -9.1365 },
+  taberna: { name: 'Taberna da Rua das Flores', address: 'R. das Flores 103, Lisbon', lat: 38.7108, lng: -9.1437 },
+  grahams: { name: "Graham's Lodge", lat: 41.1335, lng: -8.6147 },
+} satisfies Record<string, Place>;
+
+const sight = (id: string, name: string, lat: number, lng: number) => ({ id, name, place: { name, lat, lng } });
 
 export function demoReservations(todayDate: string = today()): Reservation[] {
   const d = (n: number) => addDays(todayDate, 14 + n);
@@ -13,8 +28,8 @@ export function demoReservations(todayDate: string = today()): Reservation[] {
       airline: 'TAP Air Portugal',
       flightNumber: 'TP236',
       provider: 'TAP Air Portugal',
-      departure: { code: 'EWR', name: 'Newark Liberty International' },
-      arrival: { code: 'LIS', name: 'Lisbon Humberto Delgado' },
+      departure: P.EWR,
+      arrival: P.LIS,
       start: { local: `${d(0)}T21:40` },
       end: { local: `${d(1)}T09:35` },
       confirmation: 'K7QX2P',
@@ -25,7 +40,7 @@ export function demoReservations(todayDate: string = today()): Reservation[] {
       id: 'demo_hotel_lisbon',
       kind: 'lodging',
       title: 'Memmo Alfama',
-      place: { name: 'Memmo Alfama', address: 'Travessa Merceeiras 27, Lisbon', city: 'Lisbon' },
+      place: P.memmo,
       start: { local: `${d(1)}T15:00` },
       end: { local: `${d(4)}T11:00` },
       confirmation: '4821-993',
@@ -33,10 +48,24 @@ export function demoReservations(todayDate: string = today()): Reservation[] {
       confidence: 'manual',
     },
     {
+      id: 'demo_sights_alfama',
+      kind: 'sights',
+      title: 'Alfama',
+      part: 'evening',
+      durationHours: 2,
+      start: { local: d(1) },
+      sights: [
+        sight('santa-luzia', 'Miradouro de Santa Luzia', 38.7118, -9.1302),
+        sight('se', 'Sé de Lisboa', 38.71, -9.1335),
+        sight('time-out', 'Time Out Market', 38.7069, -9.1459),
+      ],
+      confidence: 'manual',
+    },
+    {
       id: 'demo_tour',
       kind: 'activity',
       title: 'Sintra & Pena Palace day tour',
-      place: { name: 'Meeting point: Praça do Comércio' },
+      place: P.comercio,
       start: { local: `${d(2)}T09:00` },
       end: { local: `${d(2)}T17:00` },
       provider: 'GetYourGuide',
@@ -46,9 +75,23 @@ export function demoReservations(todayDate: string = today()): Reservation[] {
       id: 'demo_dinner',
       kind: 'restaurant',
       title: 'Taberna da Rua das Flores',
-      place: { name: 'Taberna da Rua das Flores', address: 'R. das Flores 103, Lisbon' },
+      place: P.taberna,
       start: { local: `${d(2)}T20:00` },
       notes: 'Party of 2',
+      confidence: 'manual',
+    },
+    {
+      id: 'demo_sights_belem',
+      kind: 'sights',
+      title: 'Belém',
+      part: 'full-day',
+      start: { local: d(3) },
+      sights: [
+        sight('jeronimos', 'Jerónimos Monastery', 38.6979, -9.2068),
+        sight('pasteis', 'Pastéis de Belém', 38.6975, -9.2032),
+        sight('belem-tower', 'Belém Tower', 38.6916, -9.216),
+        sight('lx-factory', 'LX Factory', 38.7034, -9.1784),
+      ],
       confidence: 'manual',
     },
     {
@@ -56,8 +99,8 @@ export function demoReservations(todayDate: string = today()): Reservation[] {
       kind: 'train',
       title: 'AP 133 Lisboa Oriente → Porto Campanhã',
       trainNumber: 'AP 133',
-      departure: { name: 'Lisboa Oriente', city: 'Lisbon' },
-      arrival: { name: 'Porto Campanhã', city: 'Porto' },
+      departure: P.oriente,
+      arrival: P.campanha,
       start: { local: `${d(4)}T12:39` },
       end: { local: `${d(4)}T15:28` },
       provider: 'CP',
@@ -67,18 +110,44 @@ export function demoReservations(todayDate: string = today()): Reservation[] {
       id: 'demo_hotel_porto',
       kind: 'lodging',
       title: 'The Lodge Hotel',
-      place: { name: 'The Lodge Hotel', address: 'R. do Choupelo 250, Vila Nova de Gaia', city: 'Porto' },
+      place: P.lodge,
       start: { local: `${d(4)}T16:00` },
       end: { local: `${d(6)}T12:00` },
       confirmation: 'HX-55102',
       confidence: 'manual',
     },
     {
+      id: 'demo_sights_porto',
+      kind: 'sights',
+      title: 'Porto old town',
+      part: 'morning',
+      durationHours: 3,
+      start: { local: d(5) },
+      sights: [
+        sight('sao-bento', 'São Bento Station', 41.1456, -8.6105),
+        sight('lello', 'Livraria Lello', 41.1468, -8.6149),
+        sight('clerigos', 'Clérigos Tower', 41.1457, -8.6142),
+      ],
+      confidence: 'manual',
+    },
+    {
       id: 'demo_wine',
       kind: 'activity',
       title: 'Port wine cellar tasting',
-      place: { name: "Graham's Lodge" },
+      place: P.grahams,
       start: { local: `${d(5)}T15:30` },
+      confidence: 'manual',
+    },
+    {
+      id: 'demo_sights_sunset',
+      kind: 'sights',
+      title: 'Sunset at the river',
+      start: { local: `${d(5)}T18:30` },
+      durationHours: 2,
+      sights: [
+        sight('ribeira', 'Ribeira', 41.1406, -8.6133),
+        sight('dom-luis', 'Dom Luís I Bridge', 41.1399, -8.6094),
+      ],
       confidence: 'manual',
     },
     {
@@ -86,7 +155,7 @@ export function demoReservations(todayDate: string = today()): Reservation[] {
       kind: 'car',
       title: 'Sixt · VW Golf',
       provider: 'Sixt',
-      pickup: { name: 'Porto Airport (OPO)', code: 'OPO' },
+      pickup: P.OPO,
       start: { local: `${d(5)}T10:00` },
       end: { local: `${d(6)}T13:00` },
       confidence: 'manual',
@@ -97,8 +166,8 @@ export function demoReservations(todayDate: string = today()): Reservation[] {
       title: 'UA65 OPO → EWR',
       airline: 'United',
       flightNumber: 'UA65',
-      departure: { code: 'OPO', name: 'Porto Francisco Sá Carneiro' },
-      arrival: { code: 'EWR', name: 'Newark Liberty International' },
+      departure: P.OPO,
+      arrival: P.EWR,
       start: { local: `${d(6)}T15:15` },
       end: { local: `${d(6)}T18:40` },
       confirmation: 'K7QX2P',

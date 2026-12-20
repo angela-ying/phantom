@@ -177,6 +177,8 @@ function placeOf(r: Reservation): Place | undefined {
       return r.departure;
     case 'car':
       return r.pickup;
+    case 'sights':
+      return r.sights.find((s) => s.place)?.place;
     default:
       return r.place;
   }

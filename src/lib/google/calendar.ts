@@ -9,6 +9,7 @@
 import { addDays, datePart, timePart } from '@/lib/dates';
 import { GoogleApiError, type GoogleRequest } from '@/lib/google/http';
 import { hash } from '@/lib/ids';
+import { DAY_PARTS, sightsHours } from '@/lib/sights';
 import type { LocalTime, Reservation } from '@/lib/types';
 
 const API = 'https://www.googleapis.com/calendar/v3';
@@ -145,6 +146,25 @@ export function toEvents(r: Reservation, tz: string = deviceTimeZone()): Calenda
         });
       }
       return events;
+    }
+    case 'sights': {
+      const list = r.sights.map((x) => `${x.done ? '✓' : '•'} ${x.name}`);
+      const base = {
+        id: eventId(`${r.id}:main`),
+        summary: `📍 ${r.title}`,
+        location: r.sights.length === 1 ? (r.sights[0].place?.address ?? r.sights[0].name) : undefined,
+        description: describe(r, list),
+        transparency: 'transparent' as const,
+        extendedProperties: tag(r, 'main'),
+      };
+      const date = datePart(r.start.local);
+      if (r.part === 'full-day' && !timePart(r.start.local)) {
+        return [{ ...base, start: { date }, end: { date: addDays(date, 1) } }];
+      }
+      const start: LocalTime = timePart(r.start.local)
+        ? r.start
+        : { ...r.start, local: `${date}T${DAY_PARTS[r.part ?? 'morning'].start}` };
+      return [{ ...base, ...span(start, r.end, Math.round(sightsHours(r) * 60), tz) }];
     }
     default: {
       const icon = r.kind === 'restaurant' ? '🍽️' : r.kind === 'activity' ? '🎟️' : '📌';

@@ -21,16 +21,23 @@ var PhantomLib = (() => {
   // prototype/lib-entry.ts
   var lib_entry_exports = {};
   __export(lib_entry_exports, {
+    DAY_PARTS: () => DAY_PARTS,
     addDays: () => addDays,
     buildTimeline: () => buildTimeline,
     currentOrNextTrip: () => currentOrNextTrip,
     datePart: () => datePart,
+    dayStops: () => dayStops,
     daysBetween: () => daysBetween,
     demoReservations: () => demoReservations,
+    directionsUrl: () => directionsUrl,
+    distanceKm: () => distanceKm,
     formatDay: () => formatDay,
     formatRange: () => formatRange,
     formatTime: () => formatTime,
     groupIntoTrips: () => groupIntoTrips,
+    routeKm: () => routeKm,
+    sightsLabel: () => sightsLabel,
+    timePart: () => timePart,
     today: () => today
   });
 
@@ -93,6 +100,19 @@ var PhantomLib = (() => {
   }
 
   // src/lib/demo.ts
+  var P = {
+    EWR: { code: "EWR", name: "Newark Liberty International", lat: 40.6895, lng: -74.1745 },
+    LIS: { code: "LIS", name: "Lisbon Humberto Delgado", lat: 38.7742, lng: -9.1342 },
+    OPO: { code: "OPO", name: "Porto Francisco S\xE1 Carneiro", lat: 41.2421, lng: -8.6786 },
+    memmo: { name: "Memmo Alfama", address: "Travessa Merceeiras 27, Lisbon", city: "Lisbon", lat: 38.7114, lng: -9.1306 },
+    lodge: { name: "The Lodge Hotel", address: "R. do Choupelo 250, Vila Nova de Gaia", city: "Porto", lat: 41.1373, lng: -8.6145 },
+    oriente: { name: "Lisboa Oriente", city: "Lisbon", lat: 38.7678, lng: -9.099 },
+    campanha: { name: "Porto Campanh\xE3", city: "Porto", lat: 41.1488, lng: -8.5856 },
+    comercio: { name: "Meeting point: Pra\xE7a do Com\xE9rcio", lat: 38.7076, lng: -9.1365 },
+    taberna: { name: "Taberna da Rua das Flores", address: "R. das Flores 103, Lisbon", lat: 38.7108, lng: -9.1437 },
+    grahams: { name: "Graham's Lodge", lat: 41.1335, lng: -8.6147 }
+  };
+  var sight = (id, name, lat, lng) => ({ id, name, place: { name, lat, lng } });
   function demoReservations(todayDate = today()) {
     const d = (n) => addDays(todayDate, 14 + n);
     return [
@@ -103,8 +123,8 @@ var PhantomLib = (() => {
         airline: "TAP Air Portugal",
         flightNumber: "TP236",
         provider: "TAP Air Portugal",
-        departure: { code: "EWR", name: "Newark Liberty International" },
-        arrival: { code: "LIS", name: "Lisbon Humberto Delgado" },
+        departure: P.EWR,
+        arrival: P.LIS,
         start: { local: `${d(0)}T21:40` },
         end: { local: `${d(1)}T09:35` },
         confirmation: "K7QX2P",
@@ -115,7 +135,7 @@ var PhantomLib = (() => {
         id: "demo_hotel_lisbon",
         kind: "lodging",
         title: "Memmo Alfama",
-        place: { name: "Memmo Alfama", address: "Travessa Merceeiras 27, Lisbon", city: "Lisbon" },
+        place: P.memmo,
         start: { local: `${d(1)}T15:00` },
         end: { local: `${d(4)}T11:00` },
         confirmation: "4821-993",
@@ -123,10 +143,24 @@ var PhantomLib = (() => {
         confidence: "manual"
       },
       {
+        id: "demo_sights_alfama",
+        kind: "sights",
+        title: "Alfama",
+        part: "evening",
+        durationHours: 2,
+        start: { local: d(1) },
+        sights: [
+          sight("santa-luzia", "Miradouro de Santa Luzia", 38.7118, -9.1302),
+          sight("se", "S\xE9 de Lisboa", 38.71, -9.1335),
+          sight("time-out", "Time Out Market", 38.7069, -9.1459)
+        ],
+        confidence: "manual"
+      },
+      {
         id: "demo_tour",
         kind: "activity",
         title: "Sintra & Pena Palace day tour",
-        place: { name: "Meeting point: Pra\xE7a do Com\xE9rcio" },
+        place: P.comercio,
         start: { local: `${d(2)}T09:00` },
         end: { local: `${d(2)}T17:00` },
         provider: "GetYourGuide",
@@ -136,9 +170,23 @@ var PhantomLib = (() => {
         id: "demo_dinner",
         kind: "restaurant",
         title: "Taberna da Rua das Flores",
-        place: { name: "Taberna da Rua das Flores", address: "R. das Flores 103, Lisbon" },
+        place: P.taberna,
         start: { local: `${d(2)}T20:00` },
         notes: "Party of 2",
+        confidence: "manual"
+      },
+      {
+        id: "demo_sights_belem",
+        kind: "sights",
+        title: "Bel\xE9m",
+        part: "full-day",
+        start: { local: d(3) },
+        sights: [
+          sight("jeronimos", "Jer\xF3nimos Monastery", 38.6979, -9.2068),
+          sight("pasteis", "Past\xE9is de Bel\xE9m", 38.6975, -9.2032),
+          sight("belem-tower", "Bel\xE9m Tower", 38.6916, -9.216),
+          sight("lx-factory", "LX Factory", 38.7034, -9.1784)
+        ],
         confidence: "manual"
       },
       {
@@ -146,8 +194,8 @@ var PhantomLib = (() => {
         kind: "train",
         title: "AP 133 Lisboa Oriente \u2192 Porto Campanh\xE3",
         trainNumber: "AP 133",
-        departure: { name: "Lisboa Oriente", city: "Lisbon" },
-        arrival: { name: "Porto Campanh\xE3", city: "Porto" },
+        departure: P.oriente,
+        arrival: P.campanha,
         start: { local: `${d(4)}T12:39` },
         end: { local: `${d(4)}T15:28` },
         provider: "CP",
@@ -157,18 +205,44 @@ var PhantomLib = (() => {
         id: "demo_hotel_porto",
         kind: "lodging",
         title: "The Lodge Hotel",
-        place: { name: "The Lodge Hotel", address: "R. do Choupelo 250, Vila Nova de Gaia", city: "Porto" },
+        place: P.lodge,
         start: { local: `${d(4)}T16:00` },
         end: { local: `${d(6)}T12:00` },
         confirmation: "HX-55102",
         confidence: "manual"
       },
       {
+        id: "demo_sights_porto",
+        kind: "sights",
+        title: "Porto old town",
+        part: "morning",
+        durationHours: 3,
+        start: { local: d(5) },
+        sights: [
+          sight("sao-bento", "S\xE3o Bento Station", 41.1456, -8.6105),
+          sight("lello", "Livraria Lello", 41.1468, -8.6149),
+          sight("clerigos", "Cl\xE9rigos Tower", 41.1457, -8.6142)
+        ],
+        confidence: "manual"
+      },
+      {
         id: "demo_wine",
         kind: "activity",
         title: "Port wine cellar tasting",
-        place: { name: "Graham's Lodge" },
+        place: P.grahams,
         start: { local: `${d(5)}T15:30` },
+        confidence: "manual"
+      },
+      {
+        id: "demo_sights_sunset",
+        kind: "sights",
+        title: "Sunset at the river",
+        start: { local: `${d(5)}T18:30` },
+        durationHours: 2,
+        sights: [
+          sight("ribeira", "Ribeira", 41.1406, -8.6133),
+          sight("dom-luis", "Dom Lu\xEDs I Bridge", 41.1399, -8.6094)
+        ],
         confidence: "manual"
       },
       {
@@ -176,7 +250,7 @@ var PhantomLib = (() => {
         kind: "car",
         title: "Sixt \xB7 VW Golf",
         provider: "Sixt",
-        pickup: { name: "Porto Airport (OPO)", code: "OPO" },
+        pickup: P.OPO,
         start: { local: `${d(5)}T10:00` },
         end: { local: `${d(6)}T13:00` },
         confidence: "manual"
@@ -187,14 +261,106 @@ var PhantomLib = (() => {
         title: "UA65 OPO \u2192 EWR",
         airline: "United",
         flightNumber: "UA65",
-        departure: { code: "OPO", name: "Porto Francisco S\xE1 Carneiro" },
-        arrival: { code: "EWR", name: "Newark Liberty International" },
+        departure: P.OPO,
+        arrival: P.EWR,
         start: { local: `${d(6)}T15:15` },
         end: { local: `${d(6)}T18:40` },
         confirmation: "K7QX2P",
         confidence: "manual"
       }
     ];
+  }
+
+  // src/lib/geo.ts
+  var located = (p) => typeof p?.lat === "number" && typeof p?.lng === "number";
+  function distanceKm(a, b) {
+    const rad = Math.PI / 180;
+    const dLat = (b.lat - a.lat) * rad;
+    const dLng = (b.lng - a.lng) * rad;
+    const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.sin(dLng / 2) ** 2;
+    return 2 * 6371 * Math.asin(Math.sqrt(h));
+  }
+  function routeKm(stops) {
+    let km = 0;
+    for (let i = 1; i < stops.length; i++) km += distanceKm(stops[i - 1], stops[i]);
+    return km;
+  }
+  function dayStops(days, index, reservations) {
+    const day = days[index];
+    const byId = new Map(reservations.map((r) => [r.id, r]));
+    const out = [];
+    const push = (s, p) => {
+      if (!located(p)) return;
+      const prev = out[out.length - 1];
+      if (prev && distanceKm(prev, p) < 0.05) {
+        if (s.time && !prev.time) prev.time = s.time;
+        return;
+      }
+      out.push({ ...s, lat: p.lat, lng: p.lng });
+    };
+    const lastNight = index > 0 ? days[index - 1].stay : void 0;
+    if (lastNight) {
+      push({ key: `${lastNight.id}:wake`, reservationId: lastNight.id, kind: "lodging", name: lastNight.title, isStay: true }, lastNight.place);
+    }
+    for (const e of day.entries) {
+      const r = byId.get(e.reservationId);
+      if (!r) continue;
+      const base = { key: e.key, reservationId: r.id, kind: r.kind, time: e.time };
+      switch (r.kind) {
+        case "flight":
+        case "train": {
+          const arrivesSameDay = !day.entries.some((x) => x.reservationId === r.id && x.key.endsWith(":end"));
+          if (e.key.endsWith(":start")) {
+            push({ ...base, name: r.departure.name ?? r.departure.code ?? r.title }, r.departure);
+            if (arrivesSameDay) {
+              push({ ...base, key: `${r.id}:arrive`, time: void 0, name: r.arrival.name ?? r.arrival.code ?? r.title }, r.arrival);
+            }
+          } else {
+            push({ ...base, name: r.arrival.name ?? r.arrival.code ?? r.title }, r.arrival);
+          }
+          break;
+        }
+        case "lodging":
+          push({ ...base, name: r.title, isStay: true }, r.place);
+          break;
+        case "car":
+          push({ ...base, name: r.title }, e.key.endsWith(":end") ? r.dropoff ?? r.pickup : r.pickup);
+          break;
+        case "sights":
+          r.sights.forEach((s, i) => push({ ...base, key: `${r.id}:${s.id}`, time: i === 0 ? e.time : void 0, name: s.name }, s.place));
+          break;
+        default:
+          push({ ...base, name: r.title }, r.place);
+      }
+    }
+    if (day.stay) {
+      push({ key: `${day.stay.id}:night`, reservationId: day.stay.id, kind: "lodging", name: day.stay.title, isStay: true }, day.stay.place);
+    }
+    return out;
+  }
+  function directionsUrl(stops) {
+    if (stops.length < 2) return void 0;
+    return `https://www.google.com/maps/dir/${stops.map((s) => `${s.lat.toFixed(5)},${s.lng.toFixed(5)}`).join("/")}`;
+  }
+
+  // src/lib/sights.ts
+  var DAY_PARTS = {
+    morning: { label: "Morning", start: "09:00", hours: 3 },
+    afternoon: { label: "Afternoon", start: "13:00", hours: 4 },
+    evening: { label: "Evening", start: "18:00", hours: 3 },
+    "full-day": { label: "Full day", start: "09:00", hours: 9 }
+  };
+  function hoursText(h) {
+    return `~${Number.isInteger(h) ? h : h.toFixed(1)} h`;
+  }
+  function sightsLabel(plan) {
+    const fixed = !!timePart(plan.start.local);
+    if (fixed || !plan.part) {
+      return plan.durationHours ? `Sightseeing \xB7 ${hoursText(plan.durationHours)}` : "Sightseeing";
+    }
+    const part = DAY_PARTS[plan.part];
+    if (plan.part === "full-day") return part.label;
+    return plan.durationHours ? `${part.label} \xB7 ${hoursText(plan.durationHours)}` : part.label;
   }
 
   // src/lib/airports.ts
@@ -410,6 +576,12 @@ var PhantomLib = (() => {
       case "car": {
         out.push(entry(r, "start", "Pick up car", placeLabel(r.pickup)));
         out.push(entry(r, "end", "Return car", placeLabel(r.dropoff ?? r.pickup), "18:00"));
+        break;
+      }
+      case "sights": {
+        const sortAt = r.part === "full-day" ? "08:00" : r.part ? DAY_PARTS[r.part].start : "12:00";
+        const e = entry(r, "start", sightsLabel(r), r.sights.map((x) => x.name).join(" \xB7 ") || void 0, sortAt);
+        if (e) out.push({ ...e, part: timePart(r.start.local) ? void 0 : r.part });
         break;
       }
       case "restaurant":

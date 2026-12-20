@@ -5,6 +5,7 @@
 
 import { airportCity } from '@/lib/airports';
 import { datePart, eachDate, formatTime, timePart } from '@/lib/dates';
+import { DAY_PARTS, sightsLabel } from '@/lib/sights';
 import { sortReservations } from '@/lib/trips';
 import type {
   FlightReservation,
@@ -81,6 +82,13 @@ function entriesFor(r: Reservation): Pending[] {
     case 'car': {
       out.push(entry(r, 'start', 'Pick up car', placeLabel(r.pickup)));
       out.push(entry(r, 'end', 'Return car', placeLabel(r.dropoff ?? r.pickup), '18:00'));
+      break;
+    }
+    case 'sights': {
+      // Flexible plans sort by the start of their part of the day; full-day plans lead the day.
+      const sortAt = r.part === 'full-day' ? '08:00' : r.part ? DAY_PARTS[r.part].start : '12:00';
+      const e = entry(r, 'start', sightsLabel(r), r.sights.map((x) => x.name).join(' · ') || undefined, sortAt);
+      if (e) out.push({ ...e, part: timePart(r.start.local) ? undefined : r.part });
       break;
     }
     case 'restaurant':
