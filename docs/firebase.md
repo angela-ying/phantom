@@ -61,14 +61,24 @@ for the emulator’s demo project. They contain no secrets.
 
 ## Moving to a real Firebase project (with the Google setup)
 
+The phone-friendly checklist is at https://claude.ai/artifact/LwQfwktGBebbRAoVv9aFKp
+(private to the repo owner). In short:
+
 1. Add Firebase to the existing Google Cloud project in the Firebase console.
-2. Turn on **Authentication → Google** as a sign-in method.
-3. Create a **Firestore** database. Choose a region near you; the free (Spark) plan is
-   enough.
-4. Register the Android app (`com.phantom.travel`, with the SHA-1 from the CI workflow).
-   Download its `google-services.json` over the placeholder. Do the same for iOS later.
-5. Put the **web client ID** from the same project in `app.json` →
-   `extra.googleWebClientId`. Google Sign-In needs it to return the ID token Firebase
-   uses.
-6. Deploy the rules: `npx -y firebase-tools@16.0.1 deploy --only firestore:rules --project <id>`.
-7. Build without `EXPO_PUBLIC_FIREBASE_EMULATOR_HOST`.
+2. Turn on **Authentication → Google**. Do this before downloading the config files, so
+   they include the OAuth client IDs.
+3. Create a **Firestore** database (Standard, production mode, a region near the group;
+   the free Spark plan is enough).
+4. Publish `firebase/firestore.rules` in the console's Rules tab, or
+   `npx -y firebase-tools@16.0.1 deploy --only firestore:rules --project <id>`.
+5. Register the Android app (`com.phantom.travel`, SHA-1 from the CI workflow) and the
+   iOS app (`com.phantom.travel`). Replace the placeholder `firebase/google-services.json`
+   and `firebase/GoogleService-Info.plist` with the downloaded files. They are client
+   config, not secrets; access is enforced by the rules.
+6. Add everyone who will connect Gmail as a test user under Google Auth Platform →
+   Audience while the app is in Testing.
+
+Nothing else to edit: `app.config.js` reads the web client ID from google-services.json
+(Google Sign-In needs it to return the ID token Firebase uses), and on iOS the Google
+Sign-In URL scheme comes from the plist's `REVERSED_CLIENT_ID`. Builds without
+`EXPO_PUBLIC_FIREBASE_EMULATOR_HOST` talk to the real project.

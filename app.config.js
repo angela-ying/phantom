@@ -1,16 +1,61 @@
 /**
- * app.json holds the configuration. This only adjusts it for builds that talk to the
- * local Firebase emulator (EXPO_PUBLIC_FIREBASE_EMULATOR_HOST set at build time):
- * the emulator speaks plain HTTP, which Android otherwise blocks in release builds.
+ * app.json holds the configuration. This file fills in what can be derived from the
+ * Firebase config files, so the real-project setup is just "drop in the two files":
+ *
+ * - extra.googleWebClientId comes from google-services.json (the web OAuth client
+ *   Firebase creates when Google sign-in is turned on). Google Sign-In needs it to
+ *   return the ID token that signs the person in to Firebase.
+ * - On iOS, once GoogleService-Info.plist has a REVERSED_CLIENT_ID, Google Sign-In
+ *   reads its URL scheme and client ID from that file instead of app.json.
+ *
+ * Builds that talk to the local Firebase emulator (EXPO_PUBLIC_FIREBASE_EMULATOR_HOST
+ * set at build time) also allow plain HTTP, which the emulator speaks and Android
+ * otherwise blocks in release builds.
  */
+const fs = require('fs');
+const path = require('path');
+
+function readFile(rel) {
+  try {
+    return fs.readFileSync(path.join(__dirname, rel), 'utf8');
+  } catch {
+    return null;
+  }
+}
+
+/** The web client ID (client_type 3) from google-services.json, if Firebase made one. */
+function webClientIdFrom(json) {
+  if (!json) return '';
+  try {
+    for (const client of JSON.parse(json).client ?? []) {
+      const web = (client.oauth_client ?? []).find((c) => c.client_type === 3);
+      if (web) return web.client_id;
+    }
+  } catch {}
+  return '';
+}
+
 module.exports = ({ config }) => {
-  if (!process.env.EXPO_PUBLIC_FIREBASE_EMULATOR_HOST) return config;
+  const android = readFile(config.android?.googleServicesFile ?? '');
+  const plist = readFile(config.ios?.googleServicesFile ?? '') ?? '';
+  const emulator = !!process.env.EXPO_PUBLIC_FIREBASE_EMULATOR_HOST;
+  const iosFromPlist = plist.includes('<key>REVERSED_CLIENT_ID</key>');
+
   return {
     ...config,
-    plugins: config.plugins.map((p) =>
-      Array.isArray(p) && p[0] === 'expo-build-properties'
-        ? [p[0], { ...p[1], android: { ...(p[1].android ?? {}), usesCleartextTraffic: true } }]
-        : p,
-    ),
+    extra: {
+      ...config.extra,
+      googleWebClientId: config.extra?.googleWebClientId || webClientIdFrom(android),
+    },
+    plugins: config.plugins.map((p) => {
+      const [name, options] = Array.isArray(p) ? p : [p, undefined];
+      if (name === '@react-native-google-signin/google-signin' && iosFromPlist) {
+        return name;
+      }
+      if (name === 'expo-build-properties' && emulator) {
+        return [name, { ...options, android: { ...(options?.android ?? {}), usesCleartextTraffic: true } }];
+      }
+      return p;
+    }),
   };
 };
