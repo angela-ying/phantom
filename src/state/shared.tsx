@@ -3,6 +3,7 @@
  * in the local store as private suggestions until someone adds them here.
  */
 
+import Constants from 'expo-constants';
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 
 import { acceptReservation } from '@/lib/inbox';
@@ -35,6 +36,8 @@ export interface SharedState {
   /** The store for everything else (rename, remove, restore, who's on it, leave). */
   store: TripStore | null;
 }
+
+const WEB_URL = (Constants.expoConfig?.extra as { webUrl?: string } | undefined)?.webUrl;
 
 const SharedContext = createContext<SharedState | null>(null);
 
@@ -105,7 +108,7 @@ export function SharedProvider({ children }: { children: ReactNode }) {
       },
       inviteLink(tripId) {
         const t = trips.find((x) => x.id === tripId);
-        return t ? inviteLink(t) : null;
+        return t ? inviteLink(t, WEB_URL) : null;
       },
     };
   }, [user, authKnown, tripsLoaded, trips, error, store]);

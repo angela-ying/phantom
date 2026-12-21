@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { Alert, Linking, Pressable, StyleSheet, View } from 'react-native';
+import { Linking, Pressable, StyleSheet, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
 import { KindStyle, Spacing } from '@/constants/theme';
+import { Alert } from '@/lib/alert';
 import { datePart, daysBetween, formatDay, formatTime } from '@/lib/dates';
 import type { Place, Reservation, TimelineDay, TimelineEntry } from '@/lib/types';
 import { useTheme } from '@/hooks/use-theme';

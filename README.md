@@ -1,11 +1,13 @@
 # Phantom — travel timeline
 
-A TripIt-style travel app for Android (iOS next) built with Expo / React Native.
+A TripIt-style travel app for Android, plus a web version for iPhones and everyone else, built with Expo / React Native.
 
 - **Finds confirmations in Gmail.** It reads flight, hotel, rental car, train, restaurant and event confirmations (read-only).
 - **Groups them into trips** automatically, named after where you stay ("Lisbon & Porto").
 - **Timeline tab.** Each day shows a prominent **Tonight** card (where you sleep, which night of the stay it is, confirmation #) and the day's plans in order. It flags overnight flights and nights with **no lodging booked**.
 - **Syncs to Google Calendar.** It writes to a dedicated "Trips (Phantom)" calendar: hotels as all-day blocks, flights and trains with real times, cars as pick-up and return events. Re-syncing updates events in place.
+
+- **Web version.** The same app at https://angela-ying.github.io/phantom/ (Add to Home Screen on an iPhone). Invite links open there on any phone. See [docs/firebase.md](docs/firebase.md#the-web-app-iphones-or-anyone-without-the-android-app).
 
 | Timeline | Travel day | Trips |
 |---|---|---|

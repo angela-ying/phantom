@@ -10,6 +10,8 @@ import {
   type ReactNode,
 } from 'react';
 
+import { Platform } from 'react-native';
+
 import * as auth from '@/lib/google/auth';
 import { syncCalendar } from '@/lib/google/calendar';
 import { scanGmail } from '@/lib/google/gmail';
@@ -26,6 +28,8 @@ interface GoogleState {
   status: string | null;
   error: string | null;
   signIn: () => Promise<void>;
+  /** Sign in for shared trips. On the web this skips Gmail; on phones it's signIn. */
+  signInToShare: () => Promise<void>;
   signOut: () => Promise<void>;
   scanInbox: (opts?: { full?: boolean }) => Promise<void>;
   syncNow: () => Promise<void>;
@@ -124,6 +128,17 @@ export function GoogleProvider({ children }: { children: ReactNode }) {
     }
   }, [scanInbox]);
 
+  const signInToShare = useCallback(async () => {
+    if (Platform.OS !== 'web') return signIn();
+    setError(null);
+    try {
+      await auth.signInBasic();
+    } catch (e) {
+      setError(message(e));
+      throw e;
+    }
+  }, [signIn]);
+
   const signOut = useCallback(async () => {
     await auth.signOut().catch(() => {});
     await shared.signOut().catch(() => {});
@@ -147,8 +162,8 @@ export function GoogleProvider({ children }: { children: ReactNode }) {
   }, [account, state.hydrated, state.calendar.autoSync, state.calendar.syncedHash, reservationList, syncNow]);
 
   const value = useMemo(
-    () => ({ account, status, error, signIn, signOut, scanInbox, syncNow }),
-    [account, status, error, signIn, signOut, scanInbox, syncNow],
+    () => ({ account, status, error, signIn, signInToShare, signOut, scanInbox, syncNow }),
+    [account, status, error, signIn, signInToShare, signOut, scanInbox, syncNow],
   );
   return <GoogleContext.Provider value={value}>{children}</GoogleContext.Provider>;
 }

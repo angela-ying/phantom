@@ -1,15 +1,17 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Alert, Pressable, Share, StyleSheet, View } from 'react-native';
+import { Platform, Pressable, Share, StyleSheet, View } from 'react-native';
 
 import { Button } from '@/components/button';
 import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
 import { KindStyle, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
+import { Alert } from '@/lib/alert';
 import { daysBetween, formatDay, datePart, formatRange, today } from '@/lib/dates';
 import type { InboxItem } from '@/lib/inbox';
 import type { Trip } from '@/lib/types';
+import { useGoogle } from '@/state/google';
 import { useShared } from '@/state/shared';
 import { useStore } from '@/state/store';
 
@@ -50,6 +52,20 @@ export default function TripsScreen() {
       ))}
     </Screen>
   );
+}
+
+/** Share sheet where there is one; in a browser without it, copy the link instead. */
+async function shareInvite(message: string) {
+  if (Platform.OS === 'web' && typeof navigator !== 'undefined' && !navigator.share) {
+    try {
+      await navigator.clipboard.writeText(message);
+      window.alert('Invite link copied. Paste it in a message to whoever you’re inviting.');
+    } catch {
+      window.prompt('Copy this invite link:', message);
+    }
+    return;
+  }
+  await Share.share({ message }).catch(() => {});
 }
 
 function Section({ title }: { title: string }) {
@@ -121,7 +137,7 @@ function TripCard({
             hitSlop={8}
             onPress={() => {
               const link = shared.inviteLink(trip.id);
-              if (link) Share.share({ message: `Join “${trip.name}” on Phantom: ${link}` });
+              if (link) void shareInvite(`Join “${trip.name}” on Phantom: ${link}`);
             }}>
             <ThemedText type="smallBold" style={{ color: theme.accent }}>
               Invite
@@ -191,6 +207,7 @@ function Inbox({ items }: { items: InboxItem[] }) {
 function JoinCard({ tripId, code }: { tripId: string; code: string }) {
   const theme = useTheme();
   const shared = useShared();
+  const google = useGoogle();
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
   if (done || shared.trips.some((t) => t.id === tripId)) return null;
@@ -200,7 +217,7 @@ function JoinCard({ tripId, code }: { tripId: string; code: string }) {
       <ThemedText type="small" themeColor="textSecondary">
         {shared.user
           ? 'Join to see its itinerary and add your own bookings. Everyone on the trip will see your name.'
-          : 'Connect your Google account in Settings first, then open the link again.'}
+          : 'Sign in with Google to join. Phantom uses your name so the others know who’s on the trip.'}
       </ThemedText>
       {shared.user ? (
         <View style={styles.inboxActions}>
@@ -219,7 +236,17 @@ function JoinCard({ tripId, code }: { tripId: string; code: string }) {
           <Button title="Not now" variant="secondary" onPress={() => router.setParams({ join: undefined, code: undefined })} />
         </View>
       ) : (
-        <Button title="Go to settings" variant="secondary" onPress={() => router.navigate('/settings')} />
+        <Button
+          title="Sign in with Google"
+          loading={busy}
+          onPress={() => {
+            setBusy(true);
+            google
+              .signInToShare()
+              .catch((e: Error) => Alert.alert('Couldn’t sign in', e.message))
+              .finally(() => setBusy(false));
+          }}
+        />
       )}
     </View>
   );

@@ -78,6 +78,11 @@ export async function signIn(): Promise<GoogleAccount | null> {
   }
 }
 
+/** On phones, signing in to share trips is the same as connecting Google. */
+export async function signInBasic(): Promise<void> {
+  await signIn();
+}
+
 export async function signOut(): Promise<void> {
   configure();
   await GoogleSignin.signOut();

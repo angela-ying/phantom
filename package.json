@@ -25,6 +25,7 @@
     "expo-symbols": "~58.0.5",
     "expo-system-ui": "~58.0.7",
     "expo-web-browser": "~58.1.0",
+    "firebase": "^13.5.1",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "react-native": "0.88.2",
@@ -42,7 +43,6 @@
     "esbuild": "^0.28.2",
     "eslint": "^9.39.5",
     "eslint-config-expo": "^58.0.4",
-    "firebase": "^13.5.1",
     "jest": "^30.5.2",
     "jest-expo": "^58.0.17",
     "typescript": "~6.0.3"
@@ -57,7 +57,8 @@
     "typecheck": "tsc --noEmit",
     "prototype": "esbuild prototype/lib-entry.ts --bundle --format=iife --global-name=PhantomLib --target=es2020 --tsconfig=tsconfig.json --outfile=prototype/lib.js",
     "emulators": "npx -y firebase-tools@16.0.1 emulators:start --only firestore,auth --project demo-phantom",
-    "test:emulator": "npx -y firebase-tools@16.0.1 emulators:exec --only firestore,auth --project demo-phantom \"jest -c jest.emulator.config.js\""
+    "test:emulator": "npx -y firebase-tools@16.0.1 emulators:exec --only firestore,auth --project demo-phantom \"jest -c jest.emulator.config.js\"",
+    "web:build": "expo export --platform web && node scripts/web-pwa.js $EXPO_BASE_URL"
   },
   "private": true,
   "jest": {

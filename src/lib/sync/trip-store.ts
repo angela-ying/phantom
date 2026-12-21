@@ -68,13 +68,18 @@ export function makeCode(randomBytes: (n: number) => Uint8Array, length = 10): s
 }
 
 /** A link that opens the app's join screen. */
-export function inviteLink(trip: Pick<SharedTrip, 'id' | 'joinCode'>, scheme = 'phantom'): string {
-  return `${scheme}://join?trip=${encodeURIComponent(trip.id)}&code=${encodeURIComponent(trip.joinCode)}`;
+/**
+ * The link to share. With the web app's address it's a normal https link that opens
+ * on any phone (the web app's Trips tab); otherwise it opens the installed app.
+ */
+export function inviteLink(trip: Pick<SharedTrip, 'id' | 'joinCode'>, webUrl?: string): string {
+  const query = `join=${encodeURIComponent(trip.id)}&code=${encodeURIComponent(trip.joinCode)}`;
+  return webUrl ? `${webUrl.replace(/\/+$/, '')}/trips?${query}` : `phantom://join?${query}`;
 }
 
 /** The trip and code from an invite link, or from the two values typed in. */
 export function parseInvite(text: string): { tripId: string; code: string } | null {
-  const m = text.match(/[?&]trip=([^&\s]+)&code=([^&\s]+)/);
+  const m = text.match(/[?&](?:trip|join)=([^&\s]+)&code=([^&\s]+)/);
   if (!m) return null;
   return { tripId: decodeURIComponent(m[1]), code: decodeURIComponent(m[2]) };
 }

@@ -65,7 +65,8 @@
     },
     "extra": {
       "googleWebClientId": "",
-      "googleIosClientId": ""
+      "googleIosClientId": "",
+      "webUrl": "https://angela-ying.github.io/phantom"
     }
   }
 }

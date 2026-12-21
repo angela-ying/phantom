@@ -71,14 +71,33 @@ The phone-friendly checklist is at https://claude.ai/artifact/LwQfwktGBebbRAoVv9
    the free Spark plan is enough).
 4. Publish `firebase/firestore.rules` in the console's Rules tab, or
    `npx -y firebase-tools@16.0.1 deploy --only firestore:rules --project <id>`.
-5. Register the Android app (`com.phantom.travel`, SHA-1 from the CI workflow) and the
-   iOS app (`com.phantom.travel`). Replace the placeholder `firebase/google-services.json`
-   and `firebase/GoogleService-Info.plist` with the downloaded files. They are client
+5. Register the Android app (`com.phantom.travel`, SHA-1 from the CI workflow) and a
+   web app. Replace the placeholder `firebase/google-services.json` with the download,
+   and put the web app's `firebaseConfig` values in `firebase/web-config.json`. (The iOS
+   app and `GoogleService-Info.plist` only matter for a native iPhone build, later.) They are client
    config, not secrets; access is enforced by the rules.
-6. Add everyone who will connect Gmail as a test user under Google Auth Platform →
+6. Add `angela-ying.github.io` under Authentication → Settings → Authorized domains,
+   so Google sign-in works on the web app.
+7. Add everyone who will connect Gmail as a test user under Google Auth Platform →
    Audience while the app is in Testing.
 
 Nothing else to edit: `app.config.js` reads the web client ID from google-services.json
 (Google Sign-In needs it to return the ID token Firebase uses), and on iOS the Google
 Sign-In URL scheme comes from the plist's `REVERSED_CLIENT_ID`. Builds without
 `EXPO_PUBLIC_FIREBASE_EMULATOR_HOST` talk to the real project.
+
+## The web app (iPhones, or anyone without the Android app)
+
+The same app, built for the browser with `npm run web:build`. On the web,
+`services/firebase.web.ts` uses the Firebase JS SDK (trips cached in IndexedDB) and
+`lib/google/auth.web.ts` signs in with a Google popup through Firebase Auth.
+
+- Joining from an invite link only asks for name and email. Connecting Gmail is a
+  separate, optional step, and its access token lasts about an hour (browsers get no
+  refresh token), after which reading Gmail asks to sign in again.
+- Invite links are https links to the web app, so they open on any phone.
+- The `Web app` workflow publishes `dist/` to the `gh-pages` branch, served by GitHub
+  Pages at https://angela-ying.github.io/phantom/ once Pages is turned on for that
+  branch. `scripts/web-pwa.js` adds the Home Screen manifest and icon and a 404.html
+  fallback so deep links load the app.
+- On an iPhone: open the link in Safari → Share → Add to Home Screen.
